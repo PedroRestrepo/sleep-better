@@ -1,0 +1,69 @@
+# Nightlock 🌙
+
+A tiny, subscription-free iOS app that blocks chosen apps at bedtime with a tap of an NFC sticker, and unlocks them automatically in the morning.
+
+## How it works
+
+- **Pick apps** with Apple's Screen Time picker (apps, whole categories, or websites).
+- **Tap the tag → locked.** Blocked apps show the system "Restricted" screen.
+- **Auto unlock** at a wake-up time (e.g. 7:00 AM) or after a duration. A background
+  DeviceActivity extension clears the block, so it works even if the app was never opened.
+- **Unlock early** only by scanning the same tag (the app checks the sticker's UID).
+
+Built natively (SwiftUI + FamilyControls / ManagedSettings / DeviceActivity + Core NFC + App Intents).
+Expo isn't used because Screen Time blocking needs a native app extension.
+
+## Requirements
+
+- Mac with Xcode 15+, iPhone on iOS 16+ (iPhone 7 or newer for NFC)
+- **A paid Apple Developer account ($99/yr).** The Family Controls entitlement doesn't work with a free personal team.
+- Any NFC stickers (NTAG213/215/216 are ideal). Nothing has to be written to them.
+
+## Setup
+
+1. `brew install xcodegen && xcodegen generate` (only needed if you change `project.yml`; the generated project is committed).
+2. Open `Nightlock.xcodeproj`.
+3. In **Build Settings** of the project (or in `project.yml`), set:
+   - `DEVELOPMENT_TEAM` to your team ID
+   - `BUNDLE_PREFIX` to something unique to you (default `com.pedrorestrepo`)
+4. Select each target (Nightlock, NightlockMonitor) → Signing & Capabilities and let Xcode register the
+   App Group (`group.<BUNDLE_PREFIX>.nightlock`), Family Controls and NFC capabilities.
+5. Plug in the iPhone, pick it as the destination, Run. Repeat on your wife's phone (each phone has its own
+   apps, tag and schedule).
+
+> Development builds with the Family Controls (Development) entitlement install straight from Xcode to your
+> registered devices. To use TestFlight instead, request the **Family Controls (Distribution)**
+> entitlement from Apple for both bundle IDs: <https://developer.apple.com/contact/request/family-controls-distribution>
+
+## Daily use
+
+1. First launch: **Allow Screen Time access** (Face ID confirms).
+2. **Apps to block**: pick them.
+3. **Auto unlock**: "At a time" → 7:00 AM, or "After" → 8 h.
+4. **Pair NFC tag**: hold the phone near the sticker.
+5. At bedtime: **Tap tag to lock**, then scan the sticker.
+
+### Lock by tapping the tag, without opening the app (recommended)
+
+Shortcuts app → **Automation** → **+** → **NFC** → Scan the sticker → **Run Immediately** →
+add the action **Nightlock › Toggle Lock** (or **Lock Apps** if you only want the tag to lock).
+
+Now tapping the sticker with an unlocked phone locks it instantly.
+
+## Notes and limits
+
+- iOS enforces a 15-minute minimum lock.
+- Screen Time access can always be revoked in Settings → Screen Time, so this is a speed bump, not a jail. That's an Apple rule.
+- Don't block Phone or Messages if you need them for emergencies (calls still come in regardless).
+- NFC and Screen Time don't work in the Simulator; test on a real device.
+- With **Toggle Lock** in a Shortcut, anyone can unlock early by running the shortcut manually. Use **Lock Apps** in the automation
+  if you want unlocking to *only* happen with the in-app tag scan or the morning timer.
+
+## Project layout
+
+```
+App/        SwiftUI app, NFC scanner, Shortcuts intents
+Shared/     LockEngine: shared state (App Group), shielding, scheduling
+Monitor/    DeviceActivityMonitor extension: unlocks at the scheduled time
+project.yml XcodeGen spec
+```
