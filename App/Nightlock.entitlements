@@ -10,7 +10,7 @@
 	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>
-		<string>$(APP_GROUP)</string>
+		<string>group.com.pedrorestrepo.nightlock</string>
 	</array>
 </dict>
 </plist>

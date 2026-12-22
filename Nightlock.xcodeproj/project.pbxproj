@@ -43,7 +43,7 @@
 
 /* Begin PBXFileReference section */
 		1B55A8BD23D124A4587A5B04 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
-		2119A11E307283FF80A807CC /* NightlockMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		2119A11E307283FF80A807CC /* NightlockMonitor.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NightlockMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2282039867B4AD9DC78383D8 /* NightlockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockApp.swift; sourceTree = "<group>"; };
 		291C368032AF35E00565D0C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4E18D8E4B99A8B1705DCBC36 /* NightlockMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NightlockMonitor.entitlements; sourceTree = "<group>"; };
@@ -53,7 +53,7 @@
 		983106716474122C65E4152B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		9E04DE5B63881D26CD85D14B /* NFCScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFCScanner.swift; sourceTree = "<group>"; };
 		E9B5067C15EDCFFFEBBD1B33 /* NightlockMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockMonitor.swift; sourceTree = "<group>"; };
-		F9BF4000060CAD75B8346D07 /* Nightlock.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Nightlock.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9BF4000060CAD75B8346D07 /* Nightlock.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nightlock.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -156,11 +156,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					10CF75D1035AB98873EDE380 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					AD9C817CAF2E5E2FAD925268 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -224,6 +222,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Nightlock.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 54M26SQ86D;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -302,6 +301,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Monitor/NightlockMonitor.entitlements;
+				DEVELOPMENT_TEAM = 54M26SQ86D;
 				INFOPLIST_FILE = Monitor/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -390,6 +390,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = App/Nightlock.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				DEVELOPMENT_TEAM = 54M26SQ86D;
 				INFOPLIST_FILE = App/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -405,6 +406,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Monitor/NightlockMonitor.entitlements;
+				DEVELOPMENT_TEAM = 54M26SQ86D;
 				INFOPLIST_FILE = Monitor/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
