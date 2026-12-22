@@ -52,6 +52,8 @@ final class LockEngine {
         static let bedtimeMinute = "bedtimeMinute"
         static let bedtimeSignature = "bedtimeSignature"
         static let earlyUnlock = "earlyUnlock"
+        static let lockStartedAt = "lockStartedAt"
+        static let completedNights = "completedNights"
     }
 
     // MARK: Settings
@@ -158,6 +160,7 @@ final class LockEngine {
     /// Called by the monitor extension when bedtime begins.
     func bedtimeStarted() {
         guard hasSelection else { return }
+        if !isLocked { lockStartedAt = Date() }
         let wake = nextWakeDate()
         if let until = lockedUntil, until > wake {
             // Already locked for longer (manual lock): keep that.
@@ -219,6 +222,7 @@ final class LockEngine {
         let end = plannedUnlockDate(from: now)
 
         lockedUntil = end
+        lockStartedAt = now
         applyShields()
 
         center.stopMonitoring([.nightlock])
@@ -233,7 +237,9 @@ final class LockEngine {
         return end
     }
 
+    /// Unlock before the timer (tag or hold). Doesn't count toward the streak.
     func unlock() {
+        lockStartedAt = nil
         lockedUntil = nil
         store.clearAllSettings()
         center.stopMonitoring([.nightlock])
@@ -243,6 +249,7 @@ final class LockEngine {
     func scheduledUnlock() {
         // Ignore a stale end event if the user re-locked with a later time.
         if let until = lockedUntil, until.timeIntervalSinceNow > 60 { return }
+        recordCompletedLock()
         lockedUntil = nil
         store.clearAllSettings()
     }
@@ -252,6 +259,7 @@ final class LockEngine {
         if isLocked {
             applyShields()
         } else if lockedUntil != nil {
+            recordCompletedLock()   // ran to the end; the monitor just didn't get to it
             unlock()
         }
     }
@@ -266,6 +274,96 @@ final class LockEngine {
         } else {
             store.shield.applicationCategories = .specific(s.categoryTokens)
             store.shield.webDomainCategories = .specific(s.categoryTokens)
+        }
+    }
+}
+
+// MARK: - Streaks
+
+/// One dot in the weekly strip.
+struct NightDay: Identifiable {
+    let id: String       // night key, e.g. "2026-12-22"
+    let label: String    // weekday initial
+    let done: Bool
+    let isTonight: Bool
+}
+
+extension LockEngine {
+    /// A lock has to run this long, to the end, to count as a night.
+    static let minimumNight: TimeInterval = 3 * 3600
+
+    /// Nights are keyed by the evening they start: anything before noon belongs to the previous day.
+    static func nightKey(for date: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: date.addingTimeInterval(-12 * 3600))
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    }
+
+    var lockStartedAt: Date? {
+        get { defaults.object(forKey: Key.lockStartedAt) as? Date }
+        set { defaults.set(newValue, forKey: Key.lockStartedAt) }
+    }
+
+    var completedNights: Set<String> {
+        get { Set(defaults.stringArray(forKey: Key.completedNights) ?? []) }
+        set { defaults.set(Array(newValue).sorted(), forKey: Key.completedNights) }
+    }
+
+    /// Called when a lock reaches its end time without an early unlock.
+    func recordCompletedLock() {
+        guard let start = lockStartedAt else { return }
+        let end = min(lockedUntil ?? Date(), Date())
+        if end.timeIntervalSince(start) >= Self.minimumNight {
+            completedNights.insert(Self.nightKey(for: start))
+        }
+        lockStartedAt = nil
+    }
+
+    /// Nights in a row, ending last night (tonight counts once it's done).
+    var currentStreak: Int {
+        let nights = completedNights
+        let cal = Calendar.current
+        var cursor = Date()
+        if !nights.contains(Self.nightKey(for: cursor)) {
+            cursor = cal.date(byAdding: .day, value: -1, to: cursor) ?? cursor
+        }
+        var count = 0
+        while nights.contains(Self.nightKey(for: cursor)) {
+            count += 1
+            cursor = cal.date(byAdding: .day, value: -1, to: cursor) ?? cursor
+        }
+        return count
+    }
+
+    var bestStreak: Int {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.dateFormat = "yyyy-MM-dd"
+        let days = completedNights.compactMap { f.date(from: $0) }.sorted()
+        var best = 0, run = 0
+        var previous: Date?
+        for day in days {
+            if let p = previous, Calendar.current.dateComponents([.day], from: p, to: day).day == 1 {
+                run += 1
+            } else {
+                run = 1
+            }
+            best = max(best, run)
+            previous = day
+        }
+        return best
+    }
+
+    /// The last 7 nights, oldest first, ending tonight.
+    var lastSevenNights: [NightDay] {
+        let nights = completedNights
+        let cal = Calendar.current
+        let tonight = Self.nightKey(for: Date())
+        return (0..<7).reversed().map { offset in
+            let date = cal.date(byAdding: .day, value: -offset, to: Date()) ?? Date()
+            let key = Self.nightKey(for: date)
+            let evening = date.addingTimeInterval(-12 * 3600)
+            let label = String(evening.formatted(.dateTime.weekday(.narrow)))
+            return NightDay(id: key, label: label, done: nights.contains(key), isTonight: key == tonight)
         }
     }
 }

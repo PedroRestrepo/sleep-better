@@ -6,9 +6,11 @@ struct ContentView: View {
     @State private var showPicker = false
     @State private var showSettings = false
 
-    static var greeting: (title: String, subtitle: String) {
+    static func greeting(streak: Int) -> (title: String, subtitle: String) {
         switch Calendar.current.component(.hour, from: Date()) {
-        case 5..<12: return ("Good morning! Lupita's up ☀️", "Your apps are unlocked.")
+        case 5..<12:
+            return ("Good morning! Lupita's up ☀️",
+                    streak > 0 ? "Apps are unlocked. 🔥 \(streak) night\(streak == 1 ? "" : "s") in a row!" : "Your apps are unlocked.")
         case 12..<18: return ("Lupita's wide awake", "Set things up for tonight.")
         default: return ("Almost bedtime 🌙", "Lupita's getting sleepy. Lock up when you're ready.")
         }
@@ -66,6 +68,11 @@ struct ContentView: View {
                     .foregroundStyle(.secondary)
                 Text(timerInterval: Date()...max(until, Date()), countsDown: true)
                     .font(.system(.title, design: .monospaced))
+                Text(model.streak > 0
+                     ? "🔥 Make it \(model.streak + 1) nights in a row"
+                     : "🔥 Finish tonight to start a streak")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.orange)
             }
             Spacer()
             earlyUnlockControl
@@ -87,7 +94,7 @@ struct ContentView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered).controlSize(.large)
-                Text("🔒 Strict mode: only your tag unlocks early")
+                Text("🔒 Strict mode · unlocking early ends your streak")
                     .font(.footnote).foregroundStyle(.secondary)
             }
         case .strict:
@@ -107,13 +114,21 @@ struct ContentView: View {
                         .resizable().scaledToFit()
                         .frame(width: 72, height: 72)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(Self.greeting.title).font(.headline)
-                        Text(Self.greeting.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                        Text(Self.greeting(streak: model.streak).title).font(.headline)
+                        Text(Self.greeting(streak: model.streak).subtitle).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
             }
             .listRowBackground(Color.clear)
+
+            Section {
+                StreakCard(streak: model.streak, best: model.bestStreak, week: model.week)
+            } header: {
+                Text("Streak")
+            } footer: {
+                Text("A night counts when a lock of 3 hours or more runs to the end without unlocking early.")
+            }
 
             Section("Block") {
                 Button {
@@ -195,6 +210,53 @@ struct ContentView: View {
     }
 }
 
+/// Big streak number plus a 7-night strip.
+private struct StreakCard: View {
+    let streak: Int
+    let best: Int
+    let week: [NightDay]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("🔥").font(.title)
+                Text("\(streak)")
+                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .contentTransition(.numericText())
+                Text(streak == 0 ? "Start tonight" : streak == 1 ? "night in a row" : "nights in a row")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("Best").font(.caption).foregroundStyle(.secondary)
+                    Text("\(best)").font(.headline.monospacedDigit())
+                }
+            }
+            HStack(spacing: 0) {
+                ForEach(week) { night in
+                    VStack(spacing: 6) {
+                        ZStack {
+                            Circle()
+                                .fill(night.done ? Color.accentColor : Color.secondary.opacity(0.18))
+                            if night.done {
+                                Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
+                            } else if night.isTonight {
+                                Image(systemName: "moon.fill").font(.caption).foregroundStyle(Color.accentColor)
+                            }
+                        }
+                        .frame(width: 32, height: 32)
+                        .overlay(Circle().strokeBorder(night.isTonight ? Color.accentColor : .clear, lineWidth: 2))
+                        Text(night.label)
+                            .font(.caption2.weight(night.isTonight ? .bold : .regular))
+                            .foregroundStyle(night.isTonight ? .primary : .secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .padding(.vertical, 6)
+    }
+}
+
 /// Flexible mode: press and hold for 5 seconds to unlock early.
 private struct HoldToUnlockButton: View {
     let action: () -> Void
@@ -232,7 +294,7 @@ private struct HoldToUnlockButton: View {
             .sensoryFeedback(.impact(weight: .light), trigger: holding)
             .sensoryFeedback(.success, trigger: done)
 
-            Text("Flexible mode. Lupita would rather you didn't.")
+            Text("Flexible mode. Unlocking early ends your streak.")
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }

@@ -34,6 +34,9 @@ final class AppModel: ObservableObject {
     @Published var tagPaired: Bool
     @Published var lockedUntil: Date?
     @Published var message: String?
+    @Published var streak = 0
+    @Published var bestStreak = 0
+    @Published var week: [NightDay] = []
 
     init() {
         let e = LockEngine.shared
@@ -46,6 +49,13 @@ final class AppModel: ObservableObject {
         bedtime = Calendar.current.date(from: DateComponents(hour: e.bedtimeHour, minute: e.bedtimeMinute)) ?? Date()
         tagPaired = e.tagID != nil
         lockedUntil = e.isLocked ? e.lockedUntil : nil
+        loadStreak()
+    }
+
+    private func loadStreak() {
+        streak = engine.currentStreak
+        bestStreak = engine.bestStreak
+        week = engine.lastSevenNights
     }
 
     var isLocked: Bool { lockedUntil.map { $0 > Date() } ?? false }
@@ -65,6 +75,7 @@ final class AppModel: ObservableObject {
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         engine.reconcile()
         lockedUntil = engine.isLocked ? engine.lockedUntil : nil
+        loadStreak()
         let until = lockedUntil
         Task { await LiveActivityController.sync(lockedUntil: until) }
     }

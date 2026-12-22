@@ -29,6 +29,10 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         if let until = LockEngine.shared.lockedUntil, until > Date() {
             subtitle = "You should be too.\n\(what) wakes up at \(until.formatted(date: .omitted, time: .shortened))."
         }
+        let streak = LockEngine.shared.currentStreak
+        if streak > 0 {
+            subtitle += "\n🔥 Don't break your \(streak)-night streak."
+        }
 
         return ShieldConfiguration(
             backgroundBlurStyle: .systemUltraThinMaterialDark,
