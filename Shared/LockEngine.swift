@@ -20,6 +20,11 @@ enum UnlockMode: String, Codable, CaseIterable {
     case afterDuration // unlock after N minutes
 }
 
+enum EarlyUnlockMode: String, Codable, CaseIterable {
+    case strict    // only the paired NFC tag unlocks before the timer
+    case flexible  // a long press unlocks before the timer
+}
+
 final class LockEngine {
     static let shared = LockEngine()
 
@@ -46,6 +51,7 @@ final class LockEngine {
         static let bedtimeHour = "bedtimeHour"
         static let bedtimeMinute = "bedtimeMinute"
         static let bedtimeSignature = "bedtimeSignature"
+        static let earlyUnlock = "earlyUnlock"
     }
 
     // MARK: Settings
@@ -84,6 +90,14 @@ final class LockEngine {
         get { defaults.object(forKey: Key.durationMinutes) as? Int ?? 8 * 60 }
         set { defaults.set(max(15, newValue), forKey: Key.durationMinutes) }
     }
+
+    var earlyUnlock: EarlyUnlockMode {
+        get { EarlyUnlockMode(rawValue: defaults.string(forKey: Key.earlyUnlock) ?? "") ?? .strict }
+        set { defaults.set(newValue.rawValue, forKey: Key.earlyUnlock) }
+    }
+
+    /// Strict mode needs a paired tag, otherwise there'd be no way to unlock early at all.
+    var canLockManually: Bool { earlyUnlock == .flexible || tagID != nil }
 
     /// Hex UID of the paired NFC tag. nil = no tag paired yet.
     var tagID: String? {
@@ -187,14 +201,20 @@ final class LockEngine {
     // MARK: Actions
 
     enum LockError: LocalizedError {
-        case nothingSelected
-        var errorDescription: String? { "Choose which apps to block in Nightlock first." }
+        case nothingSelected, needsTag
+        var errorDescription: String? {
+            switch self {
+            case .nothingSelected: return "Choose which apps to block in Nightlock first."
+            case .needsTag: return "Strict mode needs a paired NFC tag. Pair one in Nightlock, or switch to Flexible."
+            }
+        }
     }
 
     /// Shields the selected apps now and schedules the automatic unlock.
     @discardableResult
     func lock() throws -> Date {
         guard hasSelection else { throw LockError.nothingSelected }
+        guard canLockManually else { throw LockError.needsTag }
         let now = Date()
         let end = plannedUnlockDate(from: now)
 

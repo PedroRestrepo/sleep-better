@@ -29,6 +29,7 @@ final class AppModel: ObservableObject {
     @Published var wakeTime: Date
     @Published var durationMinutes: Int
     @Published var bedtimeEnabled: Bool
+    @Published var earlyUnlock: EarlyUnlockMode
     @Published var bedtime: Date
     @Published var tagPaired: Bool
     @Published var lockedUntil: Date?
@@ -41,6 +42,7 @@ final class AppModel: ObservableObject {
         wakeTime = Calendar.current.date(from: DateComponents(hour: e.wakeHour, minute: e.wakeMinute)) ?? Date()
         durationMinutes = e.durationMinutes
         bedtimeEnabled = e.bedtimeEnabled
+        earlyUnlock = e.earlyUnlock
         bedtime = Calendar.current.date(from: DateComponents(hour: e.bedtimeHour, minute: e.bedtimeMinute)) ?? Date()
         tagPaired = e.tagID != nil
         lockedUntil = e.isLocked ? e.lockedUntil : nil
@@ -83,6 +85,7 @@ final class AppModel: ObservableObject {
         engine.wakeHour = c.hour ?? 7
         engine.wakeMinute = c.minute ?? 0
         engine.durationMinutes = durationMinutes
+        engine.earlyUnlock = earlyUnlock
 
         let b = Calendar.current.dateComponents([.hour, .minute], from: bedtime)
         engine.bedtimeHour = b.hour ?? 22
@@ -130,10 +133,19 @@ final class AppModel: ObservableObject {
         } catch { show(error) }
     }
 
+    var canLockManually: Bool { earlyUnlock == .flexible || tagPaired }
+
+    /// Flexible mode: called after the user holds the unlock button.
+    func unlockByHolding() {
+        guard engine.earlyUnlock == .flexible else { return }
+        engine.unlock()
+        refresh()
+    }
+
     func unlockWithTag() async {
         guard engine.tagID != nil else {
-            // No tag paired: nothing to verify against.
-            engine.unlock(); refresh(); return
+            message = "No tag is paired, so this lock ends at its scheduled time."
+            return
         }
         do {
             let uid = try await scanner.scan(message: "Tap your Nightlock tag to unlock.")

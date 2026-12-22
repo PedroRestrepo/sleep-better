@@ -67,15 +67,33 @@ struct ContentView: View {
                     .font(.system(.title, design: .monospaced))
             }
             Spacer()
-            Button {
-                Task { await model.unlockWithTag() }
-            } label: {
-                Label("Scan tag to unlock", systemImage: "wave.3.right")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered).controlSize(.large)
+            earlyUnlockControl
         }
         .padding(32)
+    }
+
+    @ViewBuilder
+    private var earlyUnlockControl: some View {
+        switch model.earlyUnlock {
+        case .flexible:
+            HoldToUnlockButton { model.unlockByHolding() }
+        case .strict where model.tagPaired:
+            VStack(spacing: 10) {
+                Button {
+                    Task { await model.unlockWithTag() }
+                } label: {
+                    Label("Scan tag to unlock", systemImage: "wave.3.right")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered).controlSize(.large)
+                Text("🔒 Strict mode: only your tag unlocks early")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+        case .strict:
+            Text("🔒 Strict mode: no tag paired, so apps unlock at the scheduled time.")
+                .font(.footnote).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
     }
 
     // MARK: Setup
@@ -146,6 +164,21 @@ struct ContentView: View {
             .onChange(of: model.durationMinutes) { model.saveSettings() }
 
             Section {
+                Picker("Early unlock", selection: $model.earlyUnlock) {
+                    Text("Strict").tag(EarlyUnlockMode.strict)
+                    Text("Flexible").tag(EarlyUnlockMode.flexible)
+                }
+                .pickerStyle(.segmented)
+            } header: {
+                Text("Unlocking early")
+            } footer: {
+                Text(model.earlyUnlock == .strict
+                     ? "Strict: only scanning your paired tag unlocks before the timer. Locking requires a paired tag."
+                     : "Flexible: hold the unlock button for 5 seconds to unlock before the timer. No tag needed.")
+            }
+            .onChange(of: model.earlyUnlock) { model.saveSettings() }
+
+            Section {
                 Button(model.tagPaired ? "Re-pair NFC tag" : "Pair NFC tag") {
                     Task { await model.pairTag() }
                 }
@@ -164,7 +197,11 @@ struct ContentView: View {
                     Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
                         .frame(maxWidth: .infinity).font(.headline)
                 }
-                .disabled(model.selectionSummary == "None selected")
+                .disabled(model.selectionSummary == "None selected" || !model.canLockManually)
+            } footer: {
+                if !model.canLockManually {
+                    Text("Pair your NFC tag above to lock in Strict mode, or switch to Flexible.")
+                }
             }
         }
     }
@@ -248,6 +285,49 @@ private struct DurationPicker: View {
 
     static func short(_ minutes: Int) -> String {
         minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h"
+    }
+}
+
+/// Flexible mode: press and hold for 5 seconds to unlock early.
+private struct HoldToUnlockButton: View {
+    let action: () -> Void
+    @State private var progress: CGFloat = 0
+    @State private var holding = false
+    @State private var done = 0
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                Capsule().fill(Color.secondary.opacity(0.18))
+                GeometryReader { g in
+                    Capsule()
+                        .fill(Color.accentColor.opacity(0.55))
+                        .frame(width: max(0, g.size.width * progress))
+                }
+                Label(holding ? "Keep holding…" : "Hold to unlock early", systemImage: "hand.tap.fill")
+                    .font(.headline)
+            }
+            .frame(height: 54)
+            .clipShape(Capsule())
+            .contentShape(Capsule())
+            .onLongPressGesture(minimumDuration: 5, maximumDistance: 60) {
+                done += 1
+                progress = 0
+                action()
+            } onPressingChanged: { pressing in
+                holding = pressing
+                if pressing {
+                    withAnimation(.linear(duration: 5)) { progress = 1 }
+                } else {
+                    withAnimation(.easeOut(duration: 0.25)) { progress = 0 }
+                }
+            }
+            .sensoryFeedback(.impact(weight: .light), trigger: holding)
+            .sensoryFeedback(.success, trigger: done)
+
+            Text("Flexible mode. Lupita would rather you didn't.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
     }
 }
 
