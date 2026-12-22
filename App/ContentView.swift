@@ -106,9 +106,7 @@ struct ContentView: View {
                 if model.unlockMode == .atTime {
                     DatePicker("Wake up at", selection: $model.wakeTime, displayedComponents: .hourAndMinute)
                 } else {
-                    Stepper(value: $model.durationMinutes, in: 15...(24 * 60), step: 15) {
-                        Text("For \(durationText(model.durationMinutes))")
-                    }
+                    DurationPicker(minutes: $model.durationMinutes)
                 }
             } header: {
                 Text("When you tap the tag")
@@ -143,13 +141,85 @@ struct ContentView: View {
         }
     }
 
-    private func durationText(_ minutes: Int) -> String {
+}
+
+/// Timer-app style hours/minutes wheels with quick presets.
+private struct DurationPicker: View {
+    @Binding var minutes: Int
+
+    private let presets = [30, 60, 120, 240, 480]
+    private let minuteSteps = Array(stride(from: 0, to: 60, by: 5))
+
+    private var hours: Binding<Int> {
+        Binding(get: { minutes / 60 },
+                set: { minutes = max(15, $0 * 60 + minutes % 60) })
+    }
+
+    private var mins: Binding<Int> {
+        Binding(get: { (minutes % 60) / 5 * 5 },
+                set: { minutes = max(15, (minutes / 60) * 60 + $0) })
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 2) {
+                Text(Self.label(minutes))
+                    .font(.system(size: 34, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: minutes)
+                Text("Unlocks around \(Date().addingTimeInterval(TimeInterval(minutes * 60)).formatted(date: .omitted, time: .shortened))")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 6)
+
+            HStack(spacing: 0) {
+                Picker("Hours", selection: hours) {
+                    ForEach(0..<24, id: \.self) { Text("\($0) h").tag($0) }
+                }
+                Picker("Minutes", selection: mins) {
+                    ForEach(minuteSteps, id: \.self) { Text("\($0) min").tag($0) }
+                }
+            }
+            .pickerStyle(.wheel)
+            .frame(height: 130)
+            .labelsHidden()
+
+            HStack(spacing: 8) {
+                ForEach(presets, id: \.self) { preset in
+                    let selected = preset == minutes
+                    Button {
+                        withAnimation(.snappy) { minutes = preset }
+                    } label: {
+                        Text(Self.short(preset))
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(selected ? Color.accentColor : Color.secondary.opacity(0.15),
+                                        in: Capsule())
+                            .foregroundStyle(selected ? Color.white : Color.primary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.bottom, 6)
+        }
+        .sensoryFeedback(.selection, trigger: minutes)
+    }
+
+    static func label(_ minutes: Int) -> String {
         let h = minutes / 60, m = minutes % 60
         switch (h, m) {
         case (0, _): return "\(m) min"
-        case (_, 0): return "\(h) h"
-        default: return "\(h) h \(m) min"
+        case (_, 0): return "\(h) hr"
+        default: return "\(h) hr \(m) min"
         }
+    }
+
+    static func short(_ minutes: Int) -> String {
+        minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h"
     }
 }
 
