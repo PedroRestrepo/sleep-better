@@ -8,6 +8,7 @@ import DeviceActivity
 
 extension DeviceActivityName {
     static let nightlock = Self("nightlock.session")
+    static let bedtime = Self("nightlock.bedtime")
 }
 
 extension ManagedSettingsStore.Name {
@@ -41,6 +42,10 @@ final class LockEngine {
         static let wakeMinute = "wakeMinute"
         static let durationMinutes = "durationMinutes"
         static let tagID = "tagID"
+        static let bedtimeEnabled = "bedtimeEnabled"
+        static let bedtimeHour = "bedtimeHour"
+        static let bedtimeMinute = "bedtimeMinute"
+        static let bedtimeSignature = "bedtimeSignature"
     }
 
     // MARK: Settings
@@ -86,6 +91,68 @@ final class LockEngine {
         set { defaults.set(newValue, forKey: Key.tagID) }
     }
 
+    // MARK: Bedtime schedule
+
+    var bedtimeEnabled: Bool {
+        get { defaults.bool(forKey: Key.bedtimeEnabled) }
+        set { defaults.set(newValue, forKey: Key.bedtimeEnabled) }
+    }
+
+    var bedtimeHour: Int {
+        get { defaults.object(forKey: Key.bedtimeHour) as? Int ?? 22 }
+        set { defaults.set(newValue, forKey: Key.bedtimeHour) }
+    }
+
+    var bedtimeMinute: Int {
+        get { defaults.object(forKey: Key.bedtimeMinute) as? Int ?? 30 }
+        set { defaults.set(newValue, forKey: Key.bedtimeMinute) }
+    }
+
+    enum ScheduleError: LocalizedError {
+        case tooShort
+        var errorDescription: String? { "Bedtime and wake-up time need to be at least 15 minutes apart." }
+    }
+
+    /// Registers (or removes) the nightly repeating schedule.
+    /// Only touches DeviceActivity when the times actually change, so saving other
+    /// settings mid-night never re-locks a phone that was unlocked early with the tag.
+    func applyBedtimeSchedule() throws {
+        let signature = bedtimeEnabled
+            ? "\(bedtimeHour):\(bedtimeMinute)-\(wakeHour):\(wakeMinute)"
+            : "off"
+        guard signature != defaults.string(forKey: Key.bedtimeSignature) else { return }
+
+        center.stopMonitoring([.bedtime])
+        if bedtimeEnabled {
+            let start = bedtimeHour * 60 + bedtimeMinute
+            let end = wakeHour * 60 + wakeMinute
+            let length = (end - start + 24 * 60) % (24 * 60)
+            guard length >= 15 else {
+                defaults.removeObject(forKey: Key.bedtimeSignature)
+                throw ScheduleError.tooShort
+            }
+            let schedule = DeviceActivitySchedule(
+                intervalStart: DateComponents(hour: bedtimeHour, minute: bedtimeMinute),
+                intervalEnd: DateComponents(hour: wakeHour, minute: wakeMinute),
+                repeats: true
+            )
+            try center.startMonitoring(.bedtime, during: schedule)
+        }
+        defaults.set(signature, forKey: Key.bedtimeSignature)
+    }
+
+    /// Called by the monitor extension when bedtime begins.
+    func bedtimeStarted() {
+        guard hasSelection else { return }
+        let wake = nextWakeDate()
+        if let until = lockedUntil, until > wake {
+            // Already locked for longer (manual lock): keep that.
+        } else {
+            lockedUntil = wake
+        }
+        applyShields()
+    }
+
     // MARK: State
 
     var lockedUntil: Date? {
@@ -98,14 +165,19 @@ final class LockEngine {
         return until > Date()
     }
 
+    /// Next occurrence of the wake-up time.
+    func nextWakeDate(after now: Date = Date()) -> Date {
+        let comps = DateComponents(hour: wakeHour, minute: wakeMinute, second: 0)
+        return Calendar.current.nextDate(after: now, matching: comps, matchingPolicy: .nextTime)
+            ?? now.addingTimeInterval(8 * 3600)
+    }
+
     /// When a lock started now would end, given the saved settings.
     func plannedUnlockDate(from now: Date = Date()) -> Date {
         let end: Date
         switch unlockMode {
         case .atTime:
-            let comps = DateComponents(hour: wakeHour, minute: wakeMinute, second: 0)
-            end = Calendar.current.nextDate(after: now, matching: comps, matchingPolicy: .nextTime)
-                ?? now.addingTimeInterval(8 * 3600)
+            end = nextWakeDate(after: now)
         case .afterDuration:
             end = now.addingTimeInterval(TimeInterval(durationMinutes * 60))
         }

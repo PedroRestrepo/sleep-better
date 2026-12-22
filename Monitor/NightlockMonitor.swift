@@ -6,13 +6,19 @@ import ManagedSettings
 final class NightlockMonitor: DeviceActivityMonitor {
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
-        guard activity == .nightlock else { return }
-        if LockEngine.shared.isLocked { LockEngine.shared.applyShields() }
+        switch activity {
+        case .nightlock:
+            if LockEngine.shared.isLocked { LockEngine.shared.applyShields() }
+        case .bedtime:
+            LockEngine.shared.bedtimeStarted()   // nightly auto-lock 🌙
+        default:
+            break
+        }
     }
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
-        guard activity == .nightlock else { return }
+        guard activity == .nightlock || activity == .bedtime else { return }
         LockEngine.shared.scheduledUnlock()   // good morning ☀️
     }
 }

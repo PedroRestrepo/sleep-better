@@ -83,6 +83,20 @@ struct ContentView: View {
             }
 
             Section {
+                Toggle("Lock every night", isOn: $model.bedtimeEnabled)
+                if model.bedtimeEnabled {
+                    DatePicker("Lock at", selection: $model.bedtime, displayedComponents: .hourAndMinute)
+                    DatePicker("Unlock at", selection: $model.wakeTime, displayedComponents: .hourAndMinute)
+                }
+            } header: {
+                Text("Bedtime schedule")
+            } footer: {
+                Text("Apps lock on their own at bedtime, even if nobody taps the tag, and unlock at wake-up time. Scanning the tag still unlocks early.")
+            }
+            .onChange(of: model.bedtimeEnabled) { model.saveSettings() }
+            .onChange(of: model.bedtime) { model.saveSettings() }
+
+            Section {
                 Picker("Unlock", selection: $model.unlockMode) {
                     Text("At a time").tag(UnlockMode.atTime)
                     Text("After").tag(UnlockMode.afterDuration)
@@ -97,9 +111,9 @@ struct ContentView: View {
                     }
                 }
             } header: {
-                Text("Auto unlock")
+                Text("When you tap the tag")
             } footer: {
-                Text("Apps unlock on their own at this time, even if Nightlock is closed. Tapping the tag again unlocks early.")
+                Text("Tapping the tag locks until this time. Apps unlock on their own, even if Nightlock is closed. Tap the tag again to unlock early.")
             }
             .onChange(of: model.unlockMode) { model.saveSettings() }
             .onChange(of: model.wakeTime) { model.saveSettings() }

@@ -28,6 +28,8 @@ final class AppModel: ObservableObject {
     @Published var unlockMode: UnlockMode
     @Published var wakeTime: Date
     @Published var durationMinutes: Int
+    @Published var bedtimeEnabled: Bool
+    @Published var bedtime: Date
     @Published var tagPaired: Bool
     @Published var lockedUntil: Date?
     @Published var message: String?
@@ -38,6 +40,8 @@ final class AppModel: ObservableObject {
         unlockMode = e.unlockMode
         wakeTime = Calendar.current.date(from: DateComponents(hour: e.wakeHour, minute: e.wakeMinute)) ?? Date()
         durationMinutes = e.durationMinutes
+        bedtimeEnabled = e.bedtimeEnabled
+        bedtime = Calendar.current.date(from: DateComponents(hour: e.bedtimeHour, minute: e.bedtimeMinute)) ?? Date()
         tagPaired = e.tagID != nil
         lockedUntil = e.isLocked ? e.lockedUntil : nil
     }
@@ -79,6 +83,21 @@ final class AppModel: ObservableObject {
         engine.wakeHour = c.hour ?? 7
         engine.wakeMinute = c.minute ?? 0
         engine.durationMinutes = durationMinutes
+
+        let b = Calendar.current.dateComponents([.hour, .minute], from: bedtime)
+        engine.bedtimeHour = b.hour ?? 22
+        engine.bedtimeMinute = b.minute ?? 30
+        engine.bedtimeEnabled = bedtimeEnabled
+        do {
+            try engine.applyBedtimeSchedule()
+        } catch {
+            show(error)
+        }
+        // Turning bedtime on during the bedtime window locks right away; pick that up.
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            refresh()
+        }
     }
 
     func pairTag() async {

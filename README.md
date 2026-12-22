@@ -10,6 +10,8 @@ A tiny, subscription-free iOS app that blocks chosen apps at bedtime with a tap 
   DeviceActivity extension clears the block, so it works even if the app was never opened.
 - **Unlock early** only by scanning the same tag (the app checks the sticker's UID).
 - **Live Activity countdown** on the Lock Screen and in the Dynamic Island while locked.
+- **Bedtime schedule**: optionally lock every night at a set time, even without tapping the tag.
+- **Custom block screen**: blocked apps show a Nightlock "It's bedtime" screen with the wake-up time.
 
 Built natively (SwiftUI + FamilyControls / ManagedSettings / DeviceActivity + Core NFC + App Intents).
 Expo isn't used because Screen Time blocking needs a native app extension.
@@ -66,6 +68,7 @@ Now tapping the sticker with an unlocked phone locks it instantly.
 App/        SwiftUI app, NFC scanner, Shortcuts intents
 Shared/     LockEngine: shared state (App Group), shielding, scheduling
 Monitor/    DeviceActivityMonitor extension: unlocks at the scheduled time
+ShieldConfig/ Custom block screen shown on blocked apps
 Widget/     Live Activity (Lock Screen + Dynamic Island countdown)
 LiveActivity/ ActivityKit attributes shared by app and widget
 Design/     Source SVG for the app icon

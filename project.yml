@@ -47,6 +47,7 @@ targets:
     dependencies:
       - target: NightlockMonitor
       - target: NightlockWidget
+      - target: NightlockShield
   NightlockMonitor:
     type: app-extension
     platform: iOS
@@ -84,3 +85,25 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).nightlock.widget
+  NightlockShield:
+    type: app-extension
+    platform: iOS
+    sources: [ShieldConfig, Shared]
+    info:
+      path: ShieldConfig/Info.plist
+      properties:
+        CFBundleDisplayName: Nightlock Shield
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupID: $(APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: ShieldConfig/NightlockShield.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.com.pedrorestrepo.nightlock]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).nightlock.shield
