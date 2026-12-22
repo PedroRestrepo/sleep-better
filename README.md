@@ -41,13 +41,10 @@ Expo isn't used because Screen Time blocking needs a native app extension.
 ## TestFlight (install without Xcode)
 
 1. **Request Family Controls (Distribution)** (one-time, Apple reviews it, usually days to a few weeks):
-   <https://developer.apple.com/contact/request/family-controls-distribution>. Submit it for each of these bundle IDs:
-   - `com.pedrorestrepo.nightlock`
-   - `com.pedrorestrepo.nightlock.monitor`
-   - `com.pedrorestrepo.nightlock.shield`
-
-   The widget (`.widget`) doesn't need it. Until it's approved, `scripts/testflight.sh --no-upload` fails with
-   "Provisioning profile … doesn't include the com.apple.developer.family-controls entitlement".
+   <https://developer.apple.com/contact/request/family-controls-distribution>. The request is for your whole
+   developer team, so one approval covers the app and its extensions. Until it's approved,
+   `scripts/testflight.sh --no-upload` fails with "Provisioning profile … doesn't include the
+   com.apple.developer.family-controls entitlement".
 2. **Create the app** in [App Store Connect](https://appstoreconnect.apple.com) → Apps → **+** → New App:
    iOS, bundle ID `com.pedrorestrepo.nightlock`, any unique name (e.g. "Nightlock Lupita"), SKU `nightlock`.
    It's never released publicly; TestFlight only.
