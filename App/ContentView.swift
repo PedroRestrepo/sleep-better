@@ -4,6 +4,7 @@ import FamilyControls
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @State private var showPicker = false
+    @State private var showSettings = false
 
     static var greeting: (title: String, subtitle: String) {
         switch Calendar.current.component(.hour, from: Date()) {
@@ -119,7 +120,7 @@ struct ContentView: View {
                     showPicker = true
                 } label: {
                     HStack {
-                        Text("Apps to block")
+                        Label("Apps to block", systemImage: "apps.iphone")
                         Spacer()
                         Text(model.selectionSummary).foregroundStyle(.secondary)
                     }
@@ -129,65 +130,19 @@ struct ContentView: View {
             }
 
             Section {
-                Toggle("Lock every night", isOn: $model.bedtimeEnabled)
-                if model.bedtimeEnabled {
-                    DatePicker("Lock at", selection: $model.bedtime, displayedComponents: .hourAndMinute)
-                    DatePicker("Unlock at", selection: $model.wakeTime, displayedComponents: .hourAndMinute)
-                }
+                summaryRow("Lock lasts", value: lockLengthText, icon: "timer")
+                summaryRow("Early unlock",
+                           value: model.earlyUnlock == .strict ? "Strict · tag only" : "Flexible · hold",
+                           icon: model.earlyUnlock == .strict ? "lock.fill" : "hand.tap.fill")
+                summaryRow("Every night",
+                           value: model.bedtimeEnabled
+                               ? "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
+                               : "Off",
+                           icon: "bed.double.fill")
+                Button("Change in Settings") { showSettings = true }
+                    .font(.subheadline)
             } header: {
-                Text("Bedtime schedule")
-            } footer: {
-                Text("Apps lock on their own at bedtime, even if nobody taps the tag, and unlock at wake-up time. Scanning the tag still unlocks early.")
-            }
-            .onChange(of: model.bedtimeEnabled) { model.saveSettings() }
-            .onChange(of: model.bedtime) { model.saveSettings() }
-
-            Section {
-                Picker("Unlock", selection: $model.unlockMode) {
-                    Text("At a time").tag(UnlockMode.atTime)
-                    Text("After").tag(UnlockMode.afterDuration)
-                }
-                .pickerStyle(.segmented)
-
-                if model.unlockMode == .atTime {
-                    DatePicker("Wake up at", selection: $model.wakeTime, displayedComponents: .hourAndMinute)
-                } else {
-                    DurationPicker(minutes: $model.durationMinutes)
-                }
-            } header: {
-                Text("When you tap the tag")
-            } footer: {
-                Text("Tapping the tag locks until this time. Apps unlock on their own, even if Nightlock is closed. Tap the tag again to unlock early.")
-            }
-            .onChange(of: model.unlockMode) { model.saveSettings() }
-            .onChange(of: model.wakeTime) { model.saveSettings() }
-            .onChange(of: model.durationMinutes) { model.saveSettings() }
-
-            Section {
-                Picker("Early unlock", selection: $model.earlyUnlock) {
-                    Text("Strict").tag(EarlyUnlockMode.strict)
-                    Text("Flexible").tag(EarlyUnlockMode.flexible)
-                }
-                .pickerStyle(.segmented)
-            } header: {
-                Text("Unlocking early")
-            } footer: {
-                Text(model.earlyUnlock == .strict
-                     ? "Strict: only scanning your paired tag unlocks before the timer. Locking requires a paired tag."
-                     : "Flexible: hold the unlock button for 5 seconds to unlock before the timer. No tag needed.")
-            }
-            .onChange(of: model.earlyUnlock) { model.saveSettings() }
-
-            Section {
-                Button(model.tagPaired ? "Re-pair NFC tag" : "Pair NFC tag") {
-                    Task { await model.pairTag() }
-                }
-            } header: {
-                Text("Tag")
-            } footer: {
-                Text(model.tagPaired
-                     ? "Paired ✓ Only this tag can lock and unlock early."
-                     : "Pair a sticker so unlocking early needs the physical tag.")
+                Text("Tonight")
             }
 
             Section {
@@ -195,96 +150,48 @@ struct ContentView: View {
                     Task { await model.lockWithTag() }
                 } label: {
                     Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
-                        .frame(maxWidth: .infinity).font(.headline)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .foregroundStyle(.white)
                 }
-                .disabled(model.selectionSummary == "None selected" || !model.canLockManually)
+                .listRowBackground(lockDisabled ? Color.secondary.opacity(0.3) : Color.accentColor)
+                .disabled(lockDisabled)
             } footer: {
-                if !model.canLockManually {
-                    Text("Pair your NFC tag above to lock in Strict mode, or switch to Flexible.")
+                if model.selectionSummary == "None selected" {
+                    Text("Choose at least one app to block.")
+                } else if !model.canLockManually {
+                    Text("Strict mode needs a paired NFC tag. Pair one in Settings, or switch to Flexible.")
                 }
             }
         }
-    }
-
-}
-
-/// Timer-app style hours/minutes wheels with quick presets.
-private struct DurationPicker: View {
-    @Binding var minutes: Int
-
-    private let presets = [30, 60, 120, 240, 480]
-    private let minuteSteps = Array(stride(from: 0, to: 60, by: 5))
-
-    private var hours: Binding<Int> {
-        Binding(get: { minutes / 60 },
-                set: { minutes = max(15, $0 * 60 + minutes % 60) })
-    }
-
-    private var mins: Binding<Int> {
-        Binding(get: { (minutes % 60) / 5 * 5 },
-                set: { minutes = max(15, (minutes / 60) * 60 + $0) })
-    }
-
-    var body: some View {
-        VStack(spacing: 14) {
-            VStack(spacing: 2) {
-                Text(Self.label(minutes))
-                    .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: minutes)
-                Text("Unlocks around \(Date().addingTimeInterval(TimeInterval(minutes * 60)).formatted(date: .omitted, time: .shortened))")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                    .accessibilityLabel("Settings")
             }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 6)
-
-            HStack(spacing: 0) {
-                Picker("Hours", selection: hours) {
-                    ForEach(0..<24, id: \.self) { Text("\($0) h").tag($0) }
-                }
-                Picker("Minutes", selection: mins) {
-                    ForEach(minuteSteps, id: \.self) { Text("\($0) min").tag($0) }
-                }
-            }
-            .pickerStyle(.wheel)
-            .frame(height: 130)
-            .labelsHidden()
-
-            HStack(spacing: 8) {
-                ForEach(presets, id: \.self) { preset in
-                    let selected = preset == minutes
-                    Button {
-                        withAnimation(.snappy) { minutes = preset }
-                    } label: {
-                        Text(Self.short(preset))
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .background(selected ? Color.accentColor : Color.secondary.opacity(0.15),
-                                        in: Capsule())
-                            .foregroundStyle(selected ? Color.white : Color.primary)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.bottom, 6)
         }
-        .sensoryFeedback(.selection, trigger: minutes)
-    }
-
-    static func label(_ minutes: Int) -> String {
-        let h = minutes / 60, m = minutes % 60
-        switch (h, m) {
-        case (0, _): return "\(m) min"
-        case (_, 0): return "\(h) hr"
-        default: return "\(h) hr \(m) min"
+        .sheet(isPresented: $showSettings) {
+            SettingsView().environmentObject(model)
         }
     }
 
-    static func short(_ minutes: Int) -> String {
-        minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h"
+    private var lockDisabled: Bool {
+        model.selectionSummary == "None selected" || !model.canLockManually
+    }
+
+    private var lockLengthText: String {
+        model.unlockMode == .atTime
+            ? "Until \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
+            : "For \(DurationPicker.label(model.durationMinutes))"
+    }
+
+    private func summaryRow(_ title: String, value: String, icon: String) -> some View {
+        HStack {
+            Label(title, systemImage: icon)
+            Spacer()
+            Text(value).foregroundStyle(.secondary)
+        }
     }
 }
 
