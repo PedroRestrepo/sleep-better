@@ -102,7 +102,7 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                 } footer: {
-                    Text("Made for us, guarded by Lupita 🐶")
+                    Text("Guarded by Lupita 🐶")
                         .frame(maxWidth: .infinity)
                         .padding(.top, 8)
                 }

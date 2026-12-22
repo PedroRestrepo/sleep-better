@@ -6,8 +6,10 @@ struct ContentView: View {
     @State private var showPicker = false
     @State private var showSettings = false
 
+    static var hourOverride: Int?
+
     static func greeting(streak: Int) -> (title: String, subtitle: String) {
-        switch Calendar.current.component(.hour, from: Date()) {
+        switch hourOverride ?? Calendar.current.component(.hour, from: Date()) {
         case 5..<12:
             return ("Good morning! Lupita's up ☀️",
                     streak > 0 ? "Apps are unlocked. 🔥 \(streak) night\(streak == 1 ? "" : "s") in a row!" : "Your apps are unlocked.")
@@ -28,6 +30,12 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Nightlock")
+        }
+        .task {
+            if model.demoScreen == "settings" {
+                try? await Task.sleep(for: .seconds(1))
+                showSettings = true
+            }
         }
         .alert(model.message ?? "", isPresented: Binding(
             get: { model.message != nil }, set: { if !$0 { model.message = nil } })
@@ -63,7 +71,7 @@ struct ContentView: View {
                 .modifier(Breathing())
             Text("Lupita's asleep").font(.largeTitle.bold())
             if let until = model.lockedUntil {
-                Text("She's guarding your phone until \(until.formatted(date: until.isTomorrowOrLater ? .abbreviated : .omitted, time: .shortened)). You should get some sleep too.")
+                Text("She's guarding your phone until \(until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)). You should get some sleep too.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                 Text(timerInterval: Date()...max(until, Date()), countsDown: true)
@@ -311,6 +319,3 @@ private struct Breathing: ViewModifier {
     }
 }
 
-private extension Date {
-    var isTomorrowOrLater: Bool { !Calendar.current.isDateInToday(self) && self > Date() }
-}

@@ -95,7 +95,7 @@ final class LockEngine {
     }
 
     var earlyUnlock: EarlyUnlockMode {
-        get { EarlyUnlockMode(rawValue: defaults.string(forKey: Key.earlyUnlock) ?? "") ?? .strict }
+        get { EarlyUnlockMode(rawValue: defaults.string(forKey: Key.earlyUnlock) ?? "") ?? .flexible }
         set { defaults.set(newValue.rawValue, forKey: Key.earlyUnlock) }
     }
 

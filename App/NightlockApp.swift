@@ -39,6 +39,12 @@ final class AppModel: ObservableObject {
     @Published var bestStreak = 0
     @Published var week: [NightDay] = []
 
+    /// Screenshot demo mode (debug builds only): NIGHTLOCK_DEMO=welcome|home|locked|settings
+    @Published var demoScreen: String?
+    var demoSummary: String?
+    /// Shifts displayed clock times so they match the faked status bar in screenshots.
+    var clockOffset: TimeInterval = 0
+
     init() {
         let e = LockEngine.shared
         selection = e.selection
@@ -52,7 +58,37 @@ final class AppModel: ObservableObject {
         tagPaired = e.tagID != nil
         lockedUntil = e.isLocked ? e.lockedUntil : nil
         loadStreak()
+        #if DEBUG
+        if let demo = ProcessInfo.processInfo.environment["NIGHTLOCK_DEMO"] { applyDemo(demo) }
+        #endif
     }
+
+    #if DEBUG
+    private func applyDemo(_ screen: String) {
+        demoScreen = screen
+        authorized = screen != "welcome"
+        demoSummary = "6 apps, 1 category"
+        tagPaired = true
+        earlyUnlock = .strict
+        unlockMode = .atTime
+        bedtimeEnabled = true
+        let cal = Calendar.current
+        bedtime = cal.date(from: DateComponents(hour: 22, minute: 30)) ?? bedtime
+        wakeTime = cal.date(from: DateComponents(hour: 7, minute: 0)) ?? wakeTime
+        streak = 6
+        bestStreak = 11
+        week = engine.lastSevenNights.map {
+            NightDay(id: $0.id, label: $0.label, done: !$0.isTonight, isTonight: $0.isTonight)
+        }
+        // Pretend it's 10:41 PM.
+        let fakeNow = cal.date(bySettingHour: 22, minute: 41, second: 0, of: Date()) ?? Date()
+        clockOffset = fakeNow.timeIntervalSince(Date())
+        ContentView.hourOverride = 22
+        if screen == "locked" {
+            lockedUntil = Date().addingTimeInterval(8 * 3600 + 19 * 60)
+        }
+    }
+    #endif
 
     private func loadStreak() {
         streak = engine.currentStreak
@@ -63,6 +99,7 @@ final class AppModel: ObservableObject {
     var isLocked: Bool { lockedUntil.map { $0 > Date() } ?? false }
 
     var selectionSummary: String {
+        if let demoSummary { return demoSummary }
         let apps = selection.applicationTokens.count
         let cats = selection.categoryTokens.count
         let sites = selection.webDomainTokens.count
@@ -74,6 +111,7 @@ final class AppModel: ObservableObject {
     }
 
     func refresh() {
+        if demoScreen != nil { return }
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         engine.reconcile()
         lockedUntil = engine.isLocked ? engine.lockedUntil : nil
@@ -92,6 +130,7 @@ final class AppModel: ObservableObject {
     }
 
     func saveSettings() {
+        if demoScreen != nil { return }
         engine.selection = selection
         engine.unlockMode = unlockMode
         let c = Calendar.current.dateComponents([.hour, .minute], from: wakeTime)
@@ -120,9 +159,17 @@ final class AppModel: ObservableObject {
     func pairTag() async {
         do {
             let uid = try await scanner.scan(message: "Hold the top of your iPhone near the sticker.")
+            let firstTag = engine.tagID == nil
             engine.tagID = uid
             tagPaired = true
-            message = "Tag paired ✓"
+            if firstTag && earlyUnlock == .flexible {
+                // New users start in Flexible (no tag needed). Once they have a tag, go Strict.
+                earlyUnlock = .strict
+                saveSettings()
+                message = "Tag paired ✓ Strict mode is on: only this tag unlocks early. You can change this in Settings."
+            } else {
+                message = "Tag paired ✓"
+            }
         } catch { show(error) }
     }
 

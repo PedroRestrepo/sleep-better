@@ -31,7 +31,7 @@ Expo isn't used because Screen Time blocking needs a native app extension.
    - `BUNDLE_PREFIX` to something unique to you (default `com.pedrorestrepo`)
 4. Select each target (Nightlock, NightlockMonitor) → Signing & Capabilities and let Xcode register the
    App Group (`group.<BUNDLE_PREFIX>.nightlock`), Family Controls and NFC capabilities.
-5. Plug in the iPhone, pick it as the destination, Run. Repeat on your wife's phone (each phone has its own
+5. Plug in the iPhone, pick it as the destination, Run. Repeat on any other phone (each phone has its own
    apps, tag and schedule).
 
 > Development builds with the Family Controls (Development) entitlement install straight from Xcode to your
@@ -51,7 +51,7 @@ Expo isn't used because Screen Time blocking needs a native app extension.
 3. **Upload a build:** `scripts/testflight.sh`. It archives, signs, bumps the build number and uploads.
    Builds show up under TestFlight after ~10–30 minutes of processing.
 4. **Add testers** (internal testing, no Apple review):
-   - Users and Access → **+** → invite your partner's Apple ID email (role: *Customer Support* is enough).
+   - Users and Access → **+** → invite the tester's Apple ID email (role: *Customer Support* is enough).
    - TestFlight → Internal Testing → **+** group → add yourselves → enable the build.
    - On the phone: install **TestFlight** from the App Store, accept the invite, tap Install.
 

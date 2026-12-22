@@ -1,0 +1,38 @@
+# Nightlock Support
+
+Nightlock blocks the apps you choose at bedtime and unlocks them automatically in the morning.
+Tap an NFC sticker to lock; only that sticker unlocks early.
+
+## Getting started
+
+1. Open Nightlock and tap **Allow Screen Time access**.
+2. Tap **Apps to block** and pick the apps that keep you up.
+3. Optional: **Settings → Pair tag** and hold your iPhone near any NFC sticker (NTAG213/215/216 work great).
+4. Tap **Lock**. Apps unlock on their own at your wake-up time.
+
+## FAQ
+
+**Do I need an NFC tag?**
+No. Without a tag, Nightlock uses *Flexible* mode: hold the unlock button for 5 seconds to unlock early.
+Pairing a tag switches to *Strict* mode, where only the tag unlocks early.
+
+**Can I lock without opening the app?**
+Yes. In Shortcuts, create an Automation → NFC → scan your sticker → Run Immediately → add *Nightlock › Lock Apps*.
+Settings → Shortcuts in the app walks you through it.
+
+**I lost my tag. How do I unlock?**
+Wait for the scheduled unlock time. After that you can pair a new tag in Settings. In an emergency, you can turn
+off Nightlock in iOS Settings → Screen Time → Apps with Screen Time Access.
+
+**Why can't I delete apps?**
+You turned on *Can't delete apps while locked*. iOS applies it to all apps until the lock ends.
+
+**What counts toward my streak?**
+A lock of 3 hours or more that runs to the end without unlocking early.
+
+**What data does Nightlock collect?**
+None. See the [privacy policy](privacy.md).
+
+## Contact
+
+Found a bug or have an idea? Open an issue at <https://github.com/PedroRestrepo/sleep-better/issues>.
