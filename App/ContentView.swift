@@ -79,7 +79,7 @@ struct ContentView: View {
                     }
                 }
                 .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
-                .onChange(of: model.selection) { _ in model.saveSettings() }
+                .onChange(of: model.selection) { model.saveSettings() }
             }
 
             Section {
@@ -101,9 +101,9 @@ struct ContentView: View {
             } footer: {
                 Text("Apps unlock on their own at this time, even if Nightlock is closed. Tapping the tag again unlocks early.")
             }
-            .onChange(of: model.unlockMode) { _ in model.saveSettings() }
-            .onChange(of: model.wakeTime) { _ in model.saveSettings() }
-            .onChange(of: model.durationMinutes) { _ in model.saveSettings() }
+            .onChange(of: model.unlockMode) { model.saveSettings() }
+            .onChange(of: model.wakeTime) { model.saveSettings() }
+            .onChange(of: model.durationMinutes) { model.saveSettings() }
 
             Section {
                 Button(model.tagPaired ? "Re-pair NFC tag" : "Pair NFC tag") {

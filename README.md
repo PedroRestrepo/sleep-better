@@ -9,13 +9,14 @@ A tiny, subscription-free iOS app that blocks chosen apps at bedtime with a tap 
 - **Auto unlock** at a wake-up time (e.g. 7:00 AM) or after a duration. A background
   DeviceActivity extension clears the block, so it works even if the app was never opened.
 - **Unlock early** only by scanning the same tag (the app checks the sticker's UID).
+- **Live Activity countdown** on the Lock Screen and in the Dynamic Island while locked.
 
 Built natively (SwiftUI + FamilyControls / ManagedSettings / DeviceActivity + Core NFC + App Intents).
 Expo isn't used because Screen Time blocking needs a native app extension.
 
 ## Requirements
 
-- Mac with Xcode 15+, iPhone on iOS 16+ (iPhone 7 or newer for NFC)
+- Mac with Xcode 15+, iPhone on iOS 17+ (iPhone 7 or newer for NFC)
 - **A paid Apple Developer account ($99/yr).** The Family Controls entitlement doesn't work with a free personal team.
 - Any NFC stickers (NTAG213/215/216 are ideal). Nothing has to be written to them.
 
@@ -65,5 +66,8 @@ Now tapping the sticker with an unlocked phone locks it instantly.
 App/        SwiftUI app, NFC scanner, Shortcuts intents
 Shared/     LockEngine: shared state (App Group), shielding, scheduling
 Monitor/    DeviceActivityMonitor extension: unlocks at the scheduled time
+Widget/     Live Activity (Lock Screen + Dynamic Island countdown)
+LiveActivity/ ActivityKit attributes shared by app and widget
+Design/     Source SVG for the app icon
 project.yml XcodeGen spec
 ```

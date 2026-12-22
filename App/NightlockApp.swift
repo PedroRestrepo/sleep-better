@@ -12,7 +12,7 @@ struct NightlockApp: App {
                 .environmentObject(model)
                 .preferredColorScheme(.dark)
         }
-        .onChange(of: scenePhase) { phase in
+        .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.refresh() }
         }
     }
@@ -59,6 +59,8 @@ final class AppModel: ObservableObject {
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         engine.reconcile()
         lockedUntil = engine.isLocked ? engine.lockedUntil : nil
+        let until = lockedUntil
+        Task { await LiveActivityController.sync(lockedUntil: until) }
     }
 
     func requestAuthorization() async {
@@ -103,7 +105,9 @@ final class AppModel: ObservableObject {
     func lockNow() {
         saveSettings()
         do {
-            lockedUntil = try engine.lock()
+            let until = try engine.lock()
+            lockedUntil = until
+            Task { await LiveActivityController.start(until: until) }
         } catch { show(error) }
     }
 
