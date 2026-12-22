@@ -53,6 +53,7 @@ final class LockEngine {
         static let bedtimeSignature = "bedtimeSignature"
         static let earlyUnlock = "earlyUnlock"
         static let lockStartedAt = "lockStartedAt"
+        static let preventDeletion = "preventDeletion"
         static let completedNights = "completedNights"
     }
 
@@ -96,6 +97,12 @@ final class LockEngine {
     var earlyUnlock: EarlyUnlockMode {
         get { EarlyUnlockMode(rawValue: defaults.string(forKey: Key.earlyUnlock) ?? "") ?? .strict }
         set { defaults.set(newValue.rawValue, forKey: Key.earlyUnlock) }
+    }
+
+    /// While locked, iOS refuses to delete any app (including Nightlock).
+    var preventDeletion: Bool {
+        get { defaults.bool(forKey: Key.preventDeletion) }
+        set { defaults.set(newValue, forKey: Key.preventDeletion) }
     }
 
     /// Strict mode needs a paired tag, otherwise there'd be no way to unlock early at all.
@@ -266,6 +273,8 @@ final class LockEngine {
 
     func applyShields() {
         let s = selection
+        // ManagedSettings can only block deleting *all* apps, not just one.
+        store.application.denyAppRemoval = preventDeletion ? true : nil
         store.shield.applications = s.applicationTokens.isEmpty ? nil : s.applicationTokens
         store.shield.webDomains = s.webDomainTokens.isEmpty ? nil : s.webDomainTokens
         if s.categoryTokens.isEmpty {

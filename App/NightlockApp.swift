@@ -30,6 +30,7 @@ final class AppModel: ObservableObject {
     @Published var durationMinutes: Int
     @Published var bedtimeEnabled: Bool
     @Published var earlyUnlock: EarlyUnlockMode
+    @Published var preventDeletion: Bool
     @Published var bedtime: Date
     @Published var tagPaired: Bool
     @Published var lockedUntil: Date?
@@ -46,6 +47,7 @@ final class AppModel: ObservableObject {
         durationMinutes = e.durationMinutes
         bedtimeEnabled = e.bedtimeEnabled
         earlyUnlock = e.earlyUnlock
+        preventDeletion = e.preventDeletion
         bedtime = Calendar.current.date(from: DateComponents(hour: e.bedtimeHour, minute: e.bedtimeMinute)) ?? Date()
         tagPaired = e.tagID != nil
         lockedUntil = e.isLocked ? e.lockedUntil : nil
@@ -97,6 +99,7 @@ final class AppModel: ObservableObject {
         engine.wakeMinute = c.minute ?? 0
         engine.durationMinutes = durationMinutes
         engine.earlyUnlock = earlyUnlock
+        engine.preventDeletion = preventDeletion
 
         let b = Calendar.current.dateComponents([.hour, .minute], from: bedtime)
         engine.bedtimeHour = b.hour ?? 22

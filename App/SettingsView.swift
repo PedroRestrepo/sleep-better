@@ -24,6 +24,14 @@ struct SettingsView: View {
                          : "Flexible: hold the unlock button for 5 seconds to unlock before the timer. No tag needed.")
                 }
 
+                Section {
+                    Toggle(isOn: $model.preventDeletion) {
+                        Label("Can't delete apps while locked", systemImage: "trash.slash")
+                    }
+                } footer: {
+                    Text("Stops anyone deleting Nightlock to get around a lock. iOS applies this to every app, so no app can be deleted until the lock ends.")
+                }
+
                 // MARK: Tag
                 Section {
                     HStack {
@@ -107,6 +115,7 @@ struct SettingsView: View {
                 }
             }
             .onChange(of: model.earlyUnlock) { model.saveSettings() }
+            .onChange(of: model.preventDeletion) { model.saveSettings() }
             .onChange(of: model.unlockMode) { model.saveSettings() }
             .onChange(of: model.wakeTime) { model.saveSettings() }
             .onChange(of: model.durationMinutes) { model.saveSettings() }
