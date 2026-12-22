@@ -21,10 +21,11 @@ struct NightlockLiveActivity: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Label("Nightlock", systemImage: "moon.fill")
-                        .font(.headline)
-                        .foregroundStyle(lavender)
-                        .padding(.leading, 4)
+                    HStack(spacing: 6) {
+                        Image("LupitaAsleep").resizable().scaledToFit().frame(width: 36, height: 36)
+                        Text("Lupita").font(.headline).foregroundStyle(lavender)
+                    }
+                    .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Countdown(context: context)
@@ -58,21 +59,26 @@ private struct LockScreenView: View {
     let context: ActivityViewContext<NightlockActivityAttributes>
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Label(context.isStale ? "Unlocked" : "Phone is sleeping",
-                      systemImage: context.isStale ? "sun.max.fill" : "moon.fill")
-                    .font(.headline)
-                    .foregroundStyle(context.isStale ? .yellow : lavender)
-                Spacer()
-                Countdown(context: context)
-                    .font(.title2.monospacedDigit().weight(.semibold))
-                    .foregroundStyle(.white)
+        HStack(spacing: 14) {
+            Image(context.isStale ? "LupitaAwake" : "LupitaAsleep")
+                .resizable().scaledToFit()
+                .frame(width: 64, height: 64)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(context.isStale ? "Lupita's up! ☀️" : "Lupita's guarding your phone")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(context.isStale ? .yellow : lavender)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Countdown(context: context)
+                        .font(.title3.monospacedDigit().weight(.semibold))
+                        .foregroundStyle(.white)
+                }
+                Bar(context: context)
+                Text(unlockLine(context))
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.6))
             }
-            Bar(context: context)
-            Text(unlockLine(context))
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.6))
         }
         .padding(16)
     }
@@ -107,7 +113,7 @@ private struct Bar: View {
 }
 
 private func unlockLine(_ context: ActivityViewContext<NightlockActivityAttributes>) -> String {
-    if context.isStale { return "Good morning ☀️" }
+    if context.isStale { return "Apps are unlocked. Good morning!" }
     let time = context.state.unlockAt.formatted(date: .omitted, time: .shortened)
     return "Apps unlock at \(time)"
 }

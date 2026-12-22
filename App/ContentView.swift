@@ -5,6 +5,14 @@ struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @State private var showPicker = false
 
+    static var greeting: (title: String, subtitle: String) {
+        switch Calendar.current.component(.hour, from: Date()) {
+        case 5..<12: return ("Good morning! Lupita's up ☀️", "Your apps are unlocked.")
+        case 12..<18: return ("Lupita's wide awake", "Set things up for tonight.")
+        default: return ("Almost bedtime 🌙", "Lupita's getting sleepy. Lock up when you're ready.")
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -28,9 +36,11 @@ struct ContentView: View {
     private var onboarding: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "moon.stars.fill").font(.system(size: 64)).foregroundStyle(.indigo)
-            Text("Put the phone to bed").font(.title2.bold())
-            Text("Nightlock uses Screen Time to block the apps you choose until morning. Tap your NFC tag to lock.")
+            Image("LupitaAwake")
+                .resizable().scaledToFit()
+                .frame(width: 220)
+            Text("Meet Lupita").font(.title.bold())
+            Text("She guards your phone at night. Pick the apps that keep you up, tap your NFC tag at bedtime, and Lupita keeps them asleep until morning.")
                 .multilineTextAlignment(.center).foregroundStyle(.secondary)
             Spacer()
             Button("Allow Screen Time access") { Task { await model.requestAuthorization() } }
@@ -44,10 +54,14 @@ struct ContentView: View {
     private var lockedView: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image(systemName: "lock.fill").font(.system(size: 72)).foregroundStyle(.indigo)
-            Text("Locked").font(.largeTitle.bold())
+            Image("LupitaAsleep")
+                .resizable().scaledToFit()
+                .frame(maxWidth: 300)
+                .modifier(Breathing())
+            Text("Lupita's asleep").font(.largeTitle.bold())
             if let until = model.lockedUntil {
-                Text("Unlocks automatically at \(until.formatted(date: until.isTomorrowOrLater ? .abbreviated : .omitted, time: .shortened))")
+                Text("She's guarding your phone until \(until.formatted(date: until.isTomorrowOrLater ? .abbreviated : .omitted, time: .shortened)). You should get some sleep too.")
+                    .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                 Text(timerInterval: Date()...max(until, Date()), countsDown: true)
                     .font(.system(.title, design: .monospaced))
@@ -68,6 +82,20 @@ struct ContentView: View {
 
     private var setupForm: some View {
         Form {
+            Section {
+                HStack(spacing: 16) {
+                    Image("LupitaAwake")
+                        .resizable().scaledToFit()
+                        .frame(width: 72, height: 72)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(Self.greeting.title).font(.headline)
+                        Text(Self.greeting.subtitle).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            .listRowBackground(Color.clear)
+
             Section("Block") {
                 Button {
                     showPicker = true
@@ -220,6 +248,17 @@ private struct DurationPicker: View {
 
     static func short(_ minutes: Int) -> String {
         minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h"
+    }
+}
+
+/// Gentle "sleeping" rise and fall.
+private struct Breathing: ViewModifier {
+    @State private var inhale = false
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(inhale ? 1.03 : 1.0, anchor: .bottom)
+            .animation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true), value: inhale)
+            .onAppear { inhale = true }
     }
 }
 
