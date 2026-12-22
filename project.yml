@@ -29,6 +29,7 @@ targets:
         UILaunchScreen: {}
         UIRequiresFullScreen: true
         NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         AppGroupID: $(APP_GROUP)
         NFCReaderUsageDescription: Nightlock reads your NFC tag to lock and unlock your apps.

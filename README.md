@@ -38,6 +38,28 @@ Expo isn't used because Screen Time blocking needs a native app extension.
 > registered devices. To use TestFlight instead, request the **Family Controls (Distribution)**
 > entitlement from Apple for both bundle IDs: <https://developer.apple.com/contact/request/family-controls-distribution>
 
+## TestFlight (install without Xcode)
+
+1. **Request Family Controls (Distribution)** (one-time, Apple reviews it, usually days to a few weeks):
+   <https://developer.apple.com/contact/request/family-controls-distribution>. Submit it for each of these bundle IDs:
+   - `com.pedrorestrepo.nightlock`
+   - `com.pedrorestrepo.nightlock.monitor`
+   - `com.pedrorestrepo.nightlock.shield`
+
+   The widget (`.widget`) doesn't need it. Until it's approved, `scripts/testflight.sh --no-upload` fails with
+   "Provisioning profile … doesn't include the com.apple.developer.family-controls entitlement".
+2. **Create the app** in [App Store Connect](https://appstoreconnect.apple.com) → Apps → **+** → New App:
+   iOS, bundle ID `com.pedrorestrepo.nightlock`, any unique name (e.g. "Nightlock Lupita"), SKU `nightlock`.
+   It's never released publicly; TestFlight only.
+3. **Upload a build:** `scripts/testflight.sh`. It archives, signs, bumps the build number and uploads.
+   Builds show up under TestFlight after ~10–30 minutes of processing.
+4. **Add testers** (internal testing, no Apple review):
+   - Users and Access → **+** → invite your partner's Apple ID email (role: *Customer Support* is enough).
+   - TestFlight → Internal Testing → **+** group → add yourselves → enable the build.
+   - On the phone: install **TestFlight** from the App Store, accept the invite, tap Install.
+
+TestFlight builds expire after 90 days: run `scripts/testflight.sh` again to refresh.
+
 ## Daily use
 
 1. First launch: **Allow Screen Time access** (Face ID confirms).
