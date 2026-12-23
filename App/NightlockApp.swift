@@ -41,6 +41,7 @@ final class AppModel: ObservableObject {
     @Published var gateOpensAt: Date?
     @Published var morningGate: Bool
     @Published var morningGateMinutes: Int
+    @Published var morningHoldUnlock: Bool
     @Published var blockMode: BlockMode
     @Published var allowSelection: FamilyActivitySelection
     @Published var windDownEnabled: Bool
@@ -74,6 +75,7 @@ final class AppModel: ObservableObject {
         gateOpensAt = e.isLocked ? e.gateOpensAt : nil
         morningGate = e.morningGate
         morningGateMinutes = e.morningGateMinutes
+        morningHoldUnlock = e.morningHoldUnlock
         blockMode = e.blockMode
         allowSelection = e.allowSelection
         windDownEnabled = e.windDownEnabled
@@ -113,6 +115,7 @@ final class AppModel: ObservableObject {
             healthEnabled = true
             sleepReport = SleepInsights.demoReport()
             morningGate = true
+            morningHoldUnlock = true
             windDownEnabled = true
             morningSummary = MorningSummary(guarded: 4.3, other: 2.9, guardedCount: 9, otherCount: 7)
             history = LockRecord.demo()
@@ -330,6 +333,7 @@ final class AppModel: ObservableObject {
         engine.preventDeletion = preventDeletion
         engine.morningGate = morningGate
         engine.morningGateMinutes = morningGateMinutes
+        engine.morningHoldUnlock = morningHoldUnlock
         engine.blockMode = blockMode
         engine.allowSelection = allowSelection
         engine.windDownEnabled = windDownEnabled
@@ -406,7 +410,7 @@ final class AppModel: ObservableObject {
     /// Flexible mode: called after the user holds the unlock button.
     func unlockByHolding() {
         if engine.awaitingMorningScan {
-            engine.finishNight()
+            if engine.finishMorningByHolding() { message = "Good morning ☀️" }
             refresh()
             return
         }

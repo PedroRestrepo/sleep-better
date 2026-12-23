@@ -74,6 +74,7 @@ final class LockEngine: @unchecked Sendable {
         static let completedNights = "completedNights"
         static let morningGate = "morningGate"
         static let morningGateMinutes = "morningGateMinutes"
+        static let morningHoldUnlock = "morningHoldUnlock"
         static let gateOpensAt = "gateOpensAt"
         static let blockMode = "blockMode"
         static let allowSelection = "allowSelection"
@@ -165,6 +166,21 @@ final class LockEngine: @unchecked Sendable {
     var morningGateMinutes: Int {
         get { defaults.object(forKey: Key.morningGateMinutes) as? Int ?? 120 }
         set { defaults.set(newValue, forKey: Key.morningGateMinutes) }
+    }
+
+    /// Whether holding the button can also end the morning lock (off: only the tag does).
+    var morningHoldUnlock: Bool {
+        get { defaults.bool(forKey: Key.morningHoldUnlock) }
+        set { defaults.set(newValue, forKey: Key.morningHoldUnlock) }
+    }
+
+    /// Ends a lock that's waiting for its morning scan by holding the button, if allowed.
+    /// Counts like a scan: it's already past wake-up time. Returns false if not allowed.
+    @discardableResult
+    func finishMorningByHolding() -> Bool {
+        guard awaitingMorningScan, morningHoldUnlock else { return false }
+        finishNight(.finished)
+        return true
     }
 
     var gateActive: Bool { morningGate && tagID != nil }

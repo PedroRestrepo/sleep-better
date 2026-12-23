@@ -69,6 +69,7 @@ Other starters:
 | Timer runs out; Monitor gets `intervalDidEnd` | `scheduledUnlock()` → `finishNight()` | yes, if ≥ 3 h | `finished` |
 | App opens after the end and the Monitor missed it | `reconcile()` → `finishNight()` | yes, if ≥ 3 h | `finished` |
 | Morning gate: tag scanned after wake-up | `finishNight(.morningScan)` | yes, if ≥ 3 h | `morningScan` |
+| Morning gate: held, if "Hold to unlock in the morning" is on | `finishMorningByHolding()` | yes, if ≥ 3 h | `finished` |
 | Early, scanning the paired tag | `unlock(via: .tag)` | no | `tag` |
 | Early, holding the button (Flexible only) | `unlock(via: .hold)` | no | `hold` |
 | Focus turned off early (Flexible only) | `unlock(via: .focus)` | no | `focus` |
@@ -80,8 +81,11 @@ that happens when you re-lock with a later time and the old schedule's end still
 `finishNight` measures from `lockStartedAt` to `min(lockedUntil, now)`. Using `min` matters:
 if the app opens at noon to reconcile a lock that ended at 7:00, the record ends at 7:00.
 
-In the morning-gate window the hold button also finishes the night (even in Strict mode),
-since by then you've reached wake-up time and the gate is a nudge, not a lock.
+In the morning-gate window, only the tag ends the lock by default: the morning screen shows
+just "Scan tag to start the day". The setting **Hold to unlock in the morning**
+(`morningHoldUnlock`, off by default) adds a hold button there as a backup;
+`finishMorningByHolding()` checks the setting, so no other path can skip the tag. Holding
+counts like a scan (ending `finished`), since it's already past wake-up time.
 
 ## Streaks
 

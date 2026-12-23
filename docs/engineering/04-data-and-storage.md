@@ -48,6 +48,7 @@ All keys are defined in `LockEngine.Key`.
 | `bedtimeEnabled`, `bedtimeHour`, `bedtimeMinute` | Bool, Int, Int | off | app | Nightly schedule |
 | `bedtimeSignature` | String | — | engine | Last registered schedule, to avoid re-registering |
 | `morningGate`, `morningGateMinutes` | Bool, Int | off, 120 | app | Morning gate and its safety net |
+| `morningHoldUnlock` | Bool | off | app | Morning gate: holding the button also ends the lock |
 | `windDownEnabled`, `windDownMinutes`, `windDownSelection` | Bool, Int, Data | off, 60 | app | Wind-down |
 | `sleepGoalMinutes` | Int | 480 | app | Drives "Lock by …" and implied bedtime |
 | `lockedUntil` | Date? | nil | engine | Locked ⇔ in the future |

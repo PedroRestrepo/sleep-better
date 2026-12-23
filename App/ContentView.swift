@@ -169,8 +169,16 @@ struct ContentView: View {
                     .padding(.vertical, 6)
             }
             .buttonStyle(.borderedProminent).controlSize(.large)
-            Text("🔥 Scanning finishes the night and keeps your streak")
-                .font(.footnote).foregroundStyle(.secondary)
+            if model.morningHoldUnlock {
+                HoldToUnlockButton(title: "Hold to start the day", caption: nil) { model.unlockByHolding() }
+            }
+            Text(
+                model.morningHoldUnlock
+                    ? "🔥 Scanning or holding finishes the night and keeps your streak"
+                    : "🔥 Scanning finishes the night and keeps your streak"
+            )
+            .font(.footnote).foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
         }
         .padding(32)
     }
@@ -507,8 +515,10 @@ private struct StreakCard: View {
     }
 }
 
-/// Flexible mode: press and hold for 5 seconds to unlock early.
+/// Press and hold for 5 seconds: unlocks early (Flexible mode), or ends the morning lock.
 private struct HoldToUnlockButton: View {
+    var title = "Hold to unlock early"
+    var caption: String? = "Flexible mode. Unlocking early ends your streak."
     let action: () -> Void
     @State private var progress: CGFloat = 0
     @State private var holding = false
@@ -523,7 +533,7 @@ private struct HoldToUnlockButton: View {
                         .fill(Color.accentColor.opacity(0.55))
                         .frame(width: max(0, g.size.width * progress))
                 }
-                Label(holding ? "Keep holding…" : "Hold to unlock early", systemImage: "hand.tap.fill")
+                Label(holding ? "Keep holding…" : title, systemImage: "hand.tap.fill")
                     .font(.headline)
             }
             .frame(height: 54)
@@ -544,8 +554,9 @@ private struct HoldToUnlockButton: View {
             .sensoryFeedback(.impact(weight: .light), trigger: holding)
             .sensoryFeedback(.success, trigger: done)
 
-            Text("Flexible mode. Unlocking early ends your streak.")
-                .font(.footnote).foregroundStyle(.secondary)
+            if let caption {
+                Text(caption).font(.footnote).foregroundStyle(.secondary)
+            }
         }
     }
 }

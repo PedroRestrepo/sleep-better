@@ -110,3 +110,12 @@ of a task runner, GitHub Actions for CI, Muter as optional mutation testing.
 needs plugin trust). *Why:* fewest moving parts that still catch real problems.
 *Note:* the Swift 6 migration surfaced a real ordering issue in the NFC scanner (a late
 "session closed" callback could race a successful read), fixed in the same change.
+
+### D19. Morning gate: tag only by default, hold as an opt-in backup
+*Context:* the morning gate's purpose is getting out of bed to scan the tag. While documenting,
+it looked like holding the button could skip the tag; in fact the morning screen never showed a
+hold button, but an unreachable code path allowed it.
+*Considered:* tag only (no option); always allow hold; a setting.
+*Why a setting:* the owner wanted it configurable. Off by default keeps today's behaviour; on
+helps when the tag is lost or away. The engine enforces it (`finishMorningByHolding`), not just
+the UI.

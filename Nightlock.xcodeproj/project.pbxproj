@@ -33,6 +33,7 @@
 		9CFC5D29DAA374F2AA4ED9D4 /* SleepViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57AF645627884F9C18A3B615 /* SleepViews.swift */; };
 		9E03158E0C1B0FA1020D7A48 /* NightlockWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914B3FB9C4DE5B83AEE966B2 /* NightlockWidget.swift */; };
 		9F0624416ABF3635AB262ECC /* NightlockWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E2A2A9AAEAF62738AD6604B6 /* NightlockWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A085A00DF31B27B14C7E02BA /* MorningGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 094AB2D3297D61D14898E615 /* MorningGateTests.swift */; };
 		CBD954FC5B6742E0AE770237 /* LockEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F9C839D16E27FBCC2D713E /* LockEngine.swift */; };
 		D2C6F2ACADE6C742179BE7A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983106716474122C65E4152B /* ContentView.swift */; };
 		E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2282039867B4AD9DC78383D8 /* NightlockApp.swift */; };
@@ -92,6 +93,7 @@
 
 /* Begin PBXFileReference section */
 		00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		094AB2D3297D61D14898E615 /* MorningGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorningGateTests.swift; sourceTree = "<group>"; };
 		0FAC952570ADCE4DD0BC9383 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		11FF254AE85D8C4DEDF2C3A9 /* NightlockShield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NightlockShield.entitlements; sourceTree = "<group>"; };
 		1B55A8BD23D124A4587A5B04 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
@@ -209,6 +211,7 @@
 			children = (
 				58A62FB86B484B09A4C36EAB /* DayCycleTests.swift */,
 				64307309F39175D650CB19DF /* LockEngineTests.swift */,
+				094AB2D3297D61D14898E615 /* MorningGateTests.swift */,
 				28737C841A72B6C650D66559 /* SkyTests.swift */,
 				00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */,
 			);
@@ -452,6 +455,7 @@
 			files = (
 				14ACC923D7B2BC5B8F71A295 /* DayCycleTests.swift in Sources */,
 				773473C2850BDCE1A7DDB784 /* LockEngineTests.swift in Sources */,
+				A085A00DF31B27B14C7E02BA /* MorningGateTests.swift in Sources */,
 				F81EA5C712AFA875B1C2BC09 /* SkyTests.swift in Sources */,
 				1B0572632BC5AE82F503233F /* TestSupport.swift in Sources */,
 			);

@@ -68,6 +68,7 @@ struct SettingsView: View {
                             Text("2 hours").tag(120)
                             Text("3 hours").tag(180)
                         }
+                        Toggle("Hold to unlock in the morning", isOn: $model.morningHoldUnlock)
                     }
                 } header: {
                     Text("Mornings")
@@ -75,6 +76,10 @@ struct SettingsView: View {
                     Text(
                         model.tagPaired
                             ? "At wake-up time, apps stay locked until you scan your tag. Keep it in the kitchen and the morning scroll in bed is gone. Applies to locks that end at your wake-up time."
+                                + (model.morningGate
+                                    ? (model.morningHoldUnlock
+                                        ? " Holding the button also works, for when the tag isn't handy."
+                                        : " Only the tag works; turn on Hold to unlock as a backup.") : "")
                             : "Pair a tag first. Then apps can stay locked in the morning until you get up and scan it."
                     )
                 }
@@ -244,6 +249,7 @@ struct SettingsView: View {
             .onChange(of: model.bedtime) { model.saveSettings() }
             .onChange(of: model.morningGate) { model.saveSettings() }
             .onChange(of: model.morningGateMinutes) { model.saveSettings() }
+            .onChange(of: model.morningHoldUnlock) { model.saveSettings() }
             .onChange(of: model.sleepGoalMinutes) { model.saveSettings() }
             .onChange(of: model.windDownEnabled) { model.saveSettings() }
             .onChange(of: model.windDownMinutes) { model.saveSettings() }

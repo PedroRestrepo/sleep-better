@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-22
 
+- **"Hold to unlock in the morning" setting** (D19), off by default: a backup to the tag on
+  the morning screen. Closed an unreachable code path that let holding skip the tag.
 - **Code quality tooling** (D18): swift-format, SwiftLint, `scripts/check.sh`, pre-commit hook,
   29 unit tests, GitHub Actions CI, optional Muter mutation testing, Swift 6 strict mode with
   warnings as errors, `REVIEW.md`. Whole codebase formatted once.
