@@ -8,6 +8,8 @@ struct ContentView: View {
     @State private var showSettings = false
     @State private var showInsights = false
     @State private var showHistory = false
+    /// How far the home list has scrolled (negative going up, positive when pulled down).
+    @State private var heroOffset: CGFloat = 0
 
     /// Greeting and Lupita's pose for where we are in the user's day.
     private func greeting(_ cycle: DayCycle) -> (title: String, subtitle: String, image: String) {
@@ -187,14 +189,29 @@ struct ContentView: View {
     // MARK: Setup
 
     private var setupForm: some View {
-        Form {
+        GeometryReader { geo in
+            setupList(width: geo.size.width, topInset: geo.safeAreaInsets.top)
+                .ignoresSafeArea(edges: .top)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showSettings) {
+            SettingsView().environmentObject(model)
+        }
+    }
+
+    private func setupList(width: CGFloat, topInset: CGFloat) -> some View {
+        let heroHeight = topInset + 340
+        return Form {
             Section {
-                TimelineView(.periodic(from: .now, by: 60)) { _ in
-                    let cycle = model.dayCycle
-                    let g = greeting(cycle)
-                    SkyCard(cycle: cycle, moon: MoonPhase(date: model.now),
-                            title: g.title, subtitle: g.subtitle, lupita: g.image)
-                }
+                // Room for the sky, which is drawn behind the list so it can run edge to edge.
+                Color.clear
+                    .frame(height: heroHeight)
+                    .background(GeometryReader { g in
+                        Color.clear.onChange(of: g.frame(in: .global).minY, initial: true) { _, y in
+                            heroOffset = y
+                        }
+                    })
+                    .accessibilityHidden(true)
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
@@ -310,22 +327,34 @@ struct ContentView: View {
             }
         }
         .scrollContentBackground(.hidden)
-        .background {
-            // The top of the screen takes on the sky's colour.
+        .contentMargins(.top, 0, for: .scrollContent)
+        .listSectionSpacing(.compact)
+        .background(alignment: .top) {
             TimelineView(.periodic(from: .now, by: 60)) { _ in
-                LinearGradient(colors: [SkyPalette.at(model.dayCycle).top.opacity(0.5), .black],
-                               startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.45))
-                    .ignoresSafeArea()
+                let cycle = model.dayCycle
+                let g = greeting(cycle)
+                // Scrolls with the list; stretches when pulled down.
+                SkyCard(cycle: cycle, moon: MoonPhase(date: model.now),
+                        title: g.title, subtitle: g.subtitle, lupita: g.image,
+                        hero: true, height: heroHeight + max(0, heroOffset), topInset: topInset)
+                    .frame(width: width)
+                    .offset(y: min(0, heroOffset))
             }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background(Color.black)
         }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showSettings = true } label: { Image(systemName: "gearshape") }
-                    .accessibilityLabel("Settings")
+        .overlay(alignment: .topTrailing) {
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 38, height: 38)
+                    .background(.ultraThinMaterial, in: Circle())
             }
-        }
-        .sheet(isPresented: $showSettings) {
-            SettingsView().environmentObject(model)
+            .accessibilityLabel("Settings")
+            .padding(.top, topInset + 2)
+            .padding(.trailing, 16)
+            .offset(y: min(0, heroOffset))
         }
     }
 

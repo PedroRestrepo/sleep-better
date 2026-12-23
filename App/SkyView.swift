@@ -57,35 +57,61 @@ struct SkyCard: View {
     let title: String
     let subtitle: String
     let lupita: String
+    /// Full-bleed header: taller, edge to edge, under the status bar, fading into the page.
+    var hero = false
+    var height: CGFloat = 200
+    /// Space the status bar takes at the top (hero only).
+    var topInset: CGFloat = 0
+    var onSettings: (() -> Void)?
+
+    private var dogSize: CGFloat { hero ? 160 : 112 }
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            SkyCanvas(cycle: cycle, moon: moon)
-            if cycle.isNight {
-                Text(moon.name)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.white.opacity(0.55))
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .padding(14)
+            SkyCanvas(cycle: cycle, moon: moon, hero: hero, topInset: topInset)
+            VStack(alignment: .leading, spacing: 2) {
+                if hero {
+                    Text("Nightlock").font(.headline).foregroundStyle(.white.opacity(0.9))
+                }
+                if cycle.isNight {
+                    Text(moon.name).font(.caption2.weight(.medium)).foregroundStyle(.white.opacity(0.55))
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(.top, topInset + (hero ? 8 : 14))
+            .padding(.leading, hero ? 20 : 14)
+            if let onSettings {
+                Button(action: onSettings) {
+                    Image(systemName: "gearshape")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 38, height: 38)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .accessibilityLabel("Settings")
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                .padding(.top, topInset + 2)
+                .padding(.trailing, 16)
             }
             Image(lupita)
                 .resizable().scaledToFit()
-                .frame(width: 112, height: 112)
+                .frame(width: dogSize, height: dogSize)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                .padding(.trailing, 6)
-                .padding(.bottom, 12)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.headline)
+                .padding(.trailing, hero ? 12 : 6)
+                // paws on the hill
+                .padding(.bottom, max(0, height * 0.14 - dogSize * 0.07 - (hero ? 4 : 10)))
+            VStack(alignment: .leading, spacing: hero ? 5 : 3) {
+                Text(title).font(hero ? .title2.bold() : .headline)
                 Text(subtitle).font(.subheadline).foregroundStyle(.white.opacity(0.85))
             }
             .foregroundStyle(.white)
             .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
-            .padding(.leading, 16)
-            .padding(.trailing, 120)
-            .padding(.bottom, 14)
+            .padding(.leading, hero ? 20 : 16)
+            .padding(.trailing, dogSize + 8)
+            .padding(.bottom, hero ? 22 : 14)
         }
-        .frame(height: 200)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .frame(height: height)
+        .clipShape(RoundedRectangle(cornerRadius: hero ? 0 : 22, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(cycle.isNight ? "\(title). \(subtitle). \(moon.name) tonight." : "\(title). \(subtitle)")
     }
@@ -94,6 +120,8 @@ struct SkyCard: View {
 private struct SkyCanvas: View {
     let cycle: DayCycle
     let moon: MoonPhase
+    var hero = false
+    var topInset: CGFloat = 0
 
     var body: some View {
         Canvas { ctx, size in
@@ -108,7 +136,8 @@ private struct SkyCanvas: View {
             }
 
             // The path the sun (or moon) takes, horizon to horizon.
-            let left = w * 0.06, right = w * 0.94, horizon = h * 0.66, apex = h * 0.15
+            let left = w * 0.06, right = w * 0.94, horizon = h * 0.66
+            let apex = max(h * 0.15, topInset + 48)
             func point(_ t: Double) -> CGPoint {
                 CGPoint(x: left + (right - left) * t, y: horizon - (horizon - apex) * sin(.pi * t))
             }
@@ -119,7 +148,7 @@ private struct SkyCanvas: View {
 
             let body = point(cycle.progress)
             if cycle.isNight {
-                MoonDrawing.draw(in: &ctx, center: body, radius: 15, phase: moon)
+                MoonDrawing.draw(in: &ctx, center: body, radius: hero ? 20 : 15, phase: moon)
             } else {
                 let height = sin(.pi * cycle.progress)
                 let sun = height < 0.35 ? Color(red: 1, green: 0.66, blue: 0.40) : Color(red: 1, green: 0.84, blue: 0.48)
@@ -128,7 +157,8 @@ private struct SkyCanvas: View {
                     glow.fill(Path(ellipseIn: CGRect(x: body.x - 28, y: body.y - 28, width: 56, height: 56)),
                               with: .color(sun.opacity(0.55)))
                 }
-                ctx.fill(Path(ellipseIn: CGRect(x: body.x - 15, y: body.y - 15, width: 30, height: 30)),
+                let r: CGFloat = hero ? 20 : 15
+                ctx.fill(Path(ellipseIn: CGRect(x: body.x - r, y: body.y - r, width: r * 2, height: r * 2)),
                          with: .color(sun))
             }
 
@@ -154,8 +184,13 @@ private struct SkyCanvas: View {
             front.addLine(to: CGPoint(x: w, y: h))
             front.addLine(to: CGPoint(x: 0, y: h))
             front.closeSubpath()
-            ctx.fill(front, with: .color(Color(red: 0.03, green: 0.035, blue: 0.09).opacity(0.92)))
-            ctx.fill(front, with: .color(palette.top.opacity(0.12)))
+            if hero {
+                // The front hill is the page itself.
+                ctx.fill(front, with: .color(.black))
+            } else {
+                ctx.fill(front, with: .color(Color(red: 0.03, green: 0.035, blue: 0.09).opacity(0.92)))
+                ctx.fill(front, with: .color(palette.top.opacity(0.12)))
+            }
         }
     }
 }
