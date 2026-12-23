@@ -36,7 +36,14 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             button = "OK"
             subtitle = "Get out of bed and scan your Nightlock tag to start the day."
         } else if let end = engine.countdownEnd {
-            subtitle = "You should be too.\n\(what) wakes up at \(end.formatted(date: .omitted, time: .shortened))."
+            let time = end.formatted(date: .omitted, time: .shortened)
+            if engine.dayCycle().isDaytime {
+                // A daytime lock is a nap, not a night.
+                title = "Lupita's napping"
+                subtitle = "\(what) is resting until \(time)."
+            } else {
+                subtitle = "You should be too.\n\(what) wakes up at \(time)."
+            }
         } else {
             // Wind-down: some apps sleep early.
             title = "Lupita's winding down"
@@ -44,7 +51,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             subtitle = "\(what) is resting before bedtime. Time to put the phone down."
         }
         let streak = LockEngine.shared.currentStreak
-        if streak > 0 {
+        if streak > 0, title != "Lupita's napping" {
             subtitle += "\n🔥 Don't break your \(streak)-night streak."
         }
 

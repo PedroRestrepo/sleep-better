@@ -97,17 +97,19 @@ final class AppModel: ObservableObject {
         unlockMode = .atTime
         bedtimeEnabled = true
         let cal = Calendar.current
-        bedtime = cal.date(from: DateComponents(hour: 22, minute: 30)) ?? bedtime
+        bedtime = cal.date(from: DateComponents(hour: 23, minute: 0)) ?? bedtime
         wakeTime = cal.date(from: DateComponents(hour: 7, minute: 0)) ?? wakeTime
         streak = 6
         bestStreak = 11
         week = engine.lastSevenNights.map {
             NightDay(id: $0.id, label: $0.label, done: !$0.isTonight, isTonight: $0.isTonight)
         }
-        // Pretend it's 10:41 PM.
-        let fakeNow = cal.date(bySettingHour: 22, minute: 41, second: 0, of: Date()) ?? Date()
-        clockOffset = fakeNow.timeIntervalSince(Date())
-        ContentView.hourOverride = 22
+        // Pretend it's 10:41 PM (or NIGHTLOCK_TIME=HH:mm).
+        func pretend(_ hour: Int, _ minute: Int) {
+            let fakeNow = cal.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
+            clockOffset = fakeNow.timeIntervalSince(Date())
+        }
+        pretend(22, 41)
         healthEnabled = true
         sleepReport = SleepInsights.demoReport()
         morningGate = true
@@ -120,11 +122,15 @@ final class AppModel: ObservableObject {
         if screen == "morning" {
             gateOpensAt = Date().addingTimeInterval(-5 * 60)
             lockedUntil = Date().addingTimeInterval(115 * 60)
-            ContentView.hourOverride = 7
+            pretend(7, 5)
         }
         if screen == "checkin" {
-            ContentView.hourOverride = 7
+            pretend(7, 20)
             showCheckIn = true
+        }
+        if let time = ProcessInfo.processInfo.environment["NIGHTLOCK_TIME"]?.split(separator: ":"),
+           time.count == 2, let h = Int(time[0]), let m = Int(time[1]) {
+            pretend(h, m)
         }
     }
     #endif
@@ -156,6 +162,27 @@ final class AppModel: ObservableObject {
     }
 
     var isLocked: Bool { lockedUntil.map { $0 > Date() } ?? false }
+
+    /// The clock the UI shows (shifted in screenshot demos).
+    var now: Date { Date().addingTimeInterval(clockOffset) }
+
+    /// Where we are in the user's day, from their wake-up time and bedtime.
+    var dayCycle: DayCycle {
+        let cal = Calendar.current
+        let w = cal.dateComponents([.hour, .minute], from: wakeTime)
+        let b = cal.dateComponents([.hour, .minute], from: bedtime)
+        let wake = (w.hour ?? 7) * 60 + (w.minute ?? 0)
+        let bed = DayCycle.bedtime(wake: wake,
+                                   schedule: bedtimeEnabled ? (b.hour ?? 22) * 60 + (b.minute ?? 30) : nil,
+                                   sleepGoal: sleepGoalMinutes)
+        return DayCycle(now: now, wake: wake, bedtime: bed, windDown: windDownEnabled ? windDownMinutes : 60)
+    }
+
+    /// Long enough to count as a night if it runs to the end.
+    var lockCountsAsNight: Bool {
+        guard let until = lockedUntil else { return false }
+        return until.timeIntervalSince(engine.lockStartedAt ?? Date()) >= LockEngine.minimumNight
+    }
 
     var selectionSummary: String {
         if blockMode == .allExcept {

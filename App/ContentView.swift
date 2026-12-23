@@ -9,24 +9,18 @@ struct ContentView: View {
     @State private var showInsights = false
     @State private var showHistory = false
 
-    static var hourOverride: Int?
-
-    static func greeting(streak: Int) -> (title: String, subtitle: String) {
-        switch hourOverride ?? Calendar.current.component(.hour, from: Date()) {
-        case 5..<12:
+    /// Greeting and Lupita's pose for where we are in the user's day.
+    private func greeting(_ cycle: DayCycle) -> (title: String, subtitle: String, image: String) {
+        let plan = model.sleepPlanText(now: model.now)
+        switch cycle.phase {
+        case .morning:
+            let s = model.streak
             return ("Good morning! Lupita's up ☀️",
-                    streak > 0 ? "Apps are unlocked. 🔥 \(streak) night\(streak == 1 ? "" : "s") in a row!" : "Your apps are unlocked.")
-        case 12..<18: return ("Lupita's wide awake", "Set things up for tonight.")
-        default: return ("Almost bedtime 🌙", "Lupita's getting sleepy. Lock up when you're ready.")
-        }
-    }
-
-    /// Lupita's pose for the home screen greeting.
-    static var greetingImage: String {
-        switch hourOverride ?? Calendar.current.component(.hour, from: Date()) {
-        case 5..<12: return "LupitaMorning"
-        case 12..<18: return "LupitaAwake"
-        default: return "LupitaSleepy"
+                    s > 0 ? "Apps are unlocked. 🔥 \(s) night\(s == 1 ? "" : "s") in a row!" : "Your apps are unlocked.",
+                    "LupitaMorning")
+        case .day: return ("Lupita's wide awake", plan, "LupitaAwake")
+        case .windDown: return ("Almost bedtime 🌙", plan, "LupitaSleepy")
+        case .night: return ("Past bedtime 🌙", plan, "LupitaSleepy")
         }
     }
 
@@ -95,25 +89,31 @@ struct ContentView: View {
     // MARK: Locked
 
     private var lockedView: some View {
-        VStack(spacing: 24) {
+        // A daytime lock is a nap: no "get some sleep", and it can't count as a night.
+        let napping = model.dayCycle.isDaytime
+        return VStack(spacing: 24) {
             Spacer()
             Image("LupitaAsleep")
                 .resizable().scaledToFit()
                 .frame(maxWidth: 300)
                 .modifier(Breathing())
-            Text("Lupita's asleep").font(.largeTitle.bold())
+            Text(napping ? "Lupita's napping" : "Lupita's asleep").font(.largeTitle.bold())
             if let until = model.countdownEnd {
-                Text("She's guarding your phone until \(until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)). You should get some sleep too.")
+                let time = until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)
+                Text(napping ? "She's guarding your phone until \(time)."
+                             : "She's guarding your phone until \(time). You should get some sleep too.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                 Text(timerInterval: Date()...max(until, Date()), countsDown: true)
                     .font(.system(.title, design: .monospaced))
-                Text(model.streak > 0
-                     ? "🔥 Make it \(model.streak + 1) nights in a row"
-                     : "🔥 Finish tonight to start a streak")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.orange)
-                if let gained = model.sleepReport?.minutesGained, gained >= 5 {
+                if model.lockCountsAsNight {
+                    Text(model.streak > 0
+                         ? "🔥 Make it \(model.streak + 1) nights in a row"
+                         : "🔥 Finish tonight to start a streak")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.orange)
+                }
+                if !napping, let gained = model.sleepReport?.minutesGained, gained >= 5 {
                     Label("Guarded nights give you +\(gained) min of sleep", systemImage: "heart.fill")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -123,6 +123,9 @@ struct ContentView: View {
             earlyUnlockControl
         }
         .padding(32)
+        .background {
+            if !napping { NightSky(moon: MoonPhase(date: model.now)) }
+        }
     }
 
     // MARK: Morning gate
@@ -186,17 +189,14 @@ struct ContentView: View {
     private var setupForm: some View {
         Form {
             Section {
-                HStack(spacing: 16) {
-                    Image(Self.greetingImage)
-                        .resizable().scaledToFit()
-                        .frame(width: 72, height: 72)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(Self.greeting(streak: model.streak).title).font(.headline)
-                        Text(greetingSubtitle).font(.subheadline).foregroundStyle(.secondary)
-                    }
+                TimelineView(.periodic(from: .now, by: 60)) { _ in
+                    let cycle = model.dayCycle
+                    let g = greeting(cycle)
+                    SkyCard(cycle: cycle, moon: MoonPhase(date: model.now),
+                            title: g.title, subtitle: g.subtitle, lupita: g.image)
                 }
-                .padding(.vertical, 4)
             }
+            .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
 
             Section {
@@ -309,6 +309,15 @@ struct ContentView: View {
                 }
             }
         }
+        .scrollContentBackground(.hidden)
+        .background {
+            // The top of the screen takes on the sky's colour.
+            TimelineView(.periodic(from: .now, by: 60)) { _ in
+                LinearGradient(colors: [SkyPalette.at(model.dayCycle).top.opacity(0.5), .black],
+                               startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.45))
+                    .ignoresSafeArea()
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSettings = true } label: { Image(systemName: "gearshape") }
@@ -318,14 +327,6 @@ struct ContentView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView().environmentObject(model)
         }
-    }
-
-    private var greetingSubtitle: String {
-        let hour = Self.hourOverride ?? Calendar.current.component(.hour, from: Date())
-        if hour >= 18 || hour < 4 {
-            return model.sleepPlanText(now: Date().addingTimeInterval(model.clockOffset))
-        }
-        return Self.greeting(streak: model.streak).subtitle
     }
 
     private var lockDisabled: Bool {
