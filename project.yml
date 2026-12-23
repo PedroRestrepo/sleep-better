@@ -12,7 +12,7 @@ settings:
     DEVELOPMENT_TEAM: 54M26SQ86D
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "4"
+    CURRENT_PROJECT_VERSION: "5"
     SWIFT_VERSION: "6.0"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     TARGETED_DEVICE_FAMILY: "1"
@@ -40,6 +40,7 @@ targets:
         NFCReaderUsageDescription: Nightlock reads your NFC tag to lock and unlock your apps.
         NSHealthShareUsageDescription: Nightlock reads your sleep from Apple Health to show whether you sleep better on nights Lupita guards your phone. Your data stays on your iPhone.
         # Required by App Store Connect for any app with the HealthKit entitlement, even read-only.
+        NSAlarmKitUsageDescription: Nightlock rings your wake-up alarm at the time you set.
         NSHealthUpdateUsageDescription: Nightlock doesn't write anything to Apple Health. It only reads your sleep to compare nights.
         com.apple.developer.nfc.readersession.iso7816.select-identifiers: [D2760000850101]
     entitlements:

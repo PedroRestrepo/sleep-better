@@ -176,3 +176,12 @@ working if the app isn't opened, unlike a chain of one-off schedules that breaks
 morning's callback is missed. With the switch off, the old single daily schedule is
 untouched. *Not yet verified on a device:* weekday-based `DeviceActivitySchedule`s; check
 the first Friday night.
+
+### D26. Wake-up alarm with AlarmKit; stopping it doesn't unlock
+*Context:* owner asked whether Nightlock could sync with the phone's alarm.
+*Considered:* syncing with Clock alarms (not possible: no API to read or write them); a
+loud notification (doesn't ring through silent or Focus); AlarmKit (iOS 26+).
+*Why AlarmKit:* real alarms that follow Nightlock's own times, weekend times included,
+with no extra account or permission beyond "Alarms". Its alert always offers Stop, so the
+tag can't be required to silence it; the morning gate keeps apps locked until the scan
+instead, which keeps the "get out of bed" push. Hidden below iOS 26.1.

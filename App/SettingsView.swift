@@ -109,6 +109,7 @@ private struct NightSettings: View {
             scheduleSection
             weekendSection
             windDownSection
+            alarmSection
             reminderSection
         }
         .navigationTitle("Your night")
@@ -202,6 +203,29 @@ private struct NightSettings: View {
                 )
             }
         }
+    }
+
+    @ViewBuilder
+    private var alarmSection: some View {
+        if WakeAlarm.isAvailable {
+            Section {
+                Toggle(
+                    "Wake-up alarm",
+                    isOn: Binding(get: { model.wakeAlarm }, set: { on in Task { await model.setWakeAlarm(on) } }))
+            } header: {
+                Text("Alarm")
+            } footer: {
+                Text(alarmFooter)
+            }
+        }
+    }
+
+    private var alarmFooter: String {
+        let wake = model.wakeTime.formatted(date: .omitted, time: .shortened)
+        let weekend = model.weekendWakeTime.formatted(date: .omitted, time: .shortened)
+        let when = model.weekendDifferent ? "\(wake) on weekdays, \(weekend) on weekends" : wake
+        let tag = model.morningGate ? " Stopping it doesn't unlock your apps; scanning the tag does." : ""
+        return "Rings at \(when), even on silent.\(tag)"
     }
 
     private var reminderSection: some View {

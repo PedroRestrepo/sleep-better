@@ -1,6 +1,6 @@
 # Nightlock Privacy Policy
 
-_Last updated: December 23, 2026 (weekend times; usage stats also note when a setting changes)_
+_Last updated: December 23, 2026 (wake-up alarm; weekend times; usage stats also note when a setting changes)_
 
 Nightlock is a bedtime app blocker. It is built to work entirely on your iPhone.
 
@@ -67,6 +67,8 @@ Deleting Nightlock deletes everything stored on your device.
 - **Live Activities** to show the countdown on your Lock Screen.
 - **Notifications** (only if you turn on "Remind me to lock") for the evening reminder. They're
   scheduled on your iPhone; nothing is sent to a server.
+- **Alarms** (only if you turn on "Wake-up alarm", iOS 26.1 or later) to ring at your wake-up
+  time. The alarms are kept by iOS on your iPhone; Nightlock can't see or change your Clock app alarms.
 - **App Intents** so you can lock from the Shortcuts app.
 
 The only third-party code in Nightlock is the **TelemetryDeck SDK**, and it does nothing unless you turn on

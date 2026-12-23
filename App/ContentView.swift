@@ -12,6 +12,8 @@ struct ContentView: View {
     @State private var showHistory = false
     /// How far the home list has scrolled (negative going up, positive when pulled down).
     @State private var heroOffset: CGFloat = 0
+    @State private var lockTransition: LockTransitionPhase?
+    @State private var lockButtonFrame: CGRect = .zero
 
     /// Greeting and Lupita's pose for where we are in the user's day.
     private func greeting(_ cycle: DayCycle) -> (title: String, subtitle: String, image: String) {
@@ -35,7 +37,7 @@ struct ContentView: View {
             Group {
                 if !model.authorized {
                     onboarding
-                } else if model.isLocked {
+                } else if model.isLocked, lockTransition != .covering {
                     TimelineView(.periodic(from: .now, by: 30)) { _ in
                         if model.awaitingMorningScan { morningView } else { lockedView }
                     }
@@ -44,6 +46,11 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Nightlock")
+            .overlay {
+                if let phase = lockTransition, let style = model.transitionStyle {
+                    LockTransitionOverlay(style: style, phase: phase, from: lockButtonFrame)
+                }
+            }
             .navigationDestination(isPresented: $showInsights) {
                 if let report = model.sleepReport {
                     SleepInsightsView(report: report).environmentObject(model)
@@ -288,7 +295,11 @@ struct ContentView: View {
     private var lockSection: some View {
         Section {
             Button {
-                Task { await model.lockWithTag() }
+                if let style = model.transitionStyle {
+                    playLockTransition(style)  // prototype demo
+                } else {
+                    Task { await model.lockWithTag() }
+                }
             } label: {
                 Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
                     .font(.headline)
@@ -296,7 +307,10 @@ struct ContentView: View {
                     .padding(.vertical, 6)
                     .foregroundStyle(.white)
             }
-            .listRowBackground(lockDisabled ? Color.secondary.opacity(0.3) : Color.accentColor)
+            .listRowBackground(
+                (lockDisabled ? Color.secondary.opacity(0.3) : Color.accentColor)
+                    .background(ScreenFrameReader(frame: $lockButtonFrame))
+            )
             .disabled(lockDisabled)
         } footer: {
             if model.selectionSummary == "None selected" {
@@ -399,6 +413,16 @@ struct ContentView: View {
 
     private var lockDisabled: Bool {
         model.selectionSummary == "None selected" || !model.canLockManually
+    }
+
+    /// Prototype: cover the home screen, lock underneath, then reveal the locked screen.
+    private func playLockTransition(_ style: LockTransitionStyle) {
+        lockTransition = .covering
+        model.demoLock()
+        DispatchQueue.main.asyncAfter(deadline: .now() + LockTransitionOverlay.coverDuration(style) + 0.15) {
+            lockTransition = .revealing
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { lockTransition = nil }
+        }
     }
 
     private var lockLengthText: String {

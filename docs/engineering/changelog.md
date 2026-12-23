@@ -5,6 +5,10 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Wake-up alarm** (D26, iOS 26.1+): Your night › Alarm rings a real AlarmKit alarm at the
+  wake-up time (weekend time on Saturday and Sunday mornings). `WakeAlarmPlan` + 3 tests (106).
+  Build number is now 5; build 4 went to TestFlight (`v1.1-build4`).
+- **Lock transition prototypes** (debug only): "lights out" and "zoom" demos.
 - **Release fix:** added `NSHealthUpdateUsageDescription` (App Store Connect requires it with
   HealthKit even for read-only use; it rejected the first build 4 upload).
 - **Fix:** between noon and 1 PM the morning check-in asked about (and saved under)

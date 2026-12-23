@@ -60,12 +60,16 @@ final class AppModel: ObservableObject {
     @Published var analyticsEnabled = Analytics.shared.isEnabled
     @Published var bedtimeReminder = BedtimeReminder.isEnabled()
     @Published var bedtimeReminderLead = BedtimeReminder.lead()
+    /// A real alarm at wake-up time (AlarmKit, iOS 26.1+).
+    @Published var wakeAlarm = WakeAlarm.isEnabled()
 
     /// Screenshot demo mode (debug builds only): NIGHTLOCK_DEMO=welcome|home|locked|settings
     @Published var demoScreen: String?
     var demoSummary: String?
     /// Shifts displayed clock times so they match the faked status bar in screenshots.
     var clockOffset: TimeInterval = 0
+    /// Prototype lock transition (debug demo): NIGHTLOCK_TRANSITION=lightsout|zoom.
+    var transitionStyle: LockTransitionStyle?
 
     init() {
         let e = LockEngine.shared
@@ -99,9 +103,15 @@ final class AppModel: ObservableObject {
         #endif
     }
 
+    /// Prototype transition demo: pretend to lock for 8 hours (changes nothing on disk).
+    func demoLock() { lockedUntil = Date().addingTimeInterval(8 * 3600) }
+
     #if DEBUG
+
         private func applyDemo(_ screen: String) {
             demoScreen = screen
+            transitionStyle = ProcessInfo.processInfo.environment["NIGHTLOCK_TRANSITION"]
+                .flatMap(LockTransitionStyle.init(rawValue:))
             authorized = screen != "welcome"
             demoSummary = "6 apps, 1 category"
             tagPaired = true
@@ -239,6 +249,7 @@ final class AppModel: ObservableObject {
         Analytics.shared.start()
         Analytics.shared.sendSettingsSnapshotIfDue(settingsSnapshot)
         rescheduleReminders()
+        rescheduleAlarm()
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         engine.reconcile()
         syncLockState()
@@ -278,6 +289,26 @@ final class AppModel: ObservableObject {
         BedtimeReminder.setEnabled(on)
         rescheduleReminders()
         reportSettingsChanges()
+    }
+
+    func setWakeAlarm(_ on: Bool) async {
+        if on, !(await WakeAlarm.requestPermission()) {
+            wakeAlarm = false
+            message = "Alarms are off for Nightlock. Turn them on in Settings › Apps › Nightlock."
+            return
+        }
+        wakeAlarm = on
+        WakeAlarm.setEnabled(on)
+        rescheduleAlarm()
+        reportSettingsChanges()
+    }
+
+    /// Moves the alarm when wake-up times change (no-op if nothing changed).
+    func rescheduleAlarm() {
+        if demoScreen != nil { return }
+        let enabled = wakeAlarm
+        let schedule = schedule
+        Task { await WakeAlarm.reschedule(enabled: enabled, schedule: schedule) }
     }
 
     func setBedtimeReminderLead(_ minutes: Int) {
@@ -332,6 +363,7 @@ final class AppModel: ObservableObject {
             "health": String(healthEnabled),
             "bedtimeReminder": String(bedtimeReminder),
             "bedtimeReminderLead": String(bedtimeReminderLead),
+            "wakeAlarm": String(wakeAlarm),
             "sleepGoalMinutes": String(sleepGoalMinutes),
             "windDownMinutes": String(windDownMinutes),
             "lockDurationMinutes": String(durationMinutes),
@@ -459,6 +491,7 @@ final class AppModel: ObservableObject {
         engine.weekendWake = Self.minutes(weekendWakeTime)
         engine.weekendBedtime = Self.minutes(weekendBedtime)
         rescheduleReminders()
+        rescheduleAlarm()
         reportSettingsChanges()
         WidgetCenter.shared.reloadAllTimelines()  // bedtime or wake-up may have moved
         do {

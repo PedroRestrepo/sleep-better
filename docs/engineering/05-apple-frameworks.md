@@ -90,6 +90,27 @@ Three frameworks, all needing the **Family Controls** entitlement:
 - HealthKit never tells you if read access was denied (privacy); an empty result is all you
   get, so the UI phrases it as "no sleep data yet".
 
+## AlarmKit: wake-up alarm (iOS 26.1+)
+
+`App/WakeAlarm.swift`. Apps can't read or set the Clock app's alarms; since iOS 26, AlarmKit
+lets an app schedule **its own** alarms, which ring like Clock alarms (through silent mode
+and Focus) and show a full-screen alert. They're listed under Nightlock in Settings.
+- Needs `NSAlarmKitUsageDescription` and the user's permission (`AlarmManager.requestAuthorization`),
+  asked when the "Wake-up alarm" switch is turned on.
+- `WakeAlarmPlan.entries(for: SleepSchedule)` (pure, tested in `WakeAlarmTests`) groups the 7
+  mornings by wake-up time; each group is one weekly repeating alarm
+  (`Alarm.Schedule.relative(..., repeats: .weekly([...]))`). Weekends different → 2 alarms
+  (Mon–Fri, Sat+Sun), else 1. Mornings follow the night before (Saturday and Sunday mornings
+  are after the weekend nights).
+- `WakeAlarm.reschedule` runs on every app open and settings save but only cancels and
+  re-adds alarms when the plan changed (`wakeAlarmSignature`) or alarms went missing.
+- The deployment target is iOS 17: everything AlarmKit is behind `#available(iOS 26.1, *)`
+  (26.1 because the alert initializer without the deprecated stop button arrived then), and
+  the section is hidden on older systems.
+- The alert always has a Stop button; an alarm can't demand the NFC tag. With "Scan tag to
+  start the day" on, stopping the alarm leaves apps locked until the scan (D26).
+- No countdown/snooze UI, so no Live Activity is needed for `AlarmAttributes`.
+
 ## UserNotifications: bedtime reminder
 
 Local notifications only (scheduled on the phone, no push server, no extra entitlement).
