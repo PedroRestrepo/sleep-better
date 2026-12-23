@@ -16,6 +16,7 @@
 		282726440684C03F3F026155 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B55A8BD23D124A4587A5B04 /* Intents.swift */; };
 		421571A712D720EF3EAD6723 /* SleepInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2DB80472683327BEE9F057 /* SleepInsights.swift */; };
 		456634052A2E8F28D1EFB770 /* NightlockMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2119A11E307283FF80A807CC /* NightlockMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		47CFCDAE27569873F410CE85 /* LockHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACBE9752FCD4C7F820B918E /* LockHistoryView.swift */; };
 		68812AE78926AAF80593E5EA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0FAC952570ADCE4DD0BC9383 /* Assets.xcassets */; };
 		6D3162C80EF9B1587D9762D8 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78241B0CA5F7EBF335A2E536 /* LiveActivityController.swift */; };
 		730BA1A1C61D38F6D398F2BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 520D08AB46EC17EEF03F80D0 /* Assets.xcassets */; };
@@ -79,6 +80,7 @@
 		2282039867B4AD9DC78383D8 /* NightlockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockApp.swift; sourceTree = "<group>"; };
 		291C368032AF35E00565D0C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4A2DB80472683327BEE9F057 /* SleepInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepInsights.swift; sourceTree = "<group>"; };
+		4ACBE9752FCD4C7F820B918E /* LockHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockHistoryView.swift; sourceTree = "<group>"; };
 		4E18D8E4B99A8B1705DCBC36 /* NightlockMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NightlockMonitor.entitlements; sourceTree = "<group>"; };
 		4EFF88D5DBA3095C3FA67F1A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		51FB6DFC2D3032F2B17DE217 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -139,6 +141,7 @@
 				291C368032AF35E00565D0C9 /* Info.plist */,
 				1B55A8BD23D124A4587A5B04 /* Intents.swift */,
 				78241B0CA5F7EBF335A2E536 /* LiveActivityController.swift */,
+				4ACBE9752FCD4C7F820B918E /* LockHistoryView.swift */,
 				9E04DE5B63881D26CD85D14B /* NFCScanner.swift */,
 				77DA92D1A298D1BFB8E5F01B /* Nightlock.entitlements */,
 				2282039867B4AD9DC78383D8 /* NightlockApp.swift */,
@@ -363,6 +366,7 @@
 				282726440684C03F3F026155 /* Intents.swift in Sources */,
 				6D3162C80EF9B1587D9762D8 /* LiveActivityController.swift in Sources */,
 				049FCF5921F038441E3B37C9 /* LockEngine.swift in Sources */,
+				47CFCDAE27569873F410CE85 /* LockHistoryView.swift in Sources */,
 				00E85E7E51F9855040D8F520 /* NFCScanner.swift in Sources */,
 				96E733929ECEF12D04340C99 /* NightlockActivityAttributes.swift in Sources */,
 				E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */,

@@ -7,6 +7,7 @@ struct ContentView: View {
     @State private var showAllowPicker = false
     @State private var showSettings = false
     @State private var showInsights = false
+    @State private var showHistory = false
 
     static var hourOverride: Int?
 
@@ -48,6 +49,9 @@ struct ContentView: View {
                     SleepInsightsView(report: report).environmentObject(model)
                 }
             }
+            .navigationDestination(isPresented: $showHistory) {
+                LockHistoryView().environmentObject(model)
+            }
         }
         .task {
             if model.demoScreen == "settings" {
@@ -56,6 +60,9 @@ struct ContentView: View {
             } else if model.demoScreen == "insights" {
                 try? await Task.sleep(for: .seconds(1))
                 showInsights = true
+            } else if model.demoScreen == "history" {
+                try? await Task.sleep(for: .seconds(1))
+                showHistory = true
             }
         }
         .sheet(isPresented: $model.showCheckIn) {
@@ -198,6 +205,24 @@ struct ContentView: View {
                 Text("Streak")
             } footer: {
                 Text("A night counts when a lock of 3 hours or more runs to the end without unlocking early.")
+            }
+
+            Section {
+                NavigationLink {
+                    LockHistoryView().environmentObject(model)
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "clock.arrow.circlepath")
+                            .foregroundStyle(Color.accentColor)
+                            .frame(width: 28)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("All locks")
+                            Text(model.historySummary).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            } header: {
+                Text("History")
             }
 
             if SleepInsights.isAvailable || model.morningSummary != nil {

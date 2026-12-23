@@ -51,6 +51,7 @@ final class AppModel: ObservableObject {
     @Published var showCheckIn = false
     @Published var healthEnabled = UserDefaults.standard.bool(forKey: "healthEnabled")
     @Published var sleepReport: SleepReport?
+    @Published var history: [LockRecord] = []
 
     /// Screenshot demo mode (debug builds only): NIGHTLOCK_DEMO=welcome|home|locked|settings
     @Published var demoScreen: String?
@@ -112,6 +113,7 @@ final class AppModel: ObservableObject {
         morningGate = true
         windDownEnabled = true
         morningSummary = MorningSummary(guarded: 4.3, other: 2.9, guardedCount: 9, otherCount: 7)
+        history = LockRecord.demo()
         if screen == "locked" {
             lockedUntil = Date().addingTimeInterval(8 * 3600 + 19 * 60)
         }
@@ -131,6 +133,26 @@ final class AppModel: ObservableObject {
         streak = engine.currentStreak
         bestStreak = engine.bestStreak
         week = engine.lastSevenNights
+        history = engine.history
+    }
+
+    // MARK: History
+
+    /// One line for the home screen, e.g. "Last: 15 min · Today, 2:10 PM".
+    var historySummary: String {
+        guard let last = history.last(where: { !$0.isRunning }) else { return "Every lock shows up here, even short ones" }
+        return "Last: \(LockRecord.durationText(last.duration)) · \(LockRecord.dayTitle(last.start)), \(last.start.formatted(date: .omitted, time: .shortened))"
+    }
+
+    /// Nights on the streak from before the history was kept, if any.
+    var historyNote: String? {
+        guard demoScreen == nil else { return nil }
+        let first = history.first?.start ?? Date()
+        let firstKey = LockEngine.nightKey(for: first)
+        let older = engine.completedNights.filter { $0 < firstKey }.count
+        guard older > 0 else { return nil }
+        let started = history.isEmpty ? "starts with your next lock" : "starts \(first.formatted(.dateTime.month(.abbreviated).day()))"
+        return "History \(started). Your \(older) earlier night\(older == 1 ? "" : "s") still count\(older == 1 ? "s" : "") toward your streak."
     }
 
     var isLocked: Bool { lockedUntil.map { $0 > Date() } ?? false }
@@ -319,15 +341,18 @@ final class AppModel: ObservableObject {
                 let uid = try await scanner.scan(message: "Tap your Nightlock tag to lock.")
                 guard uid == engine.tagID else { message = "That's not your Nightlock tag."; return }
             } catch { show(error); return }
+            lockNow(source: .tag)
+        } else {
+            lockNow(source: .app)
         }
-        lockNow()
     }
 
-    func lockNow() {
+    func lockNow(source: LockRecord.Source = .app) {
         saveSettings()
         do {
-            let countdown = try engine.lock()
+            let countdown = try engine.lock(source: source)
             syncLockState()
+            history = engine.history
             Task { await LiveActivityController.start(until: countdown) }
         } catch { show(error) }
     }
@@ -338,7 +363,7 @@ final class AppModel: ObservableObject {
     func unlockByHolding() {
         if engine.awaitingMorningScan { engine.finishNight(); refresh(); return }
         guard engine.earlyUnlock == .flexible else { return }
-        engine.unlock()
+        engine.unlock(via: .hold)
         refresh()
     }
 
@@ -351,10 +376,10 @@ final class AppModel: ObservableObject {
             let uid = try await scanner.scan(message: "Tap your Nightlock tag to unlock.")
             guard uid == engine.tagID else { message = "That's not your Nightlock tag."; return }
             if engine.awaitingMorningScan {
-                engine.finishNight()
+                engine.finishNight(.morningScan)
                 message = "Good morning ☀️ Lupita's proud of you."
             } else {
-                engine.unlock()
+                engine.unlock(via: .tag)
             }
             refresh()
         } catch { show(error) }

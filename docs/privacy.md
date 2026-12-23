@@ -20,6 +20,8 @@ To work, Nightlock keeps a few settings on your iPhone, in storage only Nightloc
 - **The ID of the NFC tag you pair** (a short hardware serial number), so only that tag can unlock early.
   Nightlock doesn't write anything to your tag.
 - **Your streak:** the dates of nights you completed. Only dates are stored.
+- **Your lock history:** when each lock started and ended, what started it (button, tag, bedtime, Focus or
+  Shortcut) and how it ended. It never includes which apps were blocked.
 - **Your morning check-ins:** the 1–5 "How'd you sleep?" answers, by date.
 
 ## Apple Health (optional)

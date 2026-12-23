@@ -75,6 +75,7 @@ final class LockEngine {
         static let focusLock = "focusLock"
         static let ratings = "ratings"
         static let lastCheckIn = "lastCheckIn"
+        static let history = "lockHistory"
     }
 
     private func loadSelection(_ key: String) -> FamilyActivitySelection {
@@ -201,7 +202,8 @@ final class LockEngine {
             guard !isLocked, hasSelection else { return }
             let now = Date()
             let wake = nextWakeDate(after: now)
-            try startLock(from: now, opensAt: gateActive ? wake : nil, until: wake.addingTimeInterval(gateExtension))
+            try startLock(from: now, opensAt: gateActive ? wake : nil, until: wake.addingTimeInterval(gateExtension),
+                          source: .focus)
             focusLock = true
         } else {
             guard focusLock else { return }
@@ -213,7 +215,7 @@ final class LockEngine {
                 // With the morning gate on, keep waiting for the tag.
                 if gateOpensAt == nil { finishNight() }
             } else if earlyUnlock == .flexible {
-                unlock()
+                unlock(via: .focus)
             }
             // Strict: turning the Focus off early doesn't unlock.
         }
@@ -320,14 +322,18 @@ final class LockEngine {
     /// Called by the monitor extension when bedtime begins.
     func bedtimeStarted() {
         guard hasSelection else { return }
-        if !isLocked { lockStartedAt = Date() }
+        let now = Date()
+        let wasLocked = isLocked
+        if !wasLocked { lockStartedAt = now }
         let wake = nextWakeDate()
         let end = wake.addingTimeInterval(gateExtension)
-        if isLocked, let until = lockedUntil, until > end {
+        if wasLocked, let until = lockedUntil, until > end {
             // Already locked for longer (manual lock): keep that.
         } else {
             lockedUntil = end
             gateOpensAt = gateActive ? wake : nil
+            let shown = gateActive ? wake : end
+            if wasLocked { extendRecord(until: shown) } else { openRecord(.bedtime, at: now, until: shown) }
         }
         applyShields()
     }
@@ -378,24 +384,27 @@ final class LockEngine {
     /// Shields the selected apps now and schedules the automatic unlock.
     /// Returns what the countdown should count to (wake-up time when the morning gate is on).
     @discardableResult
-    func lock() throws -> Date {
+    func lock(source: LockRecord.Source = .app) throws -> Date {
         guard hasSelection else { throw LockError.nothingSelected }
         guard canLockManually else { throw LockError.needsTag }
         let now = Date()
         let end = plannedUnlockDate(from: now)
         let gated = gateActive && unlockMode == .atTime
         try startLock(from: now, opensAt: gated ? end : nil,
-                      until: gated ? end.addingTimeInterval(gateExtension) : end)
+                      until: gated ? end.addingTimeInterval(gateExtension) : end, source: source)
         return end
     }
 
-    private func startLock(from now: Date, opensAt: Date?, until requested: Date) throws {
+    private func startLock(from now: Date, opensAt: Date?, until requested: Date,
+                           source: LockRecord.Source) throws {
         let end = max(requested, now.addingTimeInterval(Self.minimumLock + 60))
+        let wasLocked = isLocked
         lockedUntil = end
         gateOpensAt = opensAt
-        lockStartedAt = now
+        if !wasLocked { lockStartedAt = now }   // locking again while locked keeps the same lock going
         focusLock = false
         applyShields()
+        if wasLocked { extendRecord(until: opensAt ?? end) } else { openRecord(source, at: now, until: opensAt ?? end) }
 
         center.stopMonitoring([.nightlock])
         let cal = Calendar.current
@@ -408,15 +417,24 @@ final class LockEngine {
         try center.startMonitoring(.nightlock, during: schedule)
     }
 
-    /// Unlock before the timer (tag or hold). Doesn't count toward the streak.
-    func unlock() {
+    /// Unlock before the timer. Doesn't count toward the streak.
+    func unlock(via ending: LockRecord.Ending) {
+        closeRecord(ending, at: Date(), countedNight: false)
         lockStartedAt = nil
         clearLock()
     }
 
-    /// Ends a lock that reached morning. Counts toward the streak.
-    func finishNight() {
-        recordCompletedLock()
+    /// Ends a lock that ran its course (or got its morning scan). Counts toward the streak
+    /// when it lasted long enough.
+    func finishNight(_ ending: LockRecord.Ending = .finished) {
+        let end = min(lockedUntil ?? Date(), Date())
+        var counted = false
+        if let start = lockStartedAt, end.timeIntervalSince(start) >= Self.minimumNight {
+            completedNights.insert(Self.nightKey(for: start))
+            counted = true
+        }
+        closeRecord(ending, at: end, countedNight: counted)
+        lockStartedAt = nil
         clearLock()
     }
 
@@ -532,16 +550,6 @@ extension LockEngine {
                               guardedCount: g.count, otherCount: o.count)
     }
 
-    /// Called when a lock reaches its end time without an early unlock.
-    func recordCompletedLock() {
-        guard let start = lockStartedAt else { return }
-        let end = min(lockedUntil ?? Date(), Date())
-        if end.timeIntervalSince(start) >= Self.minimumNight {
-            completedNights.insert(Self.nightKey(for: start))
-        }
-        lockStartedAt = nil
-    }
-
     /// Nights in a row, ending last night (tonight counts once it's done).
     var currentStreak: Int {
         let nights = completedNights
@@ -589,5 +597,95 @@ extension LockEngine {
             let label = String(evening.formatted(.dateTime.weekday(.narrow)))
             return NightDay(id: key, label: label, done: nights.contains(key), isTonight: key == tonight)
         }
+    }
+}
+
+// MARK: - Lock history
+
+/// One lock, from when it started to when it ended. Saved on this iPhone only.
+struct LockRecord: Codable, Identifiable, Equatable {
+    enum Source: String, Codable {
+        case app        // Lock now, without a tag
+        case tag        // tapped the paired tag
+        case bedtime    // the nightly schedule
+        case focus      // a Focus with the Nightlock filter
+        case shortcut   // Shortcuts or Siri
+        case unknown    // started before history was kept
+    }
+
+    enum Ending: String, Codable {
+        case finished      // ran to its end time
+        case morningScan   // morning gate: scanned the tag to start the day
+        case tag           // unlocked early with the tag
+        case hold          // unlocked early by holding the button
+        case focus         // the Focus turned off early
+        case shortcut      // unlocked early with the Toggle Lock shortcut
+    }
+
+    var id = UUID()
+    var start: Date
+    /// When it was set to end (when the morning gate opens, if that's on).
+    var plannedEnd: Date
+    var end: Date?
+    var source: Source
+    var ending: Ending?
+    /// Counted toward the streak.
+    var countedNight = false
+
+    var isRunning: Bool { end == nil }
+    var duration: TimeInterval { max(0, (end ?? Date()).timeIntervalSince(start)) }
+    var endedEarly: Bool { ending.map { $0 != .finished && $0 != .morningScan } ?? false }
+}
+
+extension LockEngine {
+    /// About a year of nights plus plenty of short locks.
+    static let historyLimit = 600
+
+    /// Every lock, oldest first.
+    var history: [LockRecord] {
+        get {
+            guard let data = defaults.data(forKey: Key.history) else { return [] }
+            return (try? JSONDecoder().decode([LockRecord].self, from: data)) ?? []
+        }
+        set {
+            defaults.set(try? JSONEncoder().encode(Array(newValue.suffix(Self.historyLimit))), forKey: Key.history)
+        }
+    }
+
+    /// A new lock began.
+    func openRecord(_ source: LockRecord.Source, at start: Date, until plannedEnd: Date) {
+        var h = history
+        // One that was never closed (the end event got lost) ended on schedule.
+        for i in h.indices where h[i].end == nil {
+            h[i].end = max(h[i].start, min(h[i].plannedEnd, start))
+            h[i].ending = .finished
+        }
+        h.append(LockRecord(start: start, plannedEnd: plannedEnd, source: source))
+        history = h
+    }
+
+    /// The running lock now ends at a different time.
+    func extendRecord(until plannedEnd: Date) {
+        var h = history
+        guard let i = h.lastIndex(where: { $0.isRunning }) else { return }
+        h[i].plannedEnd = plannedEnd
+        history = h
+    }
+
+    /// The running lock ended.
+    func closeRecord(_ ending: LockRecord.Ending, at end: Date, countedNight: Bool) {
+        var h = history
+        if let i = h.lastIndex(where: { $0.isRunning }) {
+            h[i].end = max(end, h[i].start)
+            h[i].ending = ending
+            h[i].countedNight = countedNight
+        } else if let start = lockStartedAt {
+            // This lock started before history was kept.
+            h.append(LockRecord(start: start, plannedEnd: gateOpensAt ?? lockedUntil ?? end, end: max(end, start),
+                                source: .unknown, ending: ending, countedNight: countedNight))
+        } else {
+            return
+        }
+        history = h
     }
 }

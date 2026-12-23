@@ -11,7 +11,7 @@ struct LockAppsIntent: LiveActivityIntent {
     static var openAppWhenRun = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let end = try LockEngine.shared.lock()
+        let end = try LockEngine.shared.lock(source: .shortcut)
         await LiveActivityController.start(until: end)
         return .result(dialog: "Locked until \(end.formatted(date: .omitted, time: .shortened)). Good night 🌙")
     }
@@ -28,11 +28,11 @@ struct ToggleLockIntent: LiveActivityIntent {
             guard engine.earlyUnlock == .flexible else {
                 return .result(dialog: "Strict mode is on 🔒 Open Nightlock and scan your tag to unlock early.")
             }
-            engine.unlock()
+            engine.unlock(via: .shortcut)
             await LiveActivityController.endAll()
             return .result(dialog: "Unlocked ☀️")
         }
-        let end = try engine.lock()
+        let end = try engine.lock(source: .shortcut)
         await LiveActivityController.start(until: end)
         return .result(dialog: "Locked until \(end.formatted(date: .omitted, time: .shortened)). Good night 🌙")
     }
