@@ -1,0 +1,33 @@
+# Optional and slow (30-90 min): run by hand from the Actions tab.
+# Mutation testing changes the code in small ways and checks the tests notice.
+name: Mutation testing
+
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "Files to mutate (space-separated; empty = default logic files)"
+        required: false
+        default: ""
+
+jobs:
+  mutate:
+    runs-on: macos-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Install Muter
+        run: |
+          brew tap muter-mutation-testing/formulae
+          brew trust --formula muter-mutation-testing/formulae/muter || true
+          brew install muter
+      - name: Mutate
+        run: scripts/mutate.sh ${{ inputs.files }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutation-report
+          path: build/mutation/
