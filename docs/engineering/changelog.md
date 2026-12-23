@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Progress while locked**: the locked screen's streak line opens Progress. On a daytime
+  lock (which doesn't count as a night) it reads "🔥 N nights in a row".
 - **Code quality**: `scripts/check.sh` prints test coverage (logic vs screens; new
   `scripts/coverage.sh`). New `SleepInsightsTests` and `ProgressTests` (78 tests). Dependabot
   for GitHub Actions. `scripts/testflight.sh` tags each upload (`v1.1-build4`).

@@ -119,15 +119,18 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 Text(timerInterval: Date()...max(until, Date()), countsDown: true)
                     .font(.system(.title, design: .monospaced))
-                if model.lockCountsAsNight {
-                    Text(
-                        model.streak > 0
-                            ? "🔥 Make it \(model.streak + 1) nights in a row"
-                            : "🔥 Finish tonight to start a streak"
-                    )
+                // Tapping the streak opens Progress (view-only, so it can't weaken the lock).
+                NavigationLink {
+                    ProgressPage().environmentObject(model)
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(lockedStreakText)
+                        Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                    }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.orange)
                 }
+                .accessibilityHint("Shows your streak, history and sleep")
                 if !napping, let gained = model.sleepReport?.minutesGained, gained >= 5 {
                     Label("Guarded nights give you +\(gained) min of sleep", systemImage: "heart.fill")
                         .font(.footnote)
@@ -141,6 +144,14 @@ struct ContentView: View {
         .background {
             if !napping { NightSky(moon: MoonPhase(date: model.now)) }
         }
+    }
+
+    private var lockedStreakText: String {
+        if model.lockCountsAsNight {
+            return model.streak > 0
+                ? "🔥 Make it \(model.streak + 1) nights in a row" : "🔥 Finish tonight to start a streak"
+        }
+        return model.streak > 0 ? "🔥 \(model.streak) night\(model.streak == 1 ? "" : "s") in a row" : "🔥 Your progress"
     }
 
     // MARK: Morning gate
