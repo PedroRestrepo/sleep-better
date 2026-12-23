@@ -22,7 +22,7 @@ struct ContentView: View {
                     "LupitaMorning")
         case .day: return ("Lupita's wide awake", plan, "LupitaAwake")
         case .windDown: return ("Almost bedtime 🌙", plan, "LupitaSleepy")
-        case .night: return ("Past bedtime 🌙", plan, "LupitaSleepy")
+        case .night: return ("Past bedtime 🌙", plan, "LupitaAsleep")
         }
     }
 
