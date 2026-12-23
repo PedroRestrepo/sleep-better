@@ -53,6 +53,9 @@ struct SkyCard: View {
     /// Space the status bar takes at the top (hero only).
     var topInset: CGFloat = 0
     var onSettings: (() -> Void)?
+    /// Lock morph: report where Lupita is, and hide her while the locked screen's copy moves.
+    var lupitaFrame: Binding<CGRect>?
+    var hideLupita = false
 
     private var dogSize: CGFloat { hero ? 160 : 112 }
 
@@ -87,6 +90,8 @@ struct SkyCard: View {
             Image(lupita)
                 .resizable().scaledToFit()
                 .frame(width: dogSize, height: dogSize)
+                .background { if let lupitaFrame { ScreenFrameReader(frame: lupitaFrame) } }
+                .opacity(hideLupita ? 0 : 1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(.trailing, hero ? 12 : 6)
                 // paws on the hill

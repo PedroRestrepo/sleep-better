@@ -14,6 +14,8 @@ struct ContentView: View {
     @State private var heroOffset: CGFloat = 0
     @State private var lockTransition: LockTransitionPhase?
     @State private var lockButtonFrame: CGRect = .zero
+    @State private var lupitaFrame: CGRect = .zero
+    @State private var morph: LockMorph?
 
     /// Greeting and Lupita's pose for where we are in the user's day.
     private func greeting(_ cycle: DayCycle) -> (title: String, subtitle: String, image: String) {
@@ -37,12 +39,19 @@ struct ContentView: View {
             Group {
                 if !model.authorized {
                     onboarding
-                } else if model.isLocked, lockTransition != .covering {
-                    TimelineView(.periodic(from: .now, by: 30)) { _ in
-                        if model.awaitingMorningScan { morningView } else { lockedView }
-                    }
                 } else {
-                    setupForm
+                    // One ZStack so the home screen keeps its identity while the locked
+                    // screen morphs in on top of it.
+                    ZStack {
+                        if !model.isLocked || morph != nil || lockTransition == .covering {
+                            setupForm
+                        }
+                        if model.isLocked, lockTransition != .covering {
+                            TimelineView(.periodic(from: .now, by: 30)) { _ in
+                                if model.awaitingMorningScan { morningView } else { lockedView }
+                            }
+                        }
+                    }
                 }
             }
             .navigationTitle("Nightlock")
@@ -110,47 +119,64 @@ struct ContentView: View {
         let napping = model.dayCycle.isDaytime
         return VStack(spacing: 24) {
             Spacer()
-            Image("LupitaAsleep")
-                .resizable().scaledToFit()
-                .frame(maxWidth: 300)
-                .modifier(Breathing())
-            Text(napping ? "Lupita's napping" : "Lupita's asleep").font(.largeTitle.bold())
-            if let until = model.countdownEnd {
-                let time = until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)
-                Text(
-                    napping
-                        ? "She's guarding your phone until \(time)."
-                        : "She's guarding your phone until \(time). You should get some sleep too."
-                )
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-                Text(timerInterval: Date()...max(until, Date()), countsDown: true)
-                    .font(.system(.title, design: .monospaced))
-                // Tapping the streak opens Progress (view-only, so it can't weaken the lock).
-                NavigationLink {
-                    ProgressPage().environmentObject(model)
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(lockedStreakText)
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold))
+            ZStack {
+                if let morph { Image(morph.image).resizable().scaledToFit().opacity(1 - morph.progress) }
+                Image("LupitaAsleep").resizable().scaledToFit().opacity(Double(morph?.progress ?? 1))
+            }
+            .frame(maxWidth: 300)
+            .modifier(Breathing())
+            .modifier(MorphFrom(source: morph?.lupita, progress: morph?.progress ?? 1))
+            Group {
+                Text(napping ? "Lupita's napping" : "Lupita's asleep").font(.largeTitle.bold())
+                if let until = model.countdownEnd {
+                    let time = until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)
+                    Text(
+                        napping
+                            ? "She's guarding your phone until \(time)."
+                            : "She's guarding your phone until \(time). You should get some sleep too."
+                    )
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                    Text(timerInterval: Date()...max(until, Date()), countsDown: true)
+                        .font(.system(.title, design: .monospaced))
+                    // Tapping the streak opens Progress (view-only, so it can't weaken the lock).
+                    NavigationLink {
+                        ProgressPage().environmentObject(model)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(lockedStreakText)
+                            Image(systemName: "chevron.right").font(.caption.weight(.bold))
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.orange)
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.orange)
-                }
-                .accessibilityHint("Shows your streak, history and sleep")
-                if !napping, let gained = model.sleepReport?.minutesGained, gained >= 5 {
-                    Label("Guarded nights give you +\(gained) min of sleep", systemImage: "heart.fill")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    .accessibilityHint("Shows your streak, history and sleep")
+                    if !napping, let gained = model.sleepReport?.minutesGained, gained >= 5 {
+                        Label("Guarded nights give you +\(gained) min of sleep", systemImage: "heart.fill")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
+            .opacity(detailsOpacity)
             Spacer()
             earlyUnlockControl
         }
         .padding(32)
         .background {
-            if !napping { NightSky(moon: MoonPhase(date: model.now)) }
+            ZStack {
+                Color.black
+                if !napping { NightSky(moon: MoonPhase(date: model.now)) }
+            }
+            .modifier(SweepMask(progress: morph?.progress ?? 1))
+            .ignoresSafeArea()
         }
+        // Same title, same place as on the home sky, so it stays put through the morph.
+        .overlay(alignment: .topLeading) {
+            Text("Nightlock").font(.headline).foregroundStyle(.white.opacity(0.9))
+                .padding(.top, 8).padding(.leading, 20)
+        }
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     private var lockedStreakText: String {
@@ -207,18 +233,20 @@ struct ContentView: View {
     private var earlyUnlockControl: some View {
         switch model.earlyUnlock {
         case .flexible:
-            HoldToUnlockButton { model.unlockByHolding() }
+            morphingButton(HoldToUnlockButton { model.unlockByHolding() })
         case .strict where model.tagPaired:
             VStack(spacing: 10) {
-                Button {
-                    Task { await model.unlockWithTag() }
-                } label: {
-                    Label("Scan tag to unlock", systemImage: "wave.3.right")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered).controlSize(.large)
+                morphingButton(
+                    Button {
+                        Task { await model.unlockWithTag() }
+                    } label: {
+                        Label("Scan tag to unlock", systemImage: "wave.3.right")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered).controlSize(.large))
                 Text("🔒 Strict mode · unlocking early ends your streak")
                     .font(.footnote).foregroundStyle(.secondary)
+                    .opacity(detailsOpacity)
             }
         case .strict:
             Text("🔒 Strict mode: no tag paired, so apps unlock at the scheduled time.")
@@ -251,7 +279,8 @@ struct ContentView: View {
             SkyCard(
                 sky: Sky(date: model.now),
                 title: g.title, subtitle: g.subtitle, lupita: g.image,
-                hero: true, height: height + max(0, heroOffset), topInset: topInset
+                hero: true, height: height + max(0, heroOffset), topInset: topInset,
+                lupitaFrame: $lupitaFrame, hideLupita: morph?.hideHome == true
             )
             .frame(width: width)
             .offset(y: min(0, heroOffset))
@@ -295,7 +324,9 @@ struct ContentView: View {
     private var lockSection: some View {
         Section {
             Button {
-                if let style = model.transitionStyle {
+                if model.transitionStyle == .morph {
+                    playMorph()  // prototype demo
+                } else if let style = model.transitionStyle {
                     playLockTransition(style)  // prototype demo
                 } else {
                     Task { await model.lockWithTag() }
@@ -306,9 +337,11 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
                     .foregroundStyle(.white)
+                    .opacity(morph?.hideHome == true ? 0 : 1)
             }
             .listRowBackground(
                 (lockDisabled ? Color.secondary.opacity(0.3) : Color.accentColor)
+                    .opacity(morph?.hideHome == true ? 0 : 1)
                     .background(ScreenFrameReader(frame: $lockButtonFrame))
             )
             .disabled(lockDisabled)
@@ -413,6 +446,44 @@ struct ContentView: View {
 
     private var lockDisabled: Bool {
         model.selectionSummary == "None selected" || !model.canLockManually
+    }
+
+    /// Prototype "morph": lock underneath, then move the locked screen's pieces from the
+    /// home screen's into place.
+    private func playMorph() {
+        morph = LockMorph(lupita: lupitaFrame, button: lockButtonFrame, image: greeting(model.dayCycle).image)
+        model.demoLock()
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        // One beat for the locked screen to measure itself (its copies sit on the home ones).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+            morph?.hideHome = true
+            withAnimation(.easeInOut(duration: 1.1)) { morph?.progress = 1 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                withAnimation(.easeOut(duration: 0.5)) { morph?.details = true }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                morph = nil
+            }
+        }
+    }
+
+    private var detailsOpacity: Double { morph.map { $0.details ? 1 : 0 } ?? 1 }
+
+    /// The locked screen's button starts as the home Lock button.
+    private func morphingButton(_ button: some View) -> some View {
+        button
+            .overlay {
+                if let morph {
+                    Capsule().fill(Color.accentColor)
+                        .overlay {
+                            Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
+                                .font(.headline).foregroundStyle(.white)
+                        }
+                        .opacity(1 - morph.progress)
+                }
+            }
+            .modifier(MorphFrom(source: morph?.button, progress: morph?.progress ?? 1, uniform: false))
     }
 
     /// Prototype: cover the home screen, lock underneath, then reveal the locked screen.
