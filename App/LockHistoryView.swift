@@ -8,7 +8,8 @@ struct LockHistoryView: View {
         List {
             if model.history.isEmpty {
                 ContentUnavailableView("No locks yet", systemImage: "moon.zzz",
-                                       description: Text("Every lock shows up here, even 15-minute ones."))
+                                       description: Text("Every lock shows up here, even 15-minute ones."
+                                                         + (model.historyNote.map { "\n\n" + $0 } ?? "")))
                     .listRowBackground(Color.clear)
             } else {
                 Section {
