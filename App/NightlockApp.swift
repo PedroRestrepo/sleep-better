@@ -597,6 +597,18 @@ final class AppModel: ObservableObject {
         } catch { show(error) }
     }
 
+    /// Strict mode, tag out of reach. See LockEngine.emergencyUnlock.
+    var offersEmergencyUnlock: Bool { engine.offersEmergencyUnlock }
+    var emergencyUnlocksLeft: Int { engine.emergencyUnlocksLeft }
+
+    func emergencyUnlock() {
+        guard engine.emergencyUnlock() else { return }
+        Analytics.shared.send(.unlockedEarly, ["via": "emergency"])
+        let left = engine.emergencyUnlocksLeft
+        message = "Unlocked. \(left) emergency unlock\(left == 1 ? "" : "s") left this month."
+        refresh()
+    }
+
     private func show(_ error: Error) {
         if case NFCScanner.ScanError.cancelled = error { return }
         message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription

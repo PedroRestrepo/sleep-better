@@ -194,3 +194,13 @@ and watched videos of them: the first two still felt like changing pages.
 *Why the morph:* nothing is replaced. Lupita and the button are visibly the same things, only
 moved. It's built by hand (`MorphFrom`) rather than with `matchedGeometryEffect`, because the
 home screen is a `Form` (a UIKit-backed list) and the hand-rolled version can be timed precisely.
+
+### D28. Emergency unlock in Strict mode: 3 a month, ends the streak
+*Context:* in Strict mode with a tag, a lost tag or a night away from home means apps stay
+locked until the timer, or the morning scan. Other blockers (Brick, Unpluq) offer a few
+"emergency" unlocks.
+*Considered:* unlimited with a delay (easy to abuse at 1 AM); a code sent to a friend (needs
+an account and a server); a few per month, each costing the streak.
+*Why:* nothing to set up, and it keeps Strict meaningful: it's limited, it costs the streak,
+and it's logged in History. It's only shown when a tag is paired, because without one a strict
+lock already ends on its own. The limit is counted from History, so it needs no new stored key.

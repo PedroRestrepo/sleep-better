@@ -543,6 +543,33 @@ final class LockEngine: @unchecked Sendable {
         try center.startMonitoring(.nightlock, during: schedule)
     }
 
+    /// Strict mode's way out when the tag is out of reach (lost, at a friend's): a few a month.
+    static let emergencyUnlocksPerMonth = 3
+
+    /// Emergency unlocks left this calendar month, counted from History (no separate counter
+    /// to get out of step).
+    var emergencyUnlocksLeft: Int {
+        let cal = Calendar.current
+        let now = clock()
+        let used = history.filter {
+            $0.ending == .emergency && cal.isDate($0.end ?? $0.start, equalTo: now, toGranularity: .month)
+        }.count
+        return max(0, Self.emergencyUnlocksPerMonth - used)
+    }
+
+    /// Offered only in Strict mode with a paired tag (without a tag a strict lock already
+    /// ends on its own, and Flexible has hold-to-unlock).
+    var offersEmergencyUnlock: Bool { isLocked && earlyUnlock == .strict && tagID != nil }
+
+    /// Ends the lock without the tag. Never counts as a night, even in the morning, so it
+    /// ends the streak. Returns false when it isn't offered or none are left this month.
+    @discardableResult
+    func emergencyUnlock() -> Bool {
+        guard offersEmergencyUnlock, emergencyUnlocksLeft > 0 else { return false }
+        unlock(via: .emergency)
+        return true
+    }
+
     /// Unlock before the timer. Doesn't count toward the streak.
     func unlock(via ending: LockRecord.Ending) {
         closeRecord(ending, at: clock(), countedNight: false)
@@ -766,6 +793,7 @@ struct LockRecord: Codable, Identifiable, Equatable {
         case hold  // unlocked early by holding the button
         case focus  // the Focus turned off early
         case shortcut  // unlocked early with the Toggle Lock shortcut
+        case emergency  // Strict mode, no tag at hand: one of the few a month
     }
 
     var id = UUID()

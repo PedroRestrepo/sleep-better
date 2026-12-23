@@ -185,6 +185,7 @@ extension LockRecord.Ending {
         case .hold: return "Unlocked early by holding"
         case .focus: return "Unlocked when Focus ended"
         case .shortcut: return "Unlocked early with Shortcut"
+        case .emergency: return "Emergency unlock (no tag)"
         }
     }
 }

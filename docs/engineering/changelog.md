@@ -5,6 +5,9 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Emergency unlock** (D28): Strict mode with a paired tag shows "Can't reach your tag?" on the
+  locked and morning screens. There are 3 a month; each ends the streak and shows in History as
+  "Emergency unlock (no tag)". 7 tests (113).
 - **Wake-up alarm** (D26, iOS 26.1+): Your night › Alarm rings a real AlarmKit alarm at the
   wake-up time (weekend time on Saturday and Sunday mornings). `WakeAlarmPlan` + 3 tests (106).
   Build number is now 5; build 4 went to TestFlight (`v1.1-build4`).

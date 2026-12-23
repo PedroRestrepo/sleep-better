@@ -60,6 +60,7 @@
 		D2C6F2ACADE6C742179BE7A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983106716474122C65E4152B /* ContentView.swift */; };
 		DA1441991C46C23F15F151A4 /* ProgressPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B22ADB290848D7347BAA21 /* ProgressPage.swift */; };
 		DA53D6872B70C845CEEFF692 /* LockStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA26985945769E1568A499D9 /* LockStatus.swift */; };
+		E4107A9A58F2D125F6251B19 /* EmergencyUnlockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBFE973CBC6E11D807E08F9B /* EmergencyUnlockTests.swift */; };
 		E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2282039867B4AD9DC78383D8 /* NightlockApp.swift */; };
 		EB5359F2C9AC92590000DDD1 /* NightlockShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7D7684970469A7BBB8C39A36 /* NightlockShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F0229287E8A32DEEF9626CD2 /* SleepScheduleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F47D237F0638C5A24AA3F01 /* SleepScheduleTests.swift */; };
@@ -168,6 +169,7 @@
 		C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayCycle.swift; sourceTree = "<group>"; };
 		C6CC19086B17365F938D21E1 /* LockTransition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockTransition.swift; sourceTree = "<group>"; };
 		C81622261831BA453DFF4C66 /* ClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockTests.swift; sourceTree = "<group>"; };
+		CBFE973CBC6E11D807E08F9B /* EmergencyUnlockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmergencyUnlockTests.swift; sourceTree = "<group>"; };
 		D3827DF6B9B7692359397CCD /* StatusWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWidgets.swift; sourceTree = "<group>"; };
 		DD4B404EFB270F67717C7B31 /* SleepSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepSchedule.swift; sourceTree = "<group>"; };
 		DE7ABCB3AAB021D82F0FB30F /* BedtimeReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedtimeReminder.swift; sourceTree = "<group>"; };
@@ -281,6 +283,7 @@
 				4611358FFD4695DA9AC991CA /* CheckInTests.swift */,
 				C81622261831BA453DFF4C66 /* ClockTests.swift */,
 				58A62FB86B484B09A4C36EAB /* DayCycleTests.swift */,
+				CBFE973CBC6E11D807E08F9B /* EmergencyUnlockTests.swift */,
 				64307309F39175D650CB19DF /* LockEngineTests.swift */,
 				A93FE906E63CEBA49442F8FE /* LockStatusTests.swift */,
 				712194EEFE01656449519721 /* MoonDrawingTests.swift */,
@@ -549,6 +552,7 @@
 				14259A469FB577379F472927 /* CheckInTests.swift in Sources */,
 				8504EB0DC7A0A500E3410712 /* ClockTests.swift in Sources */,
 				14ACC923D7B2BC5B8F71A295 /* DayCycleTests.swift in Sources */,
+				E4107A9A58F2D125F6251B19 /* EmergencyUnlockTests.swift in Sources */,
 				773473C2850BDCE1A7DDB784 /* LockEngineTests.swift in Sources */,
 				1BCDC9BB47357553E6CEF52A /* LockStatusTests.swift in Sources */,
 				FA6DD675CBBE30327E7F07E7 /* MoonDrawingTests.swift in Sources */,

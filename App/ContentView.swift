@@ -219,6 +219,7 @@ struct ContentView: View {
             )
             .font(.footnote).foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
+            if !model.morningHoldUnlock { EmergencyUnlockLink() }
         }
         .padding(32)
     }
@@ -241,6 +242,7 @@ struct ContentView: View {
                 Text("🔒 Strict mode · unlocking early ends your streak")
                     .font(.footnote).foregroundStyle(.secondary)
                     .opacity(detailsOpacity)
+                EmergencyUnlockLink().opacity(detailsOpacity)
             }
         case .strict:
             Text("🔒 Strict mode: no tag paired, so apps unlock at the scheduled time.")
@@ -573,6 +575,33 @@ private struct HoldToUnlockButton: View {
 }
 
 /// Gentle "sleeping" rise and fall.
+/// "Can't reach your tag?" under the Strict-mode scan button: a confirmed, limited way out.
+private struct EmergencyUnlockLink: View {
+    @EnvironmentObject var model: AppModel
+    @State private var confirming = false
+
+    var body: some View {
+        if model.offersEmergencyUnlock {
+            let left = model.emergencyUnlocksLeft
+            Button("Can't reach your tag?") { confirming = true }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .confirmationDialog("Emergency unlock", isPresented: $confirming, titleVisibility: .visible) {
+                    if left > 0 {
+                        Button("Unlock without the tag", role: .destructive) { model.emergencyUnlock() }
+                    }
+                    Button(left > 0 ? "Keep locked" : "OK", role: .cancel) {}
+                } message: {
+                    Text(
+                        left > 0
+                            ? "This ends tonight's lock and your streak. You have \(left) of \(LockEngine.emergencyUnlocksPerMonth) left this month."
+                            : "You've used all \(LockEngine.emergencyUnlocksPerMonth) emergency unlocks this month. Apps unlock at the scheduled time."
+                    )
+                }
+        }
+    }
+}
+
 private struct Breathing: ViewModifier {
     @State private var inhale = false
     func body(content: Content) -> some View {

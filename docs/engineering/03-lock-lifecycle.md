@@ -96,6 +96,7 @@ night is a weekday night. It answers `nextWake(after:)` (lock end, "Until 9:00 A
 | Early, holding the button (Flexible only) | `unlock(via: .hold)` | no | `hold` |
 | Focus turned off early (Flexible only) | `unlock(via: .focus)` | no | `focus` |
 | Toggle Lock shortcut | `unlock(via: .shortcut)` | no | `shortcut` |
+| Emergency, Strict mode with a tag, no tag at hand (3 a month) | `emergencyUnlock()` | no | `emergency` |
 
 `scheduledUnlock()` ignores an end event if `lockedUntil` is still more than a minute away:
 that happens when you re-lock with a later time and the old schedule's end still fires.
@@ -108,6 +109,16 @@ just "Scan tag to start the day". The setting **Hold to unlock in the morning**
 (`morningHoldUnlock`, off by default) adds a hold button there as a backup;
 `finishMorningByHolding()` checks the setting, so no other path can skip the tag. Holding
 counts like a scan (ending `finished`), since it's already past wake-up time.
+
+**Emergency unlock** (D28). In Strict mode with a paired tag, a lost or unreachable tag would
+otherwise leave apps locked until the timer, or until the scan in the morning. The locked and
+morning screens show "Can't reach your tag?", which opens a confirmation dialog.
+`emergencyUnlock()` ends the lock as an early unlock: it never counts as a night, even in the
+morning, so the streak ends. `emergencyUnlocksLeft` is 3 minus the `emergency` endings in History
+this calendar month. It's computed from History rather than kept as a counter, so it can't drift.
+History keeps 600 records, which is far more than a month. The link isn't shown without a tag
+(the lock already ends on its own), in Flexible mode (hold works), or on the morning screen when
+"Hold to unlock in the morning" is on. Tests: `EmergencyUnlockTests`.
 
 ## Streaks
 
