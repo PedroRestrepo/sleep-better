@@ -185,3 +185,12 @@ loud notification (doesn't ring through silent or Focus); AlarmKit (iOS 26+).
 with no extra account or permission beyond "Alarms". Its alert always offers Stop, so the
 tag can't be required to silence it; the morning gate keeps apps locked until the scan
 instead, which keeps the "get out of bed" push. Hidden below iOS 26.1.
+
+### D27. Lock transition: a single-screen morph
+*Context:* the switch to the locked screen felt like ordinary navigation.
+*Considered:* "lights out" (a night overlay, then reveal), "zoom" (the Lock button grows to fill
+the screen), and a morph where the shared pieces move. The owner built prototypes of all three
+and watched videos of them: the first two still felt like changing pages.
+*Why the morph:* nothing is replaced. Lupita and the button are visibly the same things, only
+moved. It's built by hand (`MorphFrom`) rather than with `matchedGeometryEffect`, because the
+home screen is a `Form` (a UIKit-backed list) and the hand-rolled version can be timed precisely.

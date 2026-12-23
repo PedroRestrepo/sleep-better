@@ -12,7 +12,6 @@ struct ContentView: View {
     @State private var showHistory = false
     /// How far the home list has scrolled (negative going up, positive when pulled down).
     @State private var heroOffset: CGFloat = 0
-    @State private var lockTransition: LockTransitionPhase?
     @State private var lockButtonFrame: CGRect = .zero
     @State private var lupitaFrame: CGRect = .zero
     @State private var morph: LockMorph?
@@ -43,10 +42,10 @@ struct ContentView: View {
                     // One ZStack so the home screen keeps its identity while the locked
                     // screen morphs in on top of it.
                     ZStack {
-                        if !model.isLocked || morph != nil || lockTransition == .covering {
+                        if !model.isLocked || morph != nil {
                             setupForm
                         }
-                        if model.isLocked, lockTransition != .covering {
+                        if model.isLocked {
                             TimelineView(.periodic(from: .now, by: 30)) { _ in
                                 if model.awaitingMorningScan { morningView } else { lockedView }
                             }
@@ -55,11 +54,6 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Nightlock")
-            .overlay {
-                if let phase = lockTransition, let style = model.transitionStyle {
-                    LockTransitionOverlay(style: style, phase: phase, from: lockButtonFrame)
-                }
-            }
             .navigationDestination(isPresented: $showInsights) {
                 if let report = model.sleepReport {
                     SleepInsightsView(report: report).environmentObject(model)
@@ -324,12 +318,10 @@ struct ContentView: View {
     private var lockSection: some View {
         Section {
             Button {
-                if model.transitionStyle == .morph {
-                    playMorph()  // prototype demo
-                } else if let style = model.transitionStyle {
-                    playLockTransition(style)  // prototype demo
+                if model.demoScreen != nil {
+                    playMorph()  // screenshots/demo: fake lock, no Screen Time
                 } else {
-                    Task { await model.lockWithTag() }
+                    Task { await model.lockWithTag(willLock: beginMorph) }
                 }
             } label: {
                 Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
@@ -448,14 +440,16 @@ struct ContentView: View {
         model.selectionSummary == "None selected" || !model.canLockManually
     }
 
-    /// Prototype "morph": lock underneath, then move the locked screen's pieces from the
-    /// home screen's into place.
-    private func playMorph() {
+    /// Lock transition: called right before the lock starts (see LockTransition.swift).
+    private func beginMorph() {
         morph = LockMorph(lupita: lupitaFrame, button: lockButtonFrame, image: greeting(model.dayCycle).image)
-        model.demoLock()
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
         // One beat for the locked screen to measure itself (its copies sit on the home ones).
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) {
+            guard model.isLocked else {
+                morph = nil  // the lock failed (an error is showing): stay on home
+                return
+            }
             morph?.hideHome = true
             withAnimation(.easeInOut(duration: 1.1)) { morph?.progress = 1 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
@@ -466,6 +460,11 @@ struct ContentView: View {
                 morph = nil
             }
         }
+    }
+
+    private func playMorph() {
+        beginMorph()
+        model.demoLock()
     }
 
     private var detailsOpacity: Double { morph.map { $0.details ? 1 : 0 } ?? 1 }
@@ -484,16 +483,6 @@ struct ContentView: View {
                 }
             }
             .modifier(MorphFrom(source: morph?.button, progress: morph?.progress ?? 1, uniform: false))
-    }
-
-    /// Prototype: cover the home screen, lock underneath, then reveal the locked screen.
-    private func playLockTransition(_ style: LockTransitionStyle) {
-        lockTransition = .covering
-        model.demoLock()
-        DispatchQueue.main.asyncAfter(deadline: .now() + LockTransitionOverlay.coverDuration(style) + 0.15) {
-            lockTransition = .revealing
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { lockTransition = nil }
-        }
     }
 
     private var lockLengthText: String {

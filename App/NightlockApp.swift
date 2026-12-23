@@ -68,8 +68,6 @@ final class AppModel: ObservableObject {
     var demoSummary: String?
     /// Shifts displayed clock times so they match the faked status bar in screenshots.
     var clockOffset: TimeInterval = 0
-    /// Prototype lock transition (debug demo): NIGHTLOCK_TRANSITION=lightsout|zoom.
-    var transitionStyle: LockTransitionStyle?
 
     init() {
         let e = LockEngine.shared
@@ -103,15 +101,13 @@ final class AppModel: ObservableObject {
         #endif
     }
 
-    /// Prototype transition demo: pretend to lock for 8 hours (changes nothing on disk).
+    /// Demo mode: pretend to lock for 8 hours (changes nothing on disk).
     func demoLock() { lockedUntil = Date().addingTimeInterval(8 * 3600) }
 
     #if DEBUG
 
         private func applyDemo(_ screen: String) {
             demoScreen = screen
-            transitionStyle = ProcessInfo.processInfo.environment["NIGHTLOCK_TRANSITION"]
-                .flatMap(LockTransitionStyle.init(rawValue:))
             authorized = screen != "welcome"
             demoSummary = "6 apps, 1 category"
             tagPaired = true
@@ -525,7 +521,9 @@ final class AppModel: ObservableObject {
     }
 
     /// Lock by tapping the paired tag (or without one if none is paired).
-    func lockWithTag() async {
+    /// `willLock` runs just before the lock starts (the home screen uses it to start the
+    /// lock transition); it isn't called if the scan fails.
+    func lockWithTag(willLock: () -> Void = {}) async {
         saveSettings()
         if engine.tagID != nil {
             do {
@@ -538,8 +536,10 @@ final class AppModel: ObservableObject {
                 show(error)
                 return
             }
+            willLock()
             lockNow(source: .tag)
         } else {
+            willLock()
             lockNow(source: .app)
         }
     }
