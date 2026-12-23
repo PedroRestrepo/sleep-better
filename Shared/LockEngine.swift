@@ -634,6 +634,18 @@ extension LockEngine {
     /// A lock has to run this long, to the end, to count as a night.
     static let minimumNight: TimeInterval = 3 * 3600
 
+    /// The night the morning check-in should ask about now, or nil if it shouldn't ask:
+    /// only between 4 AM and 1 PM, while unlocked, with apps chosen, and once per night
+    /// (not if it's already rated or was already asked). Reads the engine's clock.
+    var checkInNight: String? {
+        let now = clock()
+        let hour = Calendar.current.component(.hour, from: now)
+        guard hasSelection, (4..<13).contains(hour), !isLocked else { return nil }
+        let night = Self.lastNightKey(at: now)
+        guard ratings[night] == nil, lastCheckIn != night else { return nil }
+        return night
+    }
+
     /// The night that ended this morning (yesterday evening's key), whatever the time of day.
     /// The morning check-in rates this one; `nightKey(for: now)` would be tonight after noon.
     static func lastNightKey(at date: Date) -> String {
