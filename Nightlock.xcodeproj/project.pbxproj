@@ -36,6 +36,7 @@
 		730BA1A1C61D38F6D398F2BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 520D08AB46EC17EEF03F80D0 /* Assets.xcassets */; };
 		773473C2850BDCE1A7DDB784 /* LockEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64307309F39175D650CB19DF /* LockEngineTests.swift */; };
 		797F57A4D2611BE654BDCF15 /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E6A73A6A495EABBB5E3F8F /* ShieldConfigurationExtension.swift */; };
+		8109ECBC88CD14B4418A361D /* ProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C06E0AC8CA99B08ADB199CF4 /* ProgressTests.swift */; };
 		8504EB0DC7A0A500E3410712 /* ClockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C81622261831BA453DFF4C66 /* ClockTests.swift */; };
 		8CEBE633408450A0C155092A /* BedtimeReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA0DA1E9F12DB4AFD455DC2 /* BedtimeReminderTests.swift */; };
 		96E733929ECEF12D04340C99 /* NightlockActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB230B2CC38F0E8F6ABCA2 /* NightlockActivityAttributes.swift */; };
@@ -54,6 +55,7 @@
 		E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2282039867B4AD9DC78383D8 /* NightlockApp.swift */; };
 		EB5359F2C9AC92590000DDD1 /* NightlockShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7D7684970469A7BBB8C39A36 /* NightlockShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F11B774B8CA30668CDF0111D /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = F426DBB2D1C2A6E764E8C0B0 /* TelemetryDeck */; };
+		F67209B7335CCB2525E91E7F /* SleepInsightsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5FD6C3D59693964FFB96CDC /* SleepInsightsTests.swift */; };
 		F81EA5C712AFA875B1C2BC09 /* SkyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28737C841A72B6C650D66559 /* SkyTests.swift */; };
 		F86F10A4B7874B9669B0B789 /* TimeZoneLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */; };
 		F946BCA806A25A4D54402556 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EFAAB42B29ADA3C2329F40D /* SettingsView.swift */; };
@@ -147,7 +149,9 @@
 		B0DA504B337A57FDFB2811E6 /* SkyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyView.swift; sourceTree = "<group>"; };
 		B22AAEA1D0B6B8EC64B643DA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B4FB230B2CC38F0E8F6ABCA2 /* NightlockActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockActivityAttributes.swift; sourceTree = "<group>"; };
+		B5FD6C3D59693964FFB96CDC /* SleepInsightsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepInsightsTests.swift; sourceTree = "<group>"; };
 		BA018266BB25DBB860783277 /* NightlockTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NightlockTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C06E0AC8CA99B08ADB199CF4 /* ProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTests.swift; sourceTree = "<group>"; };
 		C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayCycle.swift; sourceTree = "<group>"; };
 		C81622261831BA453DFF4C66 /* ClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockTests.swift; sourceTree = "<group>"; };
 		D3827DF6B9B7692359397CCD /* StatusWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWidgets.swift; sourceTree = "<group>"; };
@@ -262,7 +266,9 @@
 				A93FE906E63CEBA49442F8FE /* LockStatusTests.swift */,
 				712194EEFE01656449519721 /* MoonDrawingTests.swift */,
 				094AB2D3297D61D14898E615 /* MorningGateTests.swift */,
+				C06E0AC8CA99B08ADB199CF4 /* ProgressTests.swift */,
 				28737C841A72B6C650D66559 /* SkyTests.swift */,
+				B5FD6C3D59693964FFB96CDC /* SleepInsightsTests.swift */,
 				00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */,
 			);
 			path = NightlockTests;
@@ -521,7 +527,9 @@
 				1BCDC9BB47357553E6CEF52A /* LockStatusTests.swift in Sources */,
 				FA6DD675CBBE30327E7F07E7 /* MoonDrawingTests.swift in Sources */,
 				A085A00DF31B27B14C7E02BA /* MorningGateTests.swift in Sources */,
+				8109ECBC88CD14B4418A361D /* ProgressTests.swift in Sources */,
 				F81EA5C712AFA875B1C2BC09 /* SkyTests.swift in Sources */,
+				F67209B7335CCB2525E91E7F /* SleepInsightsTests.swift in Sources */,
 				1B0572632BC5AE82F503233F /* TestSupport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

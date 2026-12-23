@@ -76,6 +76,13 @@ The script archives Release with `-allowProvisioningUpdates` and exports with
 `scripts/ExportOptions.plist` (method App Store Connect, destination upload). Bump
 `CURRENT_PROJECT_VERSION` in `project.yml` (and regenerate) before each upload.
 
+Each upload **tags the commit** it was built from, e.g. `v1.1-build4`, and pushes the tag,
+so a TestFlight build can always be traced to its code (`git show v1.1-build4`,
+`git diff v1.1-build4..main`). Before archiving, the script stops if there are uncommitted
+changes (the tag would point at different code) or if that tag already exists (you forgot
+to bump the build number; App Store Connect would reject it anyway). `--no-upload` doesn't
+tag. Builds 1–3 were uploaded before this and have no tags.
+
 Status (Dec 22, 2026):
 - 1.0 (build 3) was submitted for App Store review.
 - 1.1 (build 4: Health insights and later features) is built but **not uploaded**; the owner

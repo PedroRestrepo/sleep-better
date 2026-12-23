@@ -5,6 +5,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# The tag this upload gets, e.g. v1.1-build4, from project.yml.
+version() { grep -m1 "^    $1:" project.yml | sed -E 's/.*"(.*)"/\1/'; }
+TAG="v$(version MARKETING_VERSION)-build$(version CURRENT_PROJECT_VERSION)"
+UPLOAD=true; [[ "${1:-}" == "--no-upload" ]] && UPLOAD=false
+if $UPLOAD; then
+  # The tag must point at exactly the code that was built.
+  [[ -z "$(git status --porcelain)" ]] || { echo "Commit your changes first (the build is tagged)."; exit 1; }
+  if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+    echo "$TAG already exists. Bump CURRENT_PROJECT_VERSION in project.yml first."; exit 1
+  fi
+fi
+
 BUILD_DIR=build/release
 ARCHIVE="$BUILD_DIR/Nightlock.xcarchive"
 OPTIONS=scripts/ExportOptions.plist
@@ -24,5 +36,11 @@ xcodebuild -project Nightlock.xcodeproj -scheme Nightlock -configuration Release
 echo "▸ Exporting${1:+ (no upload)}…"
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$OPTIONS" \
   -exportPath "$BUILD_DIR/export" -allowProvisioningUpdates
+
+if $UPLOAD; then
+  git tag -a "$TAG" -m "TestFlight $TAG"
+  git push -q origin "$TAG"
+  echo "▸ Tagged this commit $TAG (git show $TAG)"
+fi
 
 echo "✓ Done. Builds appear in App Store Connect → TestFlight after processing (~10–30 min)."

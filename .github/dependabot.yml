@@ -1,0 +1,12 @@
+# GitHub opens a pull request when a GitHub Action used by CI has an update. Each PR runs
+# CI; merge it if it's green.
+#
+# Swift packages aren't covered: Dependabot reads Package.swift files, not Xcode projects.
+# TelemetryDeck is pinned in project.yml; check https://github.com/TelemetryDeck/SwiftSDK/releases
+# now and then, bump exactVersion, run xcodegen and scripts/check.sh.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

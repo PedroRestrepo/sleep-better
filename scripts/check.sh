@@ -42,12 +42,17 @@ print(next((d["udid"] for k in ios for d in devs[k] if d["name"].startswith("iPh
 [[ -n "$SIM" ]] || { echo "No iPhone simulator found"; exit 1; }
 
 mkdir -p build
+rm -rf build/test.xcresult
 step "Building and testing on the simulator"
 set -o pipefail
 xcodebuild test -project Nightlock.xcodeproj -scheme Nightlock \
-  -destination "id=$SIM" -derivedDataPath build/test \
+  -destination "id=$SIM" -derivedDataPath build/test -enableCodeCoverage YES \
+  -resultBundlePath build/test.xcresult \
   CODE_SIGNING_ALLOWED=NO 2>&1 | tee build/test.log | grep -E "error:|warning: |✔|✘|Test run|passed|failed|TEST (SUCCEEDED|FAILED)" | grep -v appintents || true
 grep -q "TEST SUCCEEDED" build/test.log || { echo "✘ Tests failed (full log: build/test.log)"; exit 1; }
+
+step "Test coverage (lines the tests run; informational, not a gate)"
+scripts/coverage.sh build/test.xcresult || echo "(coverage report unavailable)"
 
 step "Building for device"
 xcodebuild build -project Nightlock.xcodeproj -scheme Nightlock -destination 'generic/platform=iOS' \

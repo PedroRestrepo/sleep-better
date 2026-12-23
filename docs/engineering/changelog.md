@@ -5,6 +5,9 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Code quality**: `scripts/check.sh` prints test coverage (logic vs screens; new
+  `scripts/coverage.sh`). New `SleepInsightsTests` and `ProgressTests` (78 tests). Dependabot
+  for GitHub Actions. `scripts/testflight.sh` tags each upload (`v1.1-build4`).
 - **Widgets**: Lock Screen (round, rectangular, inline) and Home Screen (small, medium) with
   the lock status, Lupita and the streak. Timelines built from the engine at future times;
   reloaded when locks start/end or settings change. `LockStatus` + 4 tests (65 total).

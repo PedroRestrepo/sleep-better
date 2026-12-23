@@ -93,6 +93,31 @@ sees internal types). It uses Swift Testing:
 - Sanity check done when the clock tests landed: deliberately breaking `isLocked` (`>` → `>=`)
   and the Focus wake-up window (10 → 5 min) made the matching tests fail.
 
+## Coverage
+
+`scripts/check.sh` prints test coverage after the tests (informational; it never fails the
+check). `scripts/coverage.sh build/test.xcresult --all` lists every file.
+
+```
+Logic:   43% of 1618 lines
+Screens: 4% (SwiftUI views; checked by hand in the simulator)
+   0%  NFCScanner.swift (74 lines)
+   ...
+```
+
+How to read it:
+- **Logic** is every file that doesn't declare a SwiftUI `View`; **Screens** is the rest.
+  Screens aren't unit tested (they change too often to be worth snapshot tests).
+- Files in `Shared/` are compiled into several targets; each counts once.
+- Don't chase the number. Low coverage is fine where the code only hands work to Apple:
+  NFC scanning, Screen Time shields and schedules (`applyShields`, `lock`,
+  `applyBedtimeSchedule`), App Intents, the Monitor and Shield extensions. Those need a real
+  device and are checked by hand. Coverage matters for decisions the app makes itself:
+  timing, streaks, sleep maths, what the widgets and reminders say.
+- Last pass (Dec 23): added `SleepInsightsTests` (overlapping Watch/iPhone data, naps,
+  time-in-bed fallback, bedtimes across midnight) and `ProgressTests` (best streak, morning
+  ratings). Logic went from 37% to 43%.
+
 ## Mutation testing (optional)
 
 Muter makes small changes to the code (flips `<` to `<=`, `true` to `false`, deletes calls)
@@ -117,6 +142,10 @@ Not yet verified end to end (Muter wasn't installed when this was set up).
 to `main` and every pull request, with the latest stable Xcode. On failure the logs are
 attached as an artifact. The scripts pick the first available iPhone simulator, since runner
 images have different ones than your Mac.
+
+**Dependabot** (`.github/dependabot.yml`) opens a pull request each month if a GitHub
+Action used by CI has a new version; merge it if CI is green. It can't read Xcode projects,
+so TelemetryDeck (pinned in `project.yml`) is checked by hand now and then.
 
 ## Slow type-checking (a Swift-specific gotcha)
 
