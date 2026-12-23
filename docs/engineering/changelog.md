@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-22
 
+- **Wind-down row on Tonight**: shows when the early lock starts ("From 10:00 PM") and opens
+  its settings. Only shown with the nightly schedule on, since wind-down needs it.
 - **Bedtime reminder** (D21): Settings › Sleep goal › "Remind me to lock", off by default;
   local notifications, skipped on nights already locked. 6 tests.
 - **Block screen refresh**: Lupita in a round sky badge (moon and stars, dusk, sunrise),

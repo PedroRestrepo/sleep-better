@@ -3,7 +3,7 @@ import FamilyControls
 
 /// A Settings section that other screens can open Settings at.
 enum SettingsSection: String, Identifiable {
-    case earlyUnlock, lockLength, bedtime
+    case earlyUnlock, lockLength, bedtime, windDown
     var id: String { rawValue }
 }
 
@@ -426,7 +426,7 @@ extension SettingsView {
                 .familyActivityPicker(isPresented: $showWindDownPicker, selection: $model.windDownSelection)
             }
         } header: {
-            Text("Wind-down")
+            Text("Wind-down").id(SettingsSection.windDown)
         } footer: {
             Text(
                 model.bedtimeEnabled

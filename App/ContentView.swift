@@ -289,6 +289,9 @@ struct ContentView: View {
                     : "Off",
                 icon: "bed.double.fill",
                 opens: .bedtime)
+            if model.bedtimeEnabled {
+                summaryRow("Wind-down", value: windDownText, icon: "sunset.fill", opens: .windDown)
+            }
         } header: {
             Text("Tonight")
         }
@@ -429,6 +432,13 @@ struct ContentView: View {
         model.unlockMode == .atTime
             ? "Until \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
             : "For \(DurationPicker.label(model.durationMinutes))"
+    }
+
+    /// "From 10:00 PM" when wind-down is on (bedtime minus its lead), otherwise "Off".
+    private var windDownText: String {
+        guard model.windDownEnabled else { return "Off" }
+        let start = model.bedtime.addingTimeInterval(-TimeInterval(model.windDownMinutes * 60))
+        return "From \(start.formatted(date: .omitted, time: .shortened))"
     }
 
     /// A Tonight row; tapping it opens Settings at the section that changes it.
