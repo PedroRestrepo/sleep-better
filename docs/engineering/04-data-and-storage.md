@@ -13,8 +13,11 @@ private let defaults: UserDefaults = {
 }()
 ```
 
-One exception uses the app-only `UserDefaults.standard`: `healthEnabled` (only the app reads
-Health). Apple Health data is never copied; it's queried on demand.
+A few app-only values use `UserDefaults.standard` instead, because only the app needs them:
+`healthEnabled`, `analyticsEnabled` (the "Help improve Nightlock" switch) and
+`analyticsLastSnapshot` (date of the last daily settings event). Apple Health data is never
+copied; it's queried on demand. The TelemetryDeck SDK keeps its own small queue of unsent
+events and session info in the app's container while analytics are on.
 
 ## Why UserDefaults, not SwiftData/Core Data/SQLite/files
 
@@ -71,6 +74,8 @@ Then look in `Library/Preferences/group.com.pedrorestrepo.nightlock.plist`
 
 ## Privacy
 
-Nothing is sent anywhere. The time zone identifier is read locally to estimate the sun's
+Nothing is sent anywhere unless the user turns on "Help improve Nightlock"; then only the
+anonymous events listed in [Apple frameworks › TelemetryDeck](05-apple-frameworks.md#telemetrydeck-the-one-third-party-package)
+go to TelemetryDeck. The time zone identifier is read locally to estimate the sun's
 position (see [UI](06-ui.md#the-sky)); no location permission is requested. The public
 policy is [docs/privacy.md](../privacy.md); update it whenever what's stored changes.

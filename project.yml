@@ -16,6 +16,10 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
     TARGETED_DEVICE_FAMILY: "1"
+packages:
+  TelemetryDeck:
+    url: https://github.com/TelemetryDeck/SwiftSDK
+    exactVersion: 3.0.2
 targets:
   Nightlock:
     type: application
@@ -53,6 +57,7 @@ targets:
     scheme:
       testTargets: [NightlockTests]
     dependencies:
+      - package: TelemetryDeck
       - target: NightlockMonitor
       - target: NightlockWidget
       - target: NightlockShield

@@ -14,7 +14,11 @@
 - **Availability:** All countries (or uncheck China mainland to skip its extra compliance forms)
 
 ## App Privacy
-- **Data collection:** "No, we do not collect data from this app"
+- **1.0 (submitted):** "No, we do not collect data from this app"
+- **From 1.1 (opt-in TelemetryDeck analytics), update before submitting:** "Yes, we collect data".
+  Apple wants opt-in data declared too. Declare **Usage Data › Product Interaction**, used for
+  **Analytics**, **not linked** to the user, **not used for tracking**. Check TelemetryDeck's App Store
+  privacy guide (telemetrydeck.com docs) for whether to also declare the hashed device identifier.
 
 ## Version 1.0
 - **Support URL:** https://github.com/PedroRestrepo/sleep-better/blob/main/docs/support.md
@@ -66,7 +70,7 @@ TAP TO LOCK
 Set up a Shortcuts automation once, and tapping the sticker locks your phone without even opening the app.
 
 PRIVATE BY DESIGN
-Nightlock collects no data. No analytics, no ads, no servers. Everything stays on your iPhone.
+No accounts, no ads, no tracking. Your apps, history and sleep data stay on your iPhone. Anonymous usage stats only if you turn them on.
 
 Works with any NFC sticker (NTAG213, 215 or 216 recommended). An NFC tag is optional.
 

@@ -119,3 +119,13 @@ hold button, but an unreachable code path allowed it.
 *Why a setting:* the owner wanted it configurable. Off by default keeps today's behaviour; on
 helps when the tag is lost or away. The engine enforces it (`finishMorningByHolding`), not just
 the UI.
+
+### D20. Opt-in analytics with TelemetryDeck (supersedes D17)
+*Context:* the owner wanted usage insight, framed as an opt-in "help improve the app" option.
+*Considered:* Mixpanel (product analytics built around identified users); TelemetryDeck
+(anonymous by design, hashes the identifier on device); staying with Apple's built-in analytics only.
+*Why TelemetryDeck, opt-in:* it keeps the spirit of "nothing leaves your phone" for everyone who
+doesn't opt in, and what is sent can't identify anyone. Off by default; the engine-level
+`Analytics` wrapper sends nothing unless enabled. Events are deliberately few and carry no app
+names, tag IDs, history, check-ins or Health data.
+*Costs:* first third-party dependency; privacy policy and App Store privacy label had to change.

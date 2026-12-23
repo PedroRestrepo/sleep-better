@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-22
 
+- **Opt-in analytics** (D20): Settings › Privacy › "Help improve Nightlock", off by default,
+  anonymous events to TelemetryDeck. First third-party package. Privacy policy updated.
 - **"Hold to unlock in the morning" setting** (D19), off by default: a backup to the tag on
   the morning screen. Closed an unreachable code path that let holding skip the tag.
 - **Code quality tooling** (D18): swift-format, SwiftLint, `scripts/check.sh`, pre-commit hook,

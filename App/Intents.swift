@@ -12,6 +12,7 @@ struct LockAppsIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let end = try LockEngine.shared.lock(source: .shortcut)
+        await Analytics.shared.send(.lockStarted, ["source": "shortcut"])
         await LiveActivityController.start(until: end)
         return .result(dialog: "Locked until \(end.formatted(date: .omitted, time: .shortened)). Good night 🌙")
     }
@@ -29,10 +30,12 @@ struct ToggleLockIntent: LiveActivityIntent {
                 return .result(dialog: "Strict mode is on 🔒 Open Nightlock and scan your tag to unlock early.")
             }
             engine.unlock(via: .shortcut)
+            await Analytics.shared.send(.unlockedEarly, ["via": "shortcut"])
             await LiveActivityController.endAll()
             return .result(dialog: "Unlocked ☀️")
         }
         let end = try engine.lock(source: .shortcut)
+        await Analytics.shared.send(.lockStarted, ["source": "shortcut"])
         await LiveActivityController.start(until: end)
         return .result(dialog: "Locked until \(end.formatted(date: .omitted, time: .shortened)). Good night 🌙")
     }
@@ -55,7 +58,9 @@ struct NightlockFocusFilter: SetFocusFilterIntent {
 
     func perform() async throws -> some IntentResult {
         let engine = LockEngine.shared
+        let wasLocked = engine.isLocked
         try engine.focusChanged(active: lockApps)
+        if !wasLocked && engine.isLocked { await Analytics.shared.send(.lockStarted, ["source": "focus"]) }
         if let end = engine.countdownEnd {
             await LiveActivityController.start(until: end)
         } else {

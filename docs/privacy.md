@@ -1,13 +1,14 @@
 # Nightlock Privacy Policy
 
-_Last updated: December 22, 2026 (added Apple Health sleep insights)_
+_Last updated: December 22, 2026 (added the optional "Help improve Nightlock" setting)_
 
 Nightlock is a bedtime app blocker. It is built to work entirely on your iPhone.
 
 ## The short version
 
-**Nightlock does not collect, store, sell or share any personal data.** There are no accounts, no analytics,
-no ads, no tracking and no servers. Nothing you do in Nightlock leaves your device.
+**Nightlock does not collect, store, sell or share any personal data.** There are no accounts, no ads, no
+tracking and no servers of our own. Everything you do in Nightlock stays on your device, unless you turn on
+**Help improve Nightlock** (off by default), which sends anonymous usage events as described below.
 
 ## What stays on your device
 
@@ -33,7 +34,28 @@ It uses it only to show, on your iPhone, how your sleep on guarded nights compar
 - Health data is never uploaded, shared, sold, used for advertising, or stored outside Apple Health.
 - You can turn this off in Nightlock's Settings, and remove access in Settings › Health › Data Access & Devices.
 
-Deleting Nightlock deletes all of this.
+## Help improve Nightlock (optional, off by default)
+
+If you turn on **Settings › Privacy › Help improve Nightlock**, Nightlock sends anonymous usage events to
+[TelemetryDeck](https://telemetrydeck.com), a privacy-focused analytics service, so we can see which features
+are used and where people get stuck.
+
+What is sent:
+- **Events:** that a lock started (and whether by tag, button, Shortcut or Focus), that a lock was unlocked
+  early (and how), that a morning lock was finished (tag or hold), and once a day which features are turned on
+  (for example Strict or Flexible mode, bedtime schedule on or off).
+- **Added automatically by TelemetryDeck:** app version, device model, iOS version, language and region,
+  time zone, day and hour, screen size and accessibility settings, and an anonymous identifier that is
+  hashed on your iPhone before it's sent, so it can't be turned back into a device ID.
+
+What is never sent: which apps you block, your tag's ID, your lock history, your check-in answers, your
+Apple Health data, your name, email or anything you type.
+
+Turning the setting off stops sending immediately and discards anything not yet sent. Data that was already
+sent is anonymous, so it can't be connected back to you. See
+[TelemetryDeck's privacy policy](https://telemetrydeck.com/privacy/) for how they handle it.
+
+Deleting Nightlock deletes everything stored on your device.
 
 ## Apple frameworks Nightlock uses
 
@@ -44,9 +66,13 @@ Deleting Nightlock deletes all of this.
 - **Live Activities** to show the countdown on your Lock Screen.
 - **App Intents** so you can lock from the Shortcuts app.
 
+The only third-party code in Nightlock is the **TelemetryDeck SDK**, and it does nothing unless you turn on
+Help improve Nightlock.
+
 ## Children
 
-Nightlock doesn't collect data from anyone, including children.
+Nightlock doesn't collect personal data from anyone, including children. The optional usage events are
+anonymous and off unless turned on.
 
 ## Changes
 

@@ -220,6 +220,21 @@ struct SettingsView: View {
                     Text("Lock without opening Nightlock: tap the sticker, or let your Sleep Focus do it.")
                 }
 
+                // MARK: Analytics
+                Section {
+                    Toggle(
+                        isOn: Binding(get: { model.analyticsEnabled }, set: { model.setAnalytics($0) })
+                    ) {
+                        Label("Help improve Nightlock", systemImage: "chart.bar.fill")
+                    }
+                } header: {
+                    Text("Privacy")
+                } footer: {
+                    Text(
+                        "Off by default. When on, Nightlock sends anonymous usage events (like \"a lock started\" or which features are on) to TelemetryDeck. Never your apps, your sleep data or anything that identifies you."
+                    )
+                }
+
                 Section {
                     HStack {
                         Text("Version")

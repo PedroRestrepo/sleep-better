@@ -30,12 +30,13 @@ extension, woken by iOS at the scheduled time, removes the shield in the morning
 the app never runs. Unlocking early needs the same sticker (Strict) or a long press
 (Flexible). Locks that run to the end count toward a streak, every lock goes in a history,
 and Apple Health sleep data is compared on guarded vs. other nights. No server, no account,
-no subscription: everything lives on the phone.
+no subscription: everything lives on the phone, except anonymous usage events for users who
+opt in.
 
 ## Repository map
 
 ```
-App/            The app target: SwiftUI screens, AppModel, NFC, Shortcuts/Focus intents, Health
+App/            The app target: SwiftUI screens, AppModel, NFC, Shortcuts/Focus intents, Health, Analytics
 Shared/         Code compiled into the app AND the extensions: LockEngine, DayCycle/Sky, zone table
 NightlockTests/ Unit tests (Swift Testing)
 Monitor/        DeviceActivityMonitor extension: iOS wakes it at schedule start/end

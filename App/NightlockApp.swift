@@ -53,6 +53,7 @@ final class AppModel: ObservableObject {
     @Published var healthEnabled = UserDefaults.standard.bool(forKey: "healthEnabled")
     @Published var sleepReport: SleepReport?
     @Published var history: [LockRecord] = []
+    @Published var analyticsEnabled = Analytics.shared.isEnabled
 
     /// Screenshot demo mode (debug builds only): NIGHTLOCK_DEMO=welcome|home|locked|settings
     @Published var demoScreen: String?
@@ -213,6 +214,8 @@ final class AppModel: ObservableObject {
 
     func refresh() {
         if demoScreen != nil { return }
+        Analytics.shared.start()
+        Analytics.shared.sendSettingsSnapshotIfDue(settingsSnapshot)
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         engine.reconcile()
         syncLockState()
@@ -237,6 +240,30 @@ final class AppModel: ObservableObject {
 
     /// What the countdown counts to.
     var countdownEnd: Date? { gateOpensAt ?? lockedUntil }
+
+    // MARK: Analytics
+
+    func setAnalytics(_ enabled: Bool) {
+        analyticsEnabled = enabled
+        Analytics.shared.setEnabled(enabled)
+        if enabled { Analytics.shared.sendSettingsSnapshotIfDue(settingsSnapshot) }
+    }
+
+    /// Which features are on. Settings only: no app names, times or tag IDs.
+    var settingsSnapshot: [String: String] {
+        [
+            "earlyUnlock": earlyUnlock.rawValue,
+            "unlockMode": unlockMode.rawValue,
+            "blockMode": blockMode.rawValue,
+            "tagPaired": String(tagPaired),
+            "bedtimeSchedule": String(bedtimeEnabled),
+            "morningGate": String(morningGate),
+            "morningHoldUnlock": String(morningHoldUnlock),
+            "windDown": String(windDownEnabled),
+            "preventDeletion": String(preventDeletion),
+            "health": String(healthEnabled),
+        ]
+    }
 
     // MARK: Morning check-in
 
@@ -399,6 +426,7 @@ final class AppModel: ObservableObject {
         saveSettings()
         do {
             let countdown = try engine.lock(source: source)
+            Analytics.shared.send(.lockStarted, ["source": source.rawValue])
             syncLockState()
             history = engine.history
             Task { await LiveActivityController.start(until: countdown) }
@@ -410,12 +438,16 @@ final class AppModel: ObservableObject {
     /// Flexible mode: called after the user holds the unlock button.
     func unlockByHolding() {
         if engine.awaitingMorningScan {
-            if engine.finishMorningByHolding() { message = "Good morning ☀️" }
+            if engine.finishMorningByHolding() {
+                message = "Good morning ☀️"
+                Analytics.shared.send(.morningFinished, ["via": "hold"])
+            }
             refresh()
             return
         }
         guard engine.earlyUnlock == .flexible else { return }
         engine.unlock(via: .hold)
+        Analytics.shared.send(.unlockedEarly, ["via": "hold"])
         refresh()
     }
 
@@ -432,9 +464,11 @@ final class AppModel: ObservableObject {
             }
             if engine.awaitingMorningScan {
                 engine.finishNight(.morningScan)
+                Analytics.shared.send(.morningFinished, ["via": "tag"])
                 message = "Good morning ☀️ Lupita's proud of you."
             } else {
                 engine.unlock(via: .tag)
+                Analytics.shared.send(.unlockedEarly, ["via": "tag"])
             }
             refresh()
         } catch { show(error) }

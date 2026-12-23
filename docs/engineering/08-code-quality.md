@@ -108,5 +108,6 @@ images have different ones than your Mac.
 
 ## Analytics and crash reporting
 
-Deliberately no third-party SDK (see [decisions](decisions.md), D17). Use App Store Connect
-analytics and Xcode Organizer crash reports. An opt-in option is on the backlog.
+Opt-in only, through TelemetryDeck (D20; details in
+[Apple frameworks](05-apple-frameworks.md#telemetrydeck-the-one-third-party-package)). Crash
+reports come from Xcode Organizer, and installs/retention from App Store Connect analytics.

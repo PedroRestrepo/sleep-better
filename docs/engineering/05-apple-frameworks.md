@@ -95,4 +95,26 @@ Three frameworks, all needing the **Family Controls** entitlement:
 - **CoreLocation**: real sun position comes from the time zone instead (see
   [decisions](decisions.md)).
 - **Push notifications / CloudKit**: no backend, no sync.
-- **Third-party packages**: nothing needed them.
+- **Third-party packages**: only one, the TelemetryDeck SDK, for opt-in analytics (below).
+
+## TelemetryDeck (the one third-party package)
+
+`App/Analytics.swift` wraps it. Added with Swift Package Manager through `project.yml`
+(`packages:` → `TelemetryDeck`, pinned with `exactVersion`); the resolved version is recorded in
+`Nightlock.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`, like a lockfile.
+Only the app target links it; extensions don't, so `Shared/` can't import it.
+
+- **Off by default.** `Analytics.start()` initialises the SDK only if the user turned on
+  Settings › Privacy › Help improve Nightlock (`analyticsEnabled` in the app's own defaults).
+  Turning it off calls `TelemetryDeck.setAnalyticsDisabled(true)`, which also drops queued events.
+- **Config:** App ID and namespace are constants in `Analytics` (not secret; they ship in the app).
+  Until the namespace is filled in, nothing starts even if the switch is on.
+- **Events** (all `Analytics.Event`): `Analytics.optedIn`, `Lock.started` (source),
+  `Lock.unlockedEarly` (via), `Lock.morningFinished` (via), `Settings.snapshot` (which features
+  are on, once a day). Sent from `AppModel` and the App Intents. Locks started by the nightly
+  schedule happen in the Monitor extension and aren't reported.
+- **Automatic data** from the SDK: app/OS version, device model, locale, time zone, calendar
+  context, accessibility and display settings, a session ID, and a user ID that is the
+  vendor identifier SHA-256 hashed on device.
+- **Debug builds** mark every event as a test event; see them with Test Mode in the dashboard.
+- **Tests** inject a recording `sink` instead of TelemetryDeck (`AnalyticsTests`).

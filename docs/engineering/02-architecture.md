@@ -92,9 +92,11 @@ Details of every transition are in [Lock lifecycle](03-lock-lifecycle.md).
 
 ## No backend, by design
 
-There is no server, account, analytics or network call. Consequences:
+There is no server or account. The only network traffic is the optional, off-by-default
+"Help improve Nightlock" analytics (`App/Analytics.swift` → TelemetryDeck, see D20). Consequences:
 - Nothing to keep running or pay for, which is what makes "no subscription" sustainable.
-- Privacy policy is simple: data never leaves the phone ([privacy.md](../privacy.md)).
+- Privacy policy is simple: data stays on the phone unless the user opts in to anonymous
+  usage events ([privacy.md](../privacy.md)).
 - No sync between phones; each phone has its own tag, apps and history. A "couple streak"
   (two phones sharing one streak) was considered and dropped as not needed; it would also
   have been the first feature to require some kind of sharing between phones.
