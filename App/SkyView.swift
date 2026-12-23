@@ -155,7 +155,8 @@ private struct SkyCanvas: View {
 
             let r: CGFloat = hero ? 20 : 15
             if sky.moon.altitude > -2 {
-                MoonDrawing.draw(in: &ctx, center: point(sky.moon), radius: r, phase: sky.moonPhase)
+                MoonDrawing.draw(
+                    in: &ctx, center: point(sky.moon), radius: r, phase: sky.moonPhase, southern: sky.latitude < 0)
             }
             if sky.sun.altitude > -2 {
                 let c = point(sky.sun)
@@ -232,11 +233,12 @@ enum Stars {
 enum MoonDrawing {
     static let lit = Color(red: 0.97, green: 0.95, blue: 0.86)
 
-    /// The lit part of the disc. Waxing moons are lit on the right (as seen from the
-    /// northern hemisphere), waning ones on the left.
-    static func litPath(center c: CGPoint, radius r: CGFloat, phase: MoonPhase) -> Path {
+    /// The lit part of the disc. From the northern hemisphere waxing moons are lit on the
+    /// right and waning ones on the left; from the southern hemisphere you're upside down
+    /// relative to that, so it's the other way round.
+    static func litPath(center c: CGPoint, radius r: CGFloat, phase: MoonPhase, southern: Bool = false) -> Path {
         let k: CGFloat = 0.5523
-        let s: CGFloat = phase.isWaxing ? 1 : -1
+        let s: CGFloat = (phase.isWaxing != southern) ? 1 : -1
         let t = s * r * CGFloat(cos(2 * .pi * phase.fraction))  // where the shadow edge crosses the equator
         var p = Path()
         p.move(to: CGPoint(x: c.x, y: c.y - r))
@@ -256,7 +258,9 @@ enum MoonDrawing {
         return p
     }
 
-    static func draw(in ctx: inout GraphicsContext, center c: CGPoint, radius r: CGFloat, phase: MoonPhase) {
+    static func draw(
+        in ctx: inout GraphicsContext, center c: CGPoint, radius r: CGFloat, phase: MoonPhase, southern: Bool = false
+    ) {
         let disc = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
         ctx.drawLayer { glow in
             glow.addFilter(.blur(radius: r * 0.9))
@@ -265,7 +269,7 @@ enum MoonDrawing {
                 with: .color(lit.opacity(0.18 + 0.3 * phase.illumination)))
         }
         ctx.fill(Path(ellipseIn: disc), with: .color(Color(red: 0.22, green: 0.23, blue: 0.38).opacity(0.85)))
-        ctx.fill(litPath(center: c, radius: r, phase: phase), with: .color(lit))
+        ctx.fill(litPath(center: c, radius: r, phase: phase, southern: southern), with: .color(lit))
     }
 }
 
@@ -278,7 +282,7 @@ struct NightSky: View {
             Stars.draw(in: &ctx, size: CGSize(width: size.width, height: size.height * 0.55), opacity: 0.7)
             MoonDrawing.draw(
                 in: &ctx, center: CGPoint(x: size.width * 0.8, y: size.height * 0.1),
-                radius: 22, phase: moon)
+                radius: 22, phase: moon, southern: Sky.location(for: .current).latitude < 0)
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
