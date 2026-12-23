@@ -1,0 +1,94 @@
+# Decisions
+
+Design decisions with the alternatives considered. Newest at the bottom. Add an entry
+whenever a change involves a real choice.
+
+Format: **Decision**, then *Context*, *Considered*, *Why*.
+
+---
+
+### D1. Native Swift instead of Expo/React Native
+*Context:* first question was whether a cross-platform stack would do.
+*Considered:* Expo/React Native; Flutter; native.
+*Why native:* Screen Time blocking requires app extensions (DeviceActivity monitor, shield
+configuration) written against Apple frameworks. Cross-platform stacks would still need
+native extensions plus a bridge, so they add complexity without saving any.
+
+### D2. Read the NFC tag's hardware UID, not an NDEF record
+*Considered:* write a secret NDEF record to the sticker; read the UID.
+*Why UID:* nothing to write, works with any sticker out of the box, and copying the NDEF
+payload to another tag can't fake it. Cloning a UID needs special hardware; fine for a sleep app.
+
+### D3. App Group UserDefaults as the only store
+*Considered:* SwiftData/Core Data, JSON files, UserDefaults.
+*Why:* four processes share state; UserDefaults is atomic per key, works from extensions with
+tiny memory budgets, and the data is a few KB. Details in [Data and storage](04-data-and-storage.md).
+
+### D4. LockEngine holds no in-memory state
+*Why:* extensions are launched and killed by iOS at will. Every property reads/writes the
+shared defaults, so whichever process runs sees the current truth and nothing needs syncing.
+
+### D5. No backend, no account, no subscription
+*Why:* the owner wanted a free app with no subscription. Without a server there's nothing to
+pay for or keep secure, and the privacy story is "nothing leaves your phone".
+*Trade-off:* no sync between phones.
+
+### D6. Strict vs Flexible early unlock
+*Context:* "I can still unlock before time?". A lock you can tap away isn't a lock.
+*Decision:* Strict = only the paired tag unlocks early; Flexible = long-press unlock. New users
+start Flexible (no tag yet); pairing the first tag switches to Strict.
+*Considered:* a cooldown/timer to unlock; typing a phrase. Rejected as more annoying than effective.
+
+### D7. Streak counts only locks ≥ 3 h that run to the end
+*Why:* short daytime locks shouldn't inflate the streak, and early unlocks must cost something.
+Nights keyed by evening date (before noon = previous day) so one night is one key.
+
+### D8. "Can't delete apps while locked" uses the global switch
+*Context:* the obvious escape is deleting Nightlock to drop the shield.
+*Limitation:* ManagedSettings can only deny deleting *all* apps. Offered as an opt-in setting.
+
+### D9. Ship to the App Store publicly
+*Context:* TestFlight needed the Family Controls Distribution entitlement anyway; once
+approved, a public release cost little more. The owner chose fully public.
+
+### D10. Health insights compare guarded vs other nights, read-only
+*Considered:* writing sleep data, scoring sleep. *Why:* the app's claim is "you sleep better
+with Lupita on guard"; a before/after comparison from Health proves or disproves it without
+inventing a sleep score. Needs ≥ 3 nights each side to show anything.
+
+### D11. Couple streak dropped
+*Context:* built-in shared streak for two phones was proposed.
+*Why dropped:* the owner decided it wasn't needed; it would also have required the first
+cross-device feature (CloudKit or similar).
+
+### D12. Mascot drawn in code
+*Context:* the first Lupita art (from photos) wasn't good enough.
+*Considered:* hand illustration, AI image generation, code-generated SVG.
+*Why code:* consistent style across six poses, reproducible, editable by changing numbers,
+reviewable in git, no licensing questions. Pipeline in [UI › The mascot](06-ui.md#the-mascot).
+
+### D13. Every lock is recorded, separately from streak data
+*Context:* the owner wanted to see all locks, even 15-minute ones.
+*Decision:* a `LockRecord` history list alongside `completedNights` (rather than replacing it),
+so existing streaks kept working and old nights still count. Capped at 600 records.
+
+### D14. Home screen follows the user's own day
+*Decision:* Lupita's pose and the greeting follow the user's wake-up time and bedtime
+(`DayCycle`), not the clock or the sun. "Past bedtime" means *your* bedtime.
+
+### D15. Full-bleed hero via Form background + scroll tracking
+*Considered:* hero as the first Form row (clipped to row insets); a custom ScrollView instead
+of Form (loses native grouped styling). *Chosen:* spacer row + background offset by tracked
+scroll position, plus a sticky status bar once it scrolls away.
+
+### D16. Real sky from the time zone, no location permission
+*Context:* the sky originally placed the sun between wake-up and bedtime, so at 8 PM in
+Calgary in December it showed a sunset while it had been dark since 4:30. The owner asked
+for the sun and moon to be in the right place.
+*Considered:*
+1. Keep the schedule-based sky (simple, wrong in winter/summer).
+2. CoreLocation approximate location (exact, but a permission prompt and a privacy-policy change).
+3. Estimate location from the time zone's reference city (chosen).
+*Why 3:* accurate to minutes for most people (Calgary uses Edmonton), no prompt, nothing
+stored or sent. Positions use a low-precision ephemeris (≈1°), plenty for a drawing.
+Lupita and the copy still follow the user's schedule (D14); only the picture is astronomical.

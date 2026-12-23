@@ -1,0 +1,98 @@
+# Apple frameworks
+
+What each framework does for Nightlock, and the sharp edges we hit.
+
+## Screen Time APIs (the reason this is a native app)
+
+Three frameworks, all needing the **Family Controls** entitlement:
+
+### FamilyControls: permission and picking
+- `AuthorizationCenter.shared.requestAuthorization(for: .individual)` asks the user (Face ID)
+  to let Nightlock manage their own Screen Time. Shown on the welcome screen.
+- `FamilyActivityPicker` is Apple's app picker. It returns a `FamilyActivitySelection` of
+  **opaque tokens**: you never learn which apps were chosen, only how many. That's why the
+  UI says "6 apps, 1 category" and can't list names. Tokens are `Codable`, so we store them.
+- Distribution builds need Apple to approve **Family Controls (Distribution)** for the
+  team. Development builds work without it. This blocked TestFlight until approved.
+
+### ManagedSettings: the actual block
+- A `ManagedSettingsStore` holds restrictions; setting `store.shield.applications = tokens`
+  shields those apps immediately, system-wide, until cleared. They survive the app
+  being killed or the phone rebooting.
+- Named stores (`nightlock`, `nightlock.winddown`) are independent; we clear one without
+  touching the other.
+- "Block everything except" uses `.all(except: tokens)` on categories.
+- `application.denyAppRemoval` can only block deleting *all* apps, not one specific app.
+  That's what "Can't delete apps while locked" does.
+
+### DeviceActivity: schedules that run without the app
+- `DeviceActivityCenter.startMonitoring(name, during: schedule)` registers an interval.
+  iOS launches the **Monitor extension** at `intervalDidStart`/`intervalDidEnd`.
+- **Minimum interval is 15 minutes**, so `LockEngine.minimumLock`, and why the shortest lock
+  in the duration picker is 15 min.
+- Repeating schedules use hour/minute components (nightly bedtime); one-off locks use
+  full date components with `repeats: false`.
+- The Monitor runs with a small memory budget and no UI; keep it to defaults reads/writes
+  and store updates. It must not do network or heavy work.
+- Without authorization (e.g. in the Simulator) `startMonitoring` throws, which is why
+  lock testing has to happen on a device.
+
+### ManagedSettingsUI: the block screen
+- The **Shield extension** subclasses `ShieldConfigurationDataSource` and returns a
+  `ShieldConfiguration` (title, subtitle, icon, colours, button label). It's synchronous and
+  short-lived: it reads `LockEngine` state and picks text and a Lupita pose (guard at night,
+  morning during the gate, sleepy during wind-down, "napping" for daytime locks).
+- You can't add custom buttons or actions beyond the provided ones.
+
+## Core NFC: the sticker
+
+`App/NFCScanner.swift`. Decisions:
+- We read the tag's **hardware UID** with `NFCTagReaderSession` (ISO 14443 / 15693), not an
+  NDEF message. Nothing needs to be written to the sticker, any cheap NTAG works, and a
+  copied NDEF record can't fake it (the UID would differ). UIDs of cheap tags can be cloned
+  with special hardware; that's an acceptable risk for a sleep app.
+- The delegate API is wrapped in an `async` function with a checked continuation.
+- User cancel and timeout map to `ScanError.cancelled`, which the UI ignores silently.
+- iPhone background tag reading (tap the sticker without opening the app) isn't available
+  to our UID read; that's what the **Shortcuts NFC automation** + `LockAppsIntent` path is for.
+- `Info.plist` needs `NFCReaderUsageDescription`, and the entitlement lists `TAG`. The
+  `iso7816.select-identifiers` entry is required by iOS for that tag family even though we
+  don't select any application.
+
+## ActivityKit: Live Activity
+
+- `LiveActivity/NightlockActivityAttributes.swift` is shared by the app (starts it) and the
+  Widget extension (renders it). `ContentState` is just `unlockAt`.
+- Started on lock, ended on unlock; `LiveActivityController.sync` fixes drift on app open.
+- `staleDate = unlockAt`: when the morning comes and the app hasn't run, the system marks
+  it stale and the widget switches to "Lupita's up! ☀️" on its own. Activities can't be
+  updated by the Monitor extension without push, so stale-date is the trick.
+- Live Activities expire after ~8 hours active (+ up to 4 h on the Lock Screen), which
+  roughly matches a night.
+
+## App Intents: Shortcuts, Siri, Focus
+
+`App/Intents.swift`:
+- `LockAppsIntent`, `ToggleLockIntent` show up in Shortcuts automatically
+  (`AppShortcutsProvider`), with Siri phrases.
+- `NightlockFocusFilter: SetFocusFilterIntent` adds Nightlock to Settings › Focus › Sleep ›
+  Filters. iOS calls `perform()` when the Focus turns on (with the user's parameter values)
+  and again when it turns off (with **default** values). So the parameter defaults to off,
+  and the "off" call is detected by `lockApps == false`.
+
+## HealthKit: sleep insights
+
+`App/SleepInsights.swift`:
+- Read-only access to `sleepAnalysis`; nothing is written.
+- 60 days of samples are merged into nights (overlapping sources like Watch + phone are
+  unioned), keyed with the same `nightKey` as streaks, then split into guarded (night is in
+  `completedNights`) vs other. Shown only with ≥ 3 nights in each group.
+- HealthKit never tells you if read access was denied (privacy); an empty result is all you
+  get, so the UI phrases it as "no sleep data yet".
+
+## Not used, and why
+
+- **CoreLocation**: real sun position comes from the time zone instead (see
+  [decisions](decisions.md)).
+- **Push notifications / CloudKit**: no backend, no sync.
+- **Third-party packages**: nothing needed them.

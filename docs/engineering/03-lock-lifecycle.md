@@ -1,0 +1,120 @@
+# Lock lifecycle
+
+The heart of the app. All of this lives in `Shared/LockEngine.swift`.
+
+## State
+
+A lock is described by a few keys in the shared defaults (full list in
+[Data and storage](04-data-and-storage.md)):
+
+| Key | Meaning |
+|-----|---------|
+| `lockedUntil` | When the shield comes off. Locked ⇔ `lockedUntil > now`. |
+| `lockStartedAt` | When the current lock began (for streaks and history). |
+| `gateOpensAt` | Morning gate only: wake-up time. Between this and `lockedUntil` the lock waits for a tag scan. |
+| `focusLock` | The current lock was started by a Focus filter. |
+| `lockHistory` | JSON list of `LockRecord`; the last one is open while locked. |
+
+The real block is whatever is in `ManagedSettingsStore(named: .nightlock)`. The keys above
+are Nightlock's bookkeeping, and `reconcile()` keeps the two in line.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unlocked
+  Unlocked --> Locked: lock() / bedtimeStarted() / focusChanged(true)
+  Locked --> Locked: lock again → extend (same record)
+  Locked --> Unlocked: unlock(via:) — early, no streak
+  Locked --> AwaitingScan: now ≥ gateOpensAt (morning gate on)
+  AwaitingScan --> Unlocked: tag scan → finishNight(.morningScan)
+  AwaitingScan --> Unlocked: safety net at lockedUntil → finishNight()
+  Locked --> Unlocked: lockedUntil reached → finishNight()
+```
+
+## Starting a lock
+
+All manual paths go through `lock(source:)` → `startLock(from:opensAt:until:source:)`:
+
+1. Guards: something must be selected (`hasSelection`), and Strict mode needs a paired tag
+   (`canLockManually`), otherwise there'd be no way to unlock early.
+2. End time = `plannedUnlockDate()`: next wake-up time (`atTime`) or now + duration
+   (`afterDuration`), but never less than 16 minutes because **DeviceActivity rejects
+   intervals under 15 minutes**.
+3. Morning gate on (and a tag paired, and `atTime` mode): `gateOpensAt` = wake-up,
+   `lockedUntil` = wake-up + `morningGateMinutes` (default 2 h safety net).
+4. Write state, `applyShields()`, open or extend the history record.
+5. Register a one-off `DeviceActivitySchedule` named `nightlock.session` from now to the end,
+   so the Monitor extension gets `intervalDidEnd` and unlocks even if the app is dead.
+
+Locking while already locked keeps `lockStartedAt` and extends the same history record,
+so one night is one record.
+
+Other starters:
+- **Nightly schedule** (`applyBedtimeSchedule()`): a repeating `nightlock.bedtime` interval
+  from bedtime to wake-up (+ gate). At its start the Monitor calls `bedtimeStarted()`, which
+  does the same bookkeeping without registering a new schedule (the repeating interval's end
+  is the unlock). If you already locked manually for longer, that's kept. The schedule is
+  only re-registered when its "signature" (times + wind-down) changes, so saving unrelated
+  settings mid-night can't re-lock a phone you unlocked early.
+- **Focus filter** (`focusChanged(active: true)`): locks until next wake-up. Turning the
+  Focus off near wake-up (within 10 min) finishes the night; earlier, it unlocks only in
+  Flexible mode. In Strict mode a Focus can't be used as an escape hatch.
+- **Shortcuts/Siri** (`App/Intents.swift`): `LockAppsIntent` and `ToggleLockIntent` call
+  `lock(source: .shortcut)`. Toggle can also unlock, which is a known escape hatch (README
+  says to use Lock Apps in NFC automations).
+
+## Ending a lock
+
+| Path | Function | Streak? | History ending |
+|------|----------|---------|----------------|
+| Timer runs out; Monitor gets `intervalDidEnd` | `scheduledUnlock()` → `finishNight()` | yes, if ≥ 3 h | `finished` |
+| App opens after the end and the Monitor missed it | `reconcile()` → `finishNight()` | yes, if ≥ 3 h | `finished` |
+| Morning gate: tag scanned after wake-up | `finishNight(.morningScan)` | yes, if ≥ 3 h | `morningScan` |
+| Early, scanning the paired tag | `unlock(via: .tag)` | no | `tag` |
+| Early, holding the button (Flexible only) | `unlock(via: .hold)` | no | `hold` |
+| Focus turned off early (Flexible only) | `unlock(via: .focus)` | no | `focus` |
+| Toggle Lock shortcut | `unlock(via: .shortcut)` | no | `shortcut` |
+
+`scheduledUnlock()` ignores an end event if `lockedUntil` is still more than a minute away:
+that happens when you re-lock with a later time and the old schedule's end still fires.
+
+`finishNight` measures from `lockStartedAt` to `min(lockedUntil, now)`. Using `min` matters:
+if the app opens at noon to reconcile a lock that ended at 7:00, the record ends at 7:00.
+
+In the morning-gate window the hold button also finishes the night (even in Strict mode),
+since by then you've reached wake-up time and the gate is a nudge, not a lock.
+
+## Streaks
+
+- A **night** counts when a lock of at least `minimumNight` (3 h) runs to its end.
+- Nights are keyed by the evening they start (`nightKey`): times before noon belong to the
+  previous date, so a lock from 11 PM to 7 AM is one night, keyed by the 11 PM date.
+- Counted keys go into `completedNights` (a set of `yyyy-MM-dd` strings).
+  `currentStreak`, `bestStreak` and `lastSevenNights` are all derived from that set.
+- Early unlocks never count. That's the whole incentive.
+
+## History
+
+Every lock, even 15-minute ones, becomes a `LockRecord` (`id, start, plannedEnd, end?,
+source, ending?, countedNight`). Bookkeeping:
+
+- `openRecord` closes any record still open (an end event that got lost) as `finished` at
+  `min(plannedEnd, newStart)`, then appends a new open one.
+- `extendRecord` moves the open record's `plannedEnd`.
+- `closeRecord` fills in `end`, `ending`, `countedNight`. If no record is open but a lock
+  was running (it began before history existed), it writes one with `source: .unknown`.
+- Capped at 600 records (`historyLimit`), about a year of nights plus short locks.
+
+## Wind-down
+
+Optional: a second store (`ManagedSettingsStore(named: .windDown)`) and a repeating
+`nightlock.winddown` interval that starts N minutes before bedtime and blocks a shorter list
+of apps. Separate stores let the two blocks overlap and clear independently.
+
+## Known edge cases
+
+- **Time zone or clock changes** mid-lock: stored dates are absolute, so a lock ends at the
+  same instant; wake-up for the *next* lock uses the new zone.
+- **Revoking Screen Time access** in iOS Settings removes all shields. That's an Apple rule;
+  Nightlock is a speed bump, not a jail.
+- **Monitor not woken** (rare, after reboot or low memory): `reconcile()` on next app open
+  repairs state and history. The shield itself is removed by iOS at the interval end anyway.

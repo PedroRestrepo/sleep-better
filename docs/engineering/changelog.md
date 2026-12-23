@@ -1,0 +1,31 @@
+# Changelog
+
+Newest first. One line per change with the why; link the decision when there is one.
+App Store versions are noted in brackets.
+
+## 2026-12-22
+
+- **Engineering docs** added in `docs/engineering/`, plus `CLAUDE.md` with the rule to keep
+  them current on every change.
+- **Sky follows the real sun and moon** (D16). Positions from the time zone's reference city;
+  colours by sun altitude; real sun path arc. Lupita still follows the user's schedule.
+- **Sticky status bar** on the home screen once the sky scrolls away (status, plan, gear).
+- **Past bedtime shows Lupita asleep** instead of yawning.
+- **Full-bleed sky header** under the status bar (D15).
+- **Sky card** on home: day/night by the user's schedule, real moon phase (D14).
+- **Lock history**: every lock recorded with source, ending, duration (D13).
+- **Lupita redrawn in code**, six poses (D12).
+- **Sleep features**: morning gate, Sleep Focus filter, allowlist mode, wind-down, sleep goal,
+  morning check-in. [1.1]
+- **Apple Health sleep insights**, guarded vs other nights (D10). [1.1, build 4, not uploaded]
+- **iPhone-only targets**, App Store screenshots. [1.0, build 3, submitted]
+- **Public App Store prep** (D9), TestFlight script, export compliance.
+- **Can't-delete-apps option** (D8).
+- **Streaks** (D7).
+- **Settings screen**; simpler home screen.
+- **Strict / Flexible early unlock** (D6).
+- **Lupita mascot** (first version, from photos) in app, shield and Live Activity.
+- **Duration picker** with hour/minute wheels and presets.
+- **Nightly bedtime schedule** and custom block screen.
+- **App icon** and **Live Activity** countdown.
+- **Initial app**: NFC tag lock, Screen Time shielding, auto-unlock via DeviceActivity (D1–D5).

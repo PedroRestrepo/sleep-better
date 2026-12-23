@@ -48,7 +48,7 @@ Expo isn't used because Screen Time blocking needs a native app extension.
 2. **Create the app** in [App Store Connect](https://appstoreconnect.apple.com) → Apps → **+** → New App:
    iOS, bundle ID `com.pedrorestrepo.nightlock`, any unique name (e.g. "Nightlock Lupita"), SKU `nightlock`.
    It's never released publicly; TestFlight only.
-3. **Upload a build:** `scripts/testflight.sh`. It archives, signs, bumps the build number and uploads.
+3. **Upload a build:** `scripts/testflight.sh`. It archives, signs and uploads. Bump `CURRENT_PROJECT_VERSION` in `project.yml` first.
    Builds show up under TestFlight after ~10–30 minutes of processing.
 4. **Add testers** (internal testing, no Apple review):
    - Users and Access → **+** → invite the tester's Apple ID email (role: *Customer Support* is enough).
@@ -81,15 +81,21 @@ Now tapping the sticker with an unlocked phone locks it instantly.
 - With **Toggle Lock** in a Shortcut, anyone can unlock early by running the shortcut manually. Use **Lock Apps** in the automation
   if you want unlocking to *only* happen with the in-app tag scan or the morning timer.
 
+## How it's built
+
+Engineering docs (architecture, lock lifecycle, storage, Apple frameworks, UI, build and
+release, decisions, changelog) are in [docs/engineering](docs/engineering/README.md).
+
 ## Project layout
 
 ```
 App/        SwiftUI app, NFC scanner, Shortcuts intents
-Shared/     LockEngine: shared state (App Group), shielding, scheduling
+Shared/     LockEngine: shared state (App Group), shielding, scheduling; DayCycle/Sky
 Monitor/    DeviceActivityMonitor extension: unlocks at the scheduled time
 ShieldConfig/ Custom block screen shown on blocked apps
 Widget/     Live Activity (Lock Screen + Dynamic Island countdown)
 LiveActivity/ ActivityKit attributes shared by app and widget
-Design/     Source SVG for the app icon
+Design/     App icon SVG; mascot generator (Design/mascot/generate.py)
+docs/       App Store pages; docs/engineering for how it's built
 project.yml XcodeGen spec
 ```
