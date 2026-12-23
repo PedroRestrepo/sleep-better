@@ -343,18 +343,54 @@ struct ContentView: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .background(Color.black)
         }
-        .overlay(alignment: .topTrailing) {
-            Button { showSettings = true } label: {
-                Image(systemName: "gearshape")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 38, height: 38)
-                    .background(.ultraThinMaterial, in: Circle())
+        .overlay(alignment: .top) {
+            // Once the sky has scrolled away, a slim bar keeps the status in view.
+            let fade = min(1, max(0, (-heroOffset - (heroHeight - topInset - 150)) / 70))
+            ZStack(alignment: .topTrailing) {
+                if fade > 0 {
+                    TimelineView(.periodic(from: .now, by: 60)) { _ in
+                        let cycle = model.dayCycle
+                        let g = greeting(cycle)
+                        let sky = SkyPalette.at(cycle)
+                        HStack(spacing: 10) {
+                            Image(g.image).resizable().scaledToFit().frame(width: 40, height: 40)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(g.title).font(.subheadline.weight(.semibold))
+                                Text(g.subtitle).font(.caption).foregroundStyle(.white.opacity(0.75))
+                                    .lineLimit(1)
+                            }
+                            .foregroundStyle(.white)
+                            Spacer(minLength: 54)
+                        }
+                        .padding(.leading, 16)
+                        .padding(.top, topInset)
+                        .padding(.bottom, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background {
+                            LinearGradient(colors: [sky.top, sky.bottom], startPoint: .top, endPoint: .bottom)
+                                .overlay(Color.black.opacity(0.35))
+                                .shadow(color: .black.opacity(0.6), radius: 10, y: 4)
+                                .ignoresSafeArea()
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    .opacity(fade)
+                }
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 38, height: 38)
+                        .background(.ultraThinMaterial, in: Circle())
+                }
+                .accessibilityLabel("Settings")
+                .padding(.top, topInset + 2)
+                .padding(.trailing, 16)
+                // Rides up with the sky, then settles into the bar.
+                .offset(y: fade > 0 ? 0 : min(0, heroOffset))
+                .opacity(fade > 0 || heroOffset > -(topInset + 40) ? 1 : 0)
             }
-            .accessibilityLabel("Settings")
-            .padding(.top, topInset + 2)
-            .padding(.trailing, 16)
-            .offset(y: min(0, heroOffset))
+            .frame(maxWidth: .infinity, alignment: .topTrailing)
         }
     }
 
