@@ -1,7 +1,10 @@
-import CoreNFC
+@preconcurrency import CoreNFC
 
 /// Reads the hardware UID of an NFC sticker (NTAG213/215/216, MIFARE, ISO15693…).
 /// No need to write anything to the tag: the UID is unique per sticker.
+/// Main-actor isolated: the app calls it from the UI; Core NFC calls the delegate methods on its
+/// own queue, so those are `nonisolated` and hop back to the main actor to finish.
+@MainActor
 final class NFCScanner: NSObject, NFCTagReaderSessionDelegate {
     enum ScanError: LocalizedError {
         case unavailable, unsupportedTag, cancelled
@@ -28,52 +31,57 @@ final class NFCScanner: NSObject, NFCTagReaderSessionDelegate {
         }
     }
 
-    private func finish(_ result: Result<String, Error>) {
-        continuation?.resume(with: result)
-        continuation = nil
+    /// Delivers the first result and closes the scan sheet. Later calls are ignored (closing the
+    /// session triggers the invalidation callback, which reports again).
+    /// - Parameter close: the message to close the sheet with; nil when it's already closed.
+    private func finish(_ result: Result<String, Error>, close: String? = nil) {
+        guard let continuation else { return }
+        self.continuation = nil
+        continuation.resume(with: result)
+        if let close {
+            if case .success = result {
+                session?.alertMessage = close
+                session?.invalidate()
+            } else {
+                session?.invalidate(errorMessage: close)
+            }
+        }
         session = nil
     }
 
     // MARK: NFCTagReaderSessionDelegate
 
-    func tagReaderSessionDidBecomeActive(_ session: NFCTagReaderSession) {}
+    nonisolated func tagReaderSessionDidBecomeActive(_ session: NFCTagReaderSession) {}
 
-    func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: Error) {
-        guard continuation != nil else { return }
+    nonisolated func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: Error) {
         let code = (error as? NFCReaderError)?.code
-        if code == .readerSessionInvalidationErrorUserCanceled || code == .readerSessionInvalidationErrorSessionTimeout
-        {
-            finish(.failure(ScanError.cancelled))
-        } else {
-            finish(.failure(error))
+        let cancelled =
+            code == .readerSessionInvalidationErrorUserCanceled || code == .readerSessionInvalidationErrorSessionTimeout
+        let result: Result<String, Error> = .failure(cancelled ? ScanError.cancelled : error)
+        Task { @MainActor in self.finish(result) }
+    }
+
+    nonisolated func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {
+        guard let tag = tags.first else { return }
+        let read = Self.uid(of: tag)  // the UID is known on detection; connecting confirms the tag
+        session.connect(to: tag) { error in
+            let (result, message): (Result<String, Error>, String) =
+                if let error { (.failure(error), "Couldn't read the tag. Try again.") } else { read }
+            Task { @MainActor in self.finish(result, close: message) }
         }
     }
 
-    func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {
-        guard let tag = tags.first else { return }
-        session.connect(to: tag) { [weak self] error in
-            guard let self else { return }
-            if let error {
-                session.invalidate(errorMessage: "Couldn't read the tag. Try again.")
-                self.finish(.failure(error))
-                return
-            }
-            let uid: Data?
-            switch tag {
-            case .miFare(let t): uid = t.identifier
-            case .iso7816(let t): uid = t.identifier
-            case .iso15693(let t): uid = t.identifier
-            case .feliCa(let t): uid = t.currentIDm
-            @unknown default: uid = nil
-            }
-            guard let uid else {
-                session.invalidate(errorMessage: "Unsupported tag.")
-                self.finish(.failure(ScanError.unsupportedTag))
-                return
-            }
-            session.alertMessage = "Got it ✓"
-            session.invalidate()
-            self.finish(.success(uid.map { String(format: "%02X", $0) }.joined()))
+    /// The tag's UID as hex, and the message to close the sheet with.
+    private nonisolated static func uid(of tag: NFCTag) -> (Result<String, Error>, String) {
+        let uid: Data?
+        switch tag {
+        case .miFare(let t): uid = t.identifier
+        case .iso7816(let t): uid = t.identifier
+        case .iso15693(let t): uid = t.identifier
+        case .feliCa(let t): uid = t.currentIDm
+        @unknown default: uid = nil
         }
+        guard let uid else { return (.failure(ScanError.unsupportedTag), "Unsupported tag.") }
+        return (.success(uid.map { String(format: "%02X", $0) }.joined()), "Got it ✓")
     }
 }

@@ -1,7 +1,7 @@
 import Foundation
 import FamilyControls
-import ManagedSettings
-import DeviceActivity
+@preconcurrency import ManagedSettings
+@preconcurrency import DeviceActivity
 
 // Shared by the app, its App Intents (Shortcuts) and the DeviceActivity monitor extension.
 // State lives in an App Group so the extension can unlock in the morning while the app is closed.
@@ -32,7 +32,9 @@ enum EarlyUnlockMode: String, Codable, CaseIterable {
     case flexible  // a long press unlocks before the timer
 }
 
-final class LockEngine {
+// Sendable: LockEngine keeps no state of its own. Everything goes through UserDefaults,
+// ManagedSettingsStore and DeviceActivityCenter, which are safe to use from any thread.
+final class LockEngine: @unchecked Sendable {
     static let shared = LockEngine()
 
     /// DeviceActivity refuses schedules shorter than 15 minutes.

@@ -415,7 +415,7 @@ struct DurationPicker: View {
         .sensoryFeedback(.selection, trigger: minutes)
     }
 
-    static func label(_ minutes: Int) -> String {
+    nonisolated static func label(_ minutes: Int) -> String {
         let h = minutes / 60
         let m = minutes % 60
         switch (h, m) {

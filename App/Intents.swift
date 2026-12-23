@@ -6,9 +6,9 @@ import Foundation
 // without even opening Nightlock.
 
 struct LockAppsIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Lock Apps"
-    static var description = IntentDescription("Blocks your chosen apps until your unlock time.")
-    static var openAppWhenRun = false
+    static let title: LocalizedStringResource = "Lock Apps"
+    static let description = IntentDescription("Blocks your chosen apps until your unlock time.")
+    static let openAppWhenRun = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let end = try LockEngine.shared.lock(source: .shortcut)
@@ -18,9 +18,9 @@ struct LockAppsIntent: LiveActivityIntent {
 }
 
 struct ToggleLockIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Toggle Lock"
-    static var description = IntentDescription("Locks your chosen apps, or unlocks them if they're already locked.")
-    static var openAppWhenRun = false
+    static let title: LocalizedStringResource = "Toggle Lock"
+    static let description = IntentDescription("Locks your chosen apps, or unlocks them if they're already locked.")
+    static let openAppWhenRun = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let engine = LockEngine.shared
@@ -42,8 +42,8 @@ struct ToggleLockIntent: LiveActivityIntent {
 /// Focus turns on. iOS calls perform() again with the default values when the Focus turns
 /// off, so the switch defaults to off and the user turns it on in the filter.
 struct NightlockFocusFilter: SetFocusFilterIntent {
-    static var title: LocalizedStringResource = "Lock apps with Nightlock"
-    static var description: IntentDescription? = IntentDescription(
+    static let title: LocalizedStringResource = "Lock apps with Nightlock"
+    static let description: IntentDescription? = IntentDescription(
         "Locks your Nightlock apps while this Focus is on. They unlock at your wake-up time.")
 
     @Parameter(title: "Lock my apps", default: false)
