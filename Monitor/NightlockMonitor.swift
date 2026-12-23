@@ -2,7 +2,7 @@ import DeviceActivity
 import ManagedSettings
 
 /// Runs in the background, even when the app is closed.
-/// iOS wakes it at the start and end of the lock interval scheduled by LockEngine.lock().
+/// iOS wakes it at the start and end of each interval scheduled by LockEngine.
 final class NightlockMonitor: DeviceActivityMonitor {
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
@@ -11,6 +11,8 @@ final class NightlockMonitor: DeviceActivityMonitor {
             if LockEngine.shared.isLocked { LockEngine.shared.applyShields() }
         case .bedtime:
             LockEngine.shared.bedtimeStarted()   // nightly auto-lock 🌙
+        case .windDown:
+            LockEngine.shared.windDownStarted()  // first apps go to sleep
         default:
             break
         }
@@ -18,7 +20,13 @@ final class NightlockMonitor: DeviceActivityMonitor {
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
-        guard activity == .nightlock || activity == .bedtime else { return }
-        LockEngine.shared.scheduledUnlock()   // good morning ☀️
+        switch activity {
+        case .nightlock, .bedtime:
+            LockEngine.shared.scheduledUnlock()   // good morning ☀️
+        case .windDown:
+            LockEngine.shared.windDownEnded()
+        default:
+            break
+        }
     }
 }

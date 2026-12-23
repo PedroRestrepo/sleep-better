@@ -49,6 +49,14 @@ SEE IF IT WORKS
 • "+52 min of sleep on guarded nights": proof, not just a streak
 • Read-only, and your sleep data never leaves your iPhone
 
+BUILT FOR SLEEP
+• Scan to start the day: apps stay locked in the morning until you get up and scan the tag
+• Sleep Focus: apps lock when your Sleep Focus turns on
+• Wind-down: social and video go to sleep an hour before everything else
+• Block everything except sleep apps like white noise and audiobooks
+• Sleep goal: Nightlock tells you when to lock to get your 8 hours
+• Morning check-in: rate your sleep and see which nights work
+
 BUILD THE HABIT
 • Bedtime schedule: lock automatically every night
 • Streaks: see how many nights in a row you've stayed off your phone

@@ -9,10 +9,17 @@ import DeviceActivity
 extension DeviceActivityName {
     static let nightlock = Self("nightlock.session")
     static let bedtime = Self("nightlock.bedtime")
+    static let windDown = Self("nightlock.winddown")
 }
 
 extension ManagedSettingsStore.Name {
     static let nightlock = Self("nightlock")
+    static let windDown = Self("nightlock.winddown")
+}
+
+enum BlockMode: String, Codable, CaseIterable {
+    case selected   // block only the chosen apps
+    case allExcept  // block everything except an allowlist (white noise, audiobooks…)
 }
 
 enum UnlockMode: String, Codable, CaseIterable {
@@ -32,6 +39,7 @@ final class LockEngine {
     static let minimumLock: TimeInterval = 15 * 60
 
     let store = ManagedSettingsStore(named: .nightlock)
+    let windDownStore = ManagedSettingsStore(named: .windDown)
     let center = DeviceActivityCenter()
 
     private let defaults: UserDefaults = {
@@ -55,23 +63,160 @@ final class LockEngine {
         static let lockStartedAt = "lockStartedAt"
         static let preventDeletion = "preventDeletion"
         static let completedNights = "completedNights"
+        static let morningGate = "morningGate"
+        static let morningGateMinutes = "morningGateMinutes"
+        static let gateOpensAt = "gateOpensAt"
+        static let blockMode = "blockMode"
+        static let allowSelection = "allowSelection"
+        static let windDownEnabled = "windDownEnabled"
+        static let windDownMinutes = "windDownMinutes"
+        static let windDownSelection = "windDownSelection"
+        static let sleepGoalMinutes = "sleepGoalMinutes"
+        static let focusLock = "focusLock"
+        static let ratings = "ratings"
+        static let lastCheckIn = "lastCheckIn"
+    }
+
+    private func loadSelection(_ key: String) -> FamilyActivitySelection {
+        guard let data = defaults.data(forKey: key),
+              let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
+        else { return FamilyActivitySelection() }
+        return s
+    }
+
+    private func saveSelection(_ s: FamilyActivitySelection, _ key: String) {
+        defaults.set(try? JSONEncoder().encode(s), forKey: key)
     }
 
     // MARK: Settings
 
     var selection: FamilyActivitySelection {
-        get {
-            guard let data = defaults.data(forKey: Key.selection),
-                  let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
-            else { return FamilyActivitySelection() }
-            return s
-        }
-        set { defaults.set(try? JSONEncoder().encode(newValue), forKey: Key.selection) }
+        get { loadSelection(Key.selection) }
+        set { saveSelection(newValue, Key.selection) }
+    }
+
+    var blockMode: BlockMode {
+        get { BlockMode(rawValue: defaults.string(forKey: Key.blockMode) ?? "") ?? .selected }
+        set { defaults.set(newValue.rawValue, forKey: Key.blockMode) }
+    }
+
+    /// Apps that stay usable in "block everything except" mode.
+    var allowSelection: FamilyActivitySelection {
+        get { loadSelection(Key.allowSelection) }
+        set { saveSelection(newValue, Key.allowSelection) }
     }
 
     var hasSelection: Bool {
+        if blockMode == .allExcept { return true }
         let s = selection
         return !(s.applicationTokens.isEmpty && s.categoryTokens.isEmpty && s.webDomainTokens.isEmpty)
+    }
+
+    // MARK: Wind-down
+
+    /// Lock a shorter list of apps a while before bedtime.
+    var windDownEnabled: Bool {
+        get { defaults.bool(forKey: Key.windDownEnabled) }
+        set { defaults.set(newValue, forKey: Key.windDownEnabled) }
+    }
+
+    var windDownMinutes: Int {
+        get { defaults.object(forKey: Key.windDownMinutes) as? Int ?? 60 }
+        set { defaults.set(newValue, forKey: Key.windDownMinutes) }
+    }
+
+    var windDownSelection: FamilyActivitySelection {
+        get { loadSelection(Key.windDownSelection) }
+        set { saveSelection(newValue, Key.windDownSelection) }
+    }
+
+    /// Called by the monitor extension when the wind-down window opens.
+    func windDownStarted() {
+        let s = windDownSelection
+        windDownStore.shield.applications = s.applicationTokens.isEmpty ? nil : s.applicationTokens
+        windDownStore.shield.webDomains = s.webDomainTokens.isEmpty ? nil : s.webDomainTokens
+        windDownStore.shield.applicationCategories = s.categoryTokens.isEmpty ? nil : .specific(s.categoryTokens)
+        windDownStore.shield.webDomainCategories = s.categoryTokens.isEmpty ? nil : .specific(s.categoryTokens)
+    }
+
+    func windDownEnded() {
+        windDownStore.clearAllSettings()
+    }
+
+    // MARK: Morning gate
+
+    /// In the morning, apps stay locked until you scan the tag (somewhere away from bed).
+    var morningGate: Bool {
+        get { defaults.bool(forKey: Key.morningGate) }
+        set { defaults.set(newValue, forKey: Key.morningGate) }
+    }
+
+    /// Safety net: apps unlock on their own this long after wake-up time.
+    var morningGateMinutes: Int {
+        get { defaults.object(forKey: Key.morningGateMinutes) as? Int ?? 120 }
+        set { defaults.set(newValue, forKey: Key.morningGateMinutes) }
+    }
+
+    var gateActive: Bool { morningGate && tagID != nil }
+    private var gateExtension: TimeInterval { gateActive ? TimeInterval(morningGateMinutes * 60) : 0 }
+
+    /// Wake-up time of a gated lock. nil when the lock just ends at lockedUntil.
+    var gateOpensAt: Date? {
+        get { defaults.object(forKey: Key.gateOpensAt) as? Date }
+        set { defaults.set(newValue, forKey: Key.gateOpensAt) }
+    }
+
+    /// It's morning and the lock is waiting for a tag scan.
+    var awaitingMorningScan: Bool {
+        guard isLocked, let opens = gateOpensAt else { return false }
+        return opens <= Date()
+    }
+
+    /// What the countdown counts to: wake-up time for a gated lock, otherwise the unlock time.
+    var countdownEnd: Date? {
+        guard isLocked else { return nil }
+        return gateOpensAt ?? lockedUntil
+    }
+
+    // MARK: Sleep goal
+
+    static let minutesToFallAsleep = 15
+
+    var sleepGoalMinutes: Int {
+        get { defaults.object(forKey: Key.sleepGoalMinutes) as? Int ?? 8 * 60 }
+        set { defaults.set(newValue, forKey: Key.sleepGoalMinutes) }
+    }
+
+    // MARK: Focus
+
+    /// The current lock was started by a Focus filter (e.g. Sleep Focus).
+    var focusLock: Bool {
+        get { defaults.bool(forKey: Key.focusLock) }
+        set { defaults.set(newValue, forKey: Key.focusLock) }
+    }
+
+    /// Called by the Focus filter when the Focus turns on or off.
+    func focusChanged(active: Bool) throws {
+        if active {
+            guard !isLocked, hasSelection else { return }
+            let now = Date()
+            let wake = nextWakeDate(after: now)
+            try startLock(from: now, opensAt: gateActive ? wake : nil, until: wake.addingTimeInterval(gateExtension))
+            focusLock = true
+        } else {
+            guard focusLock else { return }
+            focusLock = false
+            guard isLocked else { return }
+            let wake = gateOpensAt ?? lockedUntil ?? Date()
+            if Date() >= wake.addingTimeInterval(-10 * 60) {
+                // The Focus ended around wake-up time: a finished night.
+                // With the morning gate on, keep waiting for the tag.
+                if gateOpensAt == nil { finishNight() }
+            } else if earlyUnlock == .flexible {
+                unlock()
+            }
+            // Strict: turning the Focus off early doesn't unlock.
+        }
     }
 
     var unlockMode: UnlockMode {
@@ -140,26 +285,34 @@ final class LockEngine {
     /// Only touches DeviceActivity when the times actually change, so saving other
     /// settings mid-night never re-locks a phone that was unlocked early with the tag.
     func applyBedtimeSchedule() throws {
-        let signature = bedtimeEnabled
-            ? "\(bedtimeHour):\(bedtimeMinute)-\(wakeHour):\(wakeMinute)"
-            : "off"
+        let day = 24 * 60
+        let start = bedtimeHour * 60 + bedtimeMinute
+        let end = (wakeHour * 60 + wakeMinute + (gateActive ? morningGateMinutes : 0)) % day
+        let windDown = windDownEnabled ? windDownMinutes : 0
+        let signature = bedtimeEnabled ? "\(start)-\(end)-wd\(windDown)" : "off"
         guard signature != defaults.string(forKey: Key.bedtimeSignature) else { return }
 
-        center.stopMonitoring([.bedtime])
+        center.stopMonitoring([.bedtime, .windDown])
+        windDownStore.clearAllSettings()
         if bedtimeEnabled {
-            let start = bedtimeHour * 60 + bedtimeMinute
-            let end = wakeHour * 60 + wakeMinute
-            let length = (end - start + 24 * 60) % (24 * 60)
+            let length = (end - start + day) % day
             guard length >= 15 else {
                 defaults.removeObject(forKey: Key.bedtimeSignature)
                 throw ScheduleError.tooShort
             }
-            let schedule = DeviceActivitySchedule(
+            try center.startMonitoring(.bedtime, during: DeviceActivitySchedule(
                 intervalStart: DateComponents(hour: bedtimeHour, minute: bedtimeMinute),
-                intervalEnd: DateComponents(hour: wakeHour, minute: wakeMinute),
+                intervalEnd: DateComponents(hour: end / 60, minute: end % 60),
                 repeats: true
-            )
-            try center.startMonitoring(.bedtime, during: schedule)
+            ))
+            if windDown > 0 {
+                let wdStart = (start - windDown + day) % day
+                try center.startMonitoring(.windDown, during: DeviceActivitySchedule(
+                    intervalStart: DateComponents(hour: wdStart / 60, minute: wdStart % 60),
+                    intervalEnd: DateComponents(hour: end / 60, minute: end % 60),
+                    repeats: true
+                ))
+            }
         }
         defaults.set(signature, forKey: Key.bedtimeSignature)
     }
@@ -169,10 +322,12 @@ final class LockEngine {
         guard hasSelection else { return }
         if !isLocked { lockStartedAt = Date() }
         let wake = nextWakeDate()
-        if let until = lockedUntil, until > wake {
+        let end = wake.addingTimeInterval(gateExtension)
+        if isLocked, let until = lockedUntil, until > end {
             // Already locked for longer (manual lock): keep that.
         } else {
-            lockedUntil = wake
+            lockedUntil = end
+            gateOpensAt = gateActive ? wake : nil
         }
         applyShields()
     }
@@ -221,15 +376,25 @@ final class LockEngine {
     }
 
     /// Shields the selected apps now and schedules the automatic unlock.
+    /// Returns what the countdown should count to (wake-up time when the morning gate is on).
     @discardableResult
     func lock() throws -> Date {
         guard hasSelection else { throw LockError.nothingSelected }
         guard canLockManually else { throw LockError.needsTag }
         let now = Date()
         let end = plannedUnlockDate(from: now)
+        let gated = gateActive && unlockMode == .atTime
+        try startLock(from: now, opensAt: gated ? end : nil,
+                      until: gated ? end.addingTimeInterval(gateExtension) : end)
+        return end
+    }
 
+    private func startLock(from now: Date, opensAt: Date?, until requested: Date) throws {
+        let end = max(requested, now.addingTimeInterval(Self.minimumLock + 60))
         lockedUntil = end
+        gateOpensAt = opensAt
         lockStartedAt = now
+        focusLock = false
         applyShields()
 
         center.stopMonitoring([.nightlock])
@@ -241,14 +406,26 @@ final class LockEngine {
             repeats: false
         )
         try center.startMonitoring(.nightlock, during: schedule)
-        return end
     }
 
     /// Unlock before the timer (tag or hold). Doesn't count toward the streak.
     func unlock() {
         lockStartedAt = nil
+        clearLock()
+    }
+
+    /// Ends a lock that reached morning. Counts toward the streak.
+    func finishNight() {
+        recordCompletedLock()
+        clearLock()
+    }
+
+    private func clearLock() {
         lockedUntil = nil
+        gateOpensAt = nil
+        focusLock = false
         store.clearAllSettings()
+        windDownStore.clearAllSettings()
         center.stopMonitoring([.nightlock])
     }
 
@@ -256,9 +433,7 @@ final class LockEngine {
     func scheduledUnlock() {
         // Ignore a stale end event if the user re-locked with a later time.
         if let until = lockedUntil, until.timeIntervalSinceNow > 60 { return }
-        recordCompletedLock()
-        lockedUntil = nil
-        store.clearAllSettings()
+        finishNight()
     }
 
     /// Safety net for when the app comes to the foreground.
@@ -266,8 +441,7 @@ final class LockEngine {
         if isLocked {
             applyShields()
         } else if lockedUntil != nil {
-            recordCompletedLock()   // ran to the end; the monitor just didn't get to it
-            unlock()
+            finishNight()   // ran to the end; the monitor just didn't get to it
         }
     }
 
@@ -275,6 +449,14 @@ final class LockEngine {
         let s = selection
         // ManagedSettings can only block deleting *all* apps, not just one.
         store.application.denyAppRemoval = preventDeletion ? true : nil
+        if blockMode == .allExcept {
+            let allow = allowSelection
+            store.shield.applications = nil
+            store.shield.webDomains = nil
+            store.shield.applicationCategories = .all(except: allow.applicationTokens)
+            store.shield.webDomainCategories = .all(except: allow.webDomainTokens)
+            return
+        }
         store.shield.applications = s.applicationTokens.isEmpty ? nil : s.applicationTokens
         store.shield.webDomains = s.webDomainTokens.isEmpty ? nil : s.webDomainTokens
         if s.categoryTokens.isEmpty {
@@ -290,6 +472,13 @@ final class LockEngine {
 // MARK: - Streaks
 
 /// One dot in the weekly strip.
+struct MorningSummary {
+    let guarded: Double
+    let other: Double
+    let guardedCount: Int
+    let otherCount: Int
+}
+
 struct NightDay: Identifiable {
     let id: String       // night key, e.g. "2026-12-22"
     let label: String    // weekday initial
@@ -315,6 +504,32 @@ extension LockEngine {
     var completedNights: Set<String> {
         get { Set(defaults.stringArray(forKey: Key.completedNights) ?? []) }
         set { defaults.set(Array(newValue).sorted(), forKey: Key.completedNights) }
+    }
+
+    // MARK: Morning check-in
+
+    /// How you said you slept, 1–5, by night key.
+    var ratings: [String: Int] {
+        get { defaults.dictionary(forKey: Key.ratings) as? [String: Int] ?? [:] }
+        set { defaults.set(newValue, forKey: Key.ratings) }
+    }
+
+    /// Night key we last asked about, so we only ask once per morning.
+    var lastCheckIn: String? {
+        get { defaults.string(forKey: Key.lastCheckIn) }
+        set { defaults.set(newValue, forKey: Key.lastCheckIn) }
+    }
+
+    /// Average morning rating on guarded vs. other nights (needs 3 of each).
+    var morningSummary: MorningSummary? {
+        let done = completedNights
+        let r = ratings
+        let g = r.filter { done.contains($0.key) }.map(\.value)
+        let o = r.filter { !done.contains($0.key) }.map(\.value)
+        guard g.count >= 3, o.count >= 3 else { return nil }
+        return MorningSummary(guarded: Double(g.reduce(0, +)) / Double(g.count),
+                              other: Double(o.reduce(0, +)) / Double(o.count),
+                              guardedCount: g.count, otherCount: o.count)
     }
 
     /// Called when a lock reaches its end time without an early unlock.

@@ -36,6 +36,22 @@ from Apple Health, which needs an Apple Watch worn to bed or a Sleep Schedule in
 guarded nights (a lock of 3+ hours that ran to the end) with every other night in the last 60 days. It needs
 3 nights of each before showing a result. Your sleep data never leaves your iPhone.
 
+**What is "Scan tag to start the day"?**
+With it on (Settings › Mornings), apps stay locked at wake-up time until you scan your tag. Keep the tag
+away from your bed, in the kitchen for example, so you have to get up. If you never scan, apps unlock on
+their own after the time you choose (30 minutes to 3 hours).
+
+**Can Sleep Focus lock my apps?**
+Yes. Settings › Focus › Sleep › Add Filter › Nightlock, then turn on "Lock my apps". Apps lock when Sleep
+Focus starts and unlock at your wake-up time. In Strict mode, turning the Focus off early doesn't unlock.
+
+**Can I keep white noise or audiobooks working?**
+Yes. Under Block, choose "Everything except…" and pick the apps to allow. Allow Phone and Clock too.
+
+**What is wind-down?**
+With a bedtime schedule on, wind-down locks a shorter list of apps (social, video) 30–90 minutes before
+bedtime. Everything else locks at bedtime.
+
 **What data does Nightlock collect?**
 None. See the [privacy policy](privacy.md).
 

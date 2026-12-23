@@ -1,10 +1,12 @@
 import SwiftUI
+import FamilyControls
 
 /// Things you set once. Only reachable while unlocked, so Strict mode can't be
 /// switched off from inside a lock.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
+    @State private var showWindDownPicker = false
 
     var body: some View {
         NavigationStack {
@@ -49,6 +51,28 @@ struct SettingsView: View {
                     Text("Hold the top of your iPhone near the sticker. Only this tag can lock and unlock early.")
                 }
 
+                // MARK: Morning gate
+                Section {
+                    Toggle(isOn: $model.morningGate) {
+                        Label("Scan tag to start the day", systemImage: "sun.horizon.fill")
+                    }
+                    .disabled(!model.tagPaired)
+                    if model.morningGate && model.tagPaired {
+                        Picker("Unlock anyway after", selection: $model.morningGateMinutes) {
+                            Text("30 min").tag(30)
+                            Text("1 hour").tag(60)
+                            Text("2 hours").tag(120)
+                            Text("3 hours").tag(180)
+                        }
+                    }
+                } header: {
+                    Text("Mornings")
+                } footer: {
+                    Text(model.tagPaired
+                         ? "At wake-up time, apps stay locked until you scan your tag. Keep it in the kitchen and the morning scroll in bed is gone. Applies to locks that end at your wake-up time."
+                         : "Pair a tag first. Then apps can stay locked in the morning until you get up and scan it.")
+                }
+
                 // MARK: Manual lock length
                 Section {
                     Picker("Unlock", selection: $model.unlockMode) {
@@ -81,6 +105,66 @@ struct SettingsView: View {
                     Text("Apps lock on their own at bedtime, even if nobody taps the tag, and unlock at wake-up time.")
                 }
 
+                // MARK: Sleep goal
+                Section {
+                    Picker("Sleep goal", selection: $model.sleepGoalMinutes) {
+                        ForEach([420, 450, 480, 510, 540], id: \.self) { m in
+                            Text(DurationPicker.label(m)).tag(m)
+                        }
+                    }
+                    let suggested = model.suggestedBedtime
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Lock by \(suggested.formatted(date: .omitted, time: .shortened))")
+                                .font(.headline)
+                            Text("for \(DurationPicker.label(model.sleepGoalMinutes)) before \(model.wakeTime.formatted(date: .omitted, time: .shortened)), plus 15 min to fall asleep")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Use") {
+                            model.bedtime = suggested
+                            model.bedtimeEnabled = true
+                        }
+                        .buttonStyle(.bordered)
+                        .disabled(model.bedtimeEnabled && sameTime(model.bedtime, suggested))
+                    }
+                } header: {
+                    Text("Sleep goal")
+                } footer: {
+                    Text("Nightlock works back from your wake-up time. The home screen reminds you when to lock.")
+                }
+
+                // MARK: Wind-down
+                Section {
+                    Toggle(isOn: $model.windDownEnabled) {
+                        Label("Wind down first", systemImage: "sunset.fill")
+                    }
+                    .disabled(!model.bedtimeEnabled)
+                    if model.windDownEnabled && model.bedtimeEnabled {
+                        Picker("Starts", selection: $model.windDownMinutes) {
+                            Text("30 min before").tag(30)
+                            Text("1 hour before").tag(60)
+                            Text("90 min before").tag(90)
+                        }
+                        Button {
+                            showWindDownPicker = true
+                        } label: {
+                            HStack {
+                                Text("Apps that sleep early")
+                                Spacer()
+                                Text(windDownSummary).foregroundStyle(.secondary)
+                            }
+                        }
+                        .familyActivityPicker(isPresented: $showWindDownPicker, selection: $model.windDownSelection)
+                    }
+                } header: {
+                    Text("Wind-down")
+                } footer: {
+                    Text(model.bedtimeEnabled
+                         ? "Before bedtime, lock the worst offenders first (social, video). Everything else locks at bedtime."
+                         : "Turn on the bedtime schedule to use wind-down.")
+                }
+
                 // MARK: Apple Health
                 if SleepInsights.isAvailable {
                     Section {
@@ -106,10 +190,15 @@ struct SettingsView: View {
                     } label: {
                         Label("Lock by tapping the tag", systemImage: "sparkles")
                     }
+                    NavigationLink {
+                        FocusGuide()
+                    } label: {
+                        Label("Lock with Sleep Focus", systemImage: "bed.double.fill")
+                    }
                 } header: {
-                    Text("Shortcuts")
+                    Text("Automations")
                 } footer: {
-                    Text("Lock without opening Nightlock: tap the sticker and you're done.")
+                    Text("Lock without opening Nightlock: tap the sticker, or let your Sleep Focus do it.")
                 }
 
                 Section {
@@ -139,7 +228,60 @@ struct SettingsView: View {
             .onChange(of: model.durationMinutes) { model.saveSettings() }
             .onChange(of: model.bedtimeEnabled) { model.saveSettings() }
             .onChange(of: model.bedtime) { model.saveSettings() }
+            .onChange(of: model.morningGate) { model.saveSettings() }
+            .onChange(of: model.morningGateMinutes) { model.saveSettings() }
+            .onChange(of: model.sleepGoalMinutes) { model.saveSettings() }
+            .onChange(of: model.windDownEnabled) { model.saveSettings() }
+            .onChange(of: model.windDownMinutes) { model.saveSettings() }
+            .onChange(of: model.windDownSelection) { model.saveSettings() }
         }
+    }
+}
+
+extension SettingsView {
+    private var windDownSummary: String {
+        let s = model.windDownSelection
+        let n = s.applicationTokens.count + s.categoryTokens.count + s.webDomainTokens.count
+        return n == 0 ? "None" : "\(n) selected"
+    }
+
+    private func sameTime(_ a: Date, _ b: Date) -> Bool {
+        let cal = Calendar.current
+        return cal.dateComponents([.hour, .minute], from: a) == cal.dateComponents([.hour, .minute], from: b)
+    }
+}
+
+/// Step-by-step for adding Nightlock as a Focus filter.
+private struct FocusGuide: View {
+    private let steps: [(String, String)] = [
+        ("Open Settings › Focus › Sleep", "gear"),
+        ("Scroll to Focus Filters and tap Add Filter", "plus.circle"),
+        ("Choose Nightlock", "moon.fill"),
+        ("Turn on “Lock my apps” and tap Add", "lock.fill"),
+        ("Done! Apps lock when Sleep Focus starts and unlock at your wake-up time", "checkmark.seal.fill"),
+    ]
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(Array(steps.enumerated()), id: \.offset) { i, step in
+                    Label {
+                        Text("\(i + 1). \(step.0)")
+                    } icon: {
+                        Image(systemName: step.1).foregroundStyle(Color.accentColor)
+                    }
+                }
+            } footer: {
+                Text("Works with any Focus, and with Sleep Focus turning on from your Health sleep schedule. In Strict mode, turning the Focus off early doesn't unlock; in Flexible mode it does.")
+            }
+            Section {
+                Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
+                    Label("Open Settings", systemImage: "arrow.up.forward.app")
+                }
+            }
+        }
+        .navigationTitle("Sleep Focus")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

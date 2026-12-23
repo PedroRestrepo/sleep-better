@@ -38,6 +38,33 @@ struct ToggleLockIntent: LiveActivityIntent {
     }
 }
 
+/// Add Nightlock to a Focus (Settings › Focus › Sleep › Add Filter) and it locks when the
+/// Focus turns on. iOS calls perform() again with the default values when the Focus turns
+/// off, so the switch defaults to off and the user turns it on in the filter.
+struct NightlockFocusFilter: SetFocusFilterIntent {
+    static var title: LocalizedStringResource = "Lock apps with Nightlock"
+    static var description: IntentDescription? = IntentDescription(
+        "Locks your Nightlock apps while this Focus is on. They unlock at your wake-up time.")
+
+    @Parameter(title: "Lock my apps", default: false)
+    var lockApps: Bool
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: lockApps ? "Lock my apps" : "Off (turn on “Lock my apps”)")
+    }
+
+    func perform() async throws -> some IntentResult {
+        let engine = LockEngine.shared
+        try engine.focusChanged(active: lockApps)
+        if let end = engine.countdownEnd {
+            await LiveActivityController.start(until: end)
+        } else {
+            await LiveActivityController.endAll()
+        }
+        return .result()
+    }
+}
+
 struct NightlockShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(intent: LockAppsIntent(), phrases: ["Lock my apps with \(.applicationName)"], shortTitle: "Lock Apps", systemImageName: "moon.fill")

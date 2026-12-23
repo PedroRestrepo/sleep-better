@@ -38,6 +38,17 @@ final class AppModel: ObservableObject {
     @Published var streak = 0
     @Published var bestStreak = 0
     @Published var week: [NightDay] = []
+    @Published var gateOpensAt: Date?
+    @Published var morningGate: Bool
+    @Published var morningGateMinutes: Int
+    @Published var blockMode: BlockMode
+    @Published var allowSelection: FamilyActivitySelection
+    @Published var windDownEnabled: Bool
+    @Published var windDownMinutes: Int
+    @Published var windDownSelection: FamilyActivitySelection
+    @Published var sleepGoalMinutes: Int
+    @Published var morningSummary: MorningSummary?
+    @Published var showCheckIn = false
     @Published var healthEnabled = UserDefaults.standard.bool(forKey: "healthEnabled")
     @Published var sleepReport: SleepReport?
 
@@ -59,6 +70,16 @@ final class AppModel: ObservableObject {
         bedtime = Calendar.current.date(from: DateComponents(hour: e.bedtimeHour, minute: e.bedtimeMinute)) ?? Date()
         tagPaired = e.tagID != nil
         lockedUntil = e.isLocked ? e.lockedUntil : nil
+        gateOpensAt = e.isLocked ? e.gateOpensAt : nil
+        morningGate = e.morningGate
+        morningGateMinutes = e.morningGateMinutes
+        blockMode = e.blockMode
+        allowSelection = e.allowSelection
+        windDownEnabled = e.windDownEnabled
+        windDownMinutes = e.windDownMinutes
+        windDownSelection = e.windDownSelection
+        sleepGoalMinutes = e.sleepGoalMinutes
+        morningSummary = e.morningSummary
         loadStreak()
         #if DEBUG
         if let demo = ProcessInfo.processInfo.environment["NIGHTLOCK_DEMO"] { applyDemo(demo) }
@@ -88,8 +109,20 @@ final class AppModel: ObservableObject {
         ContentView.hourOverride = 22
         healthEnabled = true
         sleepReport = SleepInsights.demoReport()
+        morningGate = true
+        windDownEnabled = true
+        morningSummary = MorningSummary(guarded: 4.3, other: 2.9, guardedCount: 9, otherCount: 7)
         if screen == "locked" {
             lockedUntil = Date().addingTimeInterval(8 * 3600 + 19 * 60)
+        }
+        if screen == "morning" {
+            gateOpensAt = Date().addingTimeInterval(-5 * 60)
+            lockedUntil = Date().addingTimeInterval(115 * 60)
+            ContentView.hourOverride = 7
+        }
+        if screen == "checkin" {
+            ContentView.hourOverride = 7
+            showCheckIn = true
         }
     }
     #endif
@@ -103,6 +136,10 @@ final class AppModel: ObservableObject {
     var isLocked: Bool { lockedUntil.map { $0 > Date() } ?? false }
 
     var selectionSummary: String {
+        if blockMode == .allExcept {
+            let n = allowSelection.applicationTokens.count
+            return n == 0 ? "Everything" : "Everything except \(n) app\(n == 1 ? "" : "s")"
+        }
         if let demoSummary { return demoSummary }
         let apps = selection.applicationTokens.count
         let cats = selection.categoryTokens.count
@@ -118,11 +155,71 @@ final class AppModel: ObservableObject {
         if demoScreen != nil { return }
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         engine.reconcile()
-        lockedUntil = engine.isLocked ? engine.lockedUntil : nil
+        syncLockState()
         loadStreak()
-        let until = lockedUntil
+        morningSummary = engine.morningSummary
+        let until = engine.countdownEnd
         Task { await LiveActivityController.sync(lockedUntil: until) }
         Task { await loadSleep() }
+        maybeAskHowYouSlept()
+    }
+
+    private func syncLockState() {
+        lockedUntil = engine.isLocked ? engine.lockedUntil : nil
+        gateOpensAt = engine.isLocked ? engine.gateOpensAt : nil
+    }
+
+    /// Morning and the lock is waiting for the tag.
+    var awaitingMorningScan: Bool {
+        guard isLocked, let opens = gateOpensAt else { return false }
+        return opens <= Date()
+    }
+
+    /// What the countdown counts to.
+    var countdownEnd: Date? { gateOpensAt ?? lockedUntil }
+
+    // MARK: Morning check-in
+
+    private func maybeAskHowYouSlept() {
+        let hour = Calendar.current.component(.hour, from: Date())
+        guard authorized, engine.hasSelection, (4..<13).contains(hour), !isLocked else { return }
+        let night = LockEngine.nightKey(for: Date())
+        guard engine.ratings[night] == nil, engine.lastCheckIn != night else { return }
+        engine.lastCheckIn = night
+        showCheckIn = true
+    }
+
+    func rateLastNight(_ value: Int) {
+        showCheckIn = false
+        guard demoScreen == nil else { return }
+        engine.ratings[LockEngine.nightKey(for: Date())] = value
+        morningSummary = engine.morningSummary
+    }
+
+    // MARK: Sleep goal
+
+    /// Lock time that leaves sleepGoalMinutes (plus time to fall asleep) before wake-up.
+    var suggestedBedtime: Date {
+        let back = TimeInterval((sleepGoalMinutes + LockEngine.minutesToFallAsleep) * 60)
+        let cal = Calendar.current
+        let c = cal.dateComponents([.hour, .minute], from: wakeTime)
+        let wake = cal.date(bySettingHour: c.hour ?? 7, minute: c.minute ?? 0, second: 0, of: Date()) ?? Date()
+        return wake.addingTimeInterval(-back)
+    }
+
+    /// Evening nudge for the home screen, e.g. "Lock by 10:45 PM for 8h of sleep."
+    func sleepPlanText(now: Date = Date()) -> String {
+        let goal = DurationPicker.label(sleepGoalMinutes)
+        let cal = Calendar.current
+        let c = cal.dateComponents([.hour, .minute], from: wakeTime)
+        let wake = cal.nextDate(after: now, matching: DateComponents(hour: c.hour, minute: c.minute),
+                                matchingPolicy: .nextTime) ?? now
+        let latest = wake.addingTimeInterval(-TimeInterval((sleepGoalMinutes + LockEngine.minutesToFallAsleep) * 60))
+        if now < latest {
+            return "Lock by \(latest.formatted(date: .omitted, time: .shortened)) for \(goal) of sleep."
+        }
+        let left = Int(wake.timeIntervalSince(now) / 60) - LockEngine.minutesToFallAsleep
+        return "Lock now and you can still get \(DurationPicker.label(max(left, 15))) of sleep."
     }
 
     // MARK: Apple Health
@@ -172,6 +269,14 @@ final class AppModel: ObservableObject {
         engine.durationMinutes = durationMinutes
         engine.earlyUnlock = earlyUnlock
         engine.preventDeletion = preventDeletion
+        engine.morningGate = morningGate
+        engine.morningGateMinutes = morningGateMinutes
+        engine.blockMode = blockMode
+        engine.allowSelection = allowSelection
+        engine.windDownEnabled = windDownEnabled
+        engine.windDownMinutes = windDownMinutes
+        engine.windDownSelection = windDownSelection
+        engine.sleepGoalMinutes = sleepGoalMinutes
 
         let b = Calendar.current.dateComponents([.hour, .minute], from: bedtime)
         engine.bedtimeHour = b.hour ?? 22
@@ -221,9 +326,9 @@ final class AppModel: ObservableObject {
     func lockNow() {
         saveSettings()
         do {
-            let until = try engine.lock()
-            lockedUntil = until
-            Task { await LiveActivityController.start(until: until) }
+            let countdown = try engine.lock()
+            syncLockState()
+            Task { await LiveActivityController.start(until: countdown) }
         } catch { show(error) }
     }
 
@@ -231,6 +336,7 @@ final class AppModel: ObservableObject {
 
     /// Flexible mode: called after the user holds the unlock button.
     func unlockByHolding() {
+        if engine.awaitingMorningScan { engine.finishNight(); refresh(); return }
         guard engine.earlyUnlock == .flexible else { return }
         engine.unlock()
         refresh()
@@ -244,7 +350,12 @@ final class AppModel: ObservableObject {
         do {
             let uid = try await scanner.scan(message: "Tap your Nightlock tag to unlock.")
             guard uid == engine.tagID else { message = "That's not your Nightlock tag."; return }
-            engine.unlock()
+            if engine.awaitingMorningScan {
+                engine.finishNight()
+                message = "Good morning ☀️ Lupita's proud of you."
+            } else {
+                engine.unlock()
+            }
             refresh()
         } catch { show(error) }
     }

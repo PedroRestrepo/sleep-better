@@ -4,6 +4,7 @@ import FamilyControls
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @State private var showPicker = false
+    @State private var showAllowPicker = false
     @State private var showSettings = false
     @State private var showInsights = false
 
@@ -25,7 +26,9 @@ struct ContentView: View {
                 if !model.authorized {
                     onboarding
                 } else if model.isLocked {
-                    lockedView
+                    TimelineView(.periodic(from: .now, by: 30)) { _ in
+                        if model.awaitingMorningScan { morningView } else { lockedView }
+                    }
                 } else {
                     setupForm
                 }
@@ -45,6 +48,10 @@ struct ContentView: View {
                 try? await Task.sleep(for: .seconds(1))
                 showInsights = true
             }
+        }
+        .sheet(isPresented: $model.showCheckIn) {
+            CheckInView { model.rateLastNight($0) }
+                .presentationDetents([.medium])
         }
         .alert(model.message ?? "", isPresented: Binding(
             get: { model.message != nil }, set: { if !$0 { model.message = nil } })
@@ -79,7 +86,7 @@ struct ContentView: View {
                 .frame(maxWidth: 300)
                 .modifier(Breathing())
             Text("Lupita's asleep").font(.largeTitle.bold())
-            if let until = model.lockedUntil {
+            if let until = model.countdownEnd {
                 Text("She's guarding your phone until \(until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)). You should get some sleep too.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
@@ -98,6 +105,38 @@ struct ContentView: View {
             }
             Spacer()
             earlyUnlockControl
+        }
+        .padding(32)
+    }
+
+    // MARK: Morning gate
+
+    private var morningView: some View {
+        VStack(spacing: 24) {
+            Spacer()
+            Image("LupitaAwake")
+                .resizable().scaledToFit()
+                .frame(maxWidth: 260)
+            Text("Good morning! ☀️").font(.largeTitle.bold())
+            Text("Lupita's up. Get out of bed and scan your tag to start the day.")
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+            if let until = model.lockedUntil {
+                Text("Apps unlock on their own at \(until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)).")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+                Task { await model.unlockWithTag() }
+            } label: {
+                Label("Scan tag to start the day", systemImage: "wave.3.right")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+            }
+            .buttonStyle(.borderedProminent).controlSize(.large)
+            Text("🔥 Scanning finishes the night and keeps your streak")
+                .font(.footnote).foregroundStyle(.secondary)
         }
         .padding(32)
     }
@@ -137,7 +176,7 @@ struct ContentView: View {
                         .frame(width: 72, height: 72)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Self.greeting(streak: model.streak).title).font(.headline)
-                        Text(Self.greeting(streak: model.streak).subtitle).font(.subheadline).foregroundStyle(.secondary)
+                        Text(greetingSubtitle).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.vertical, 4)
@@ -152,24 +191,52 @@ struct ContentView: View {
                 Text("A night counts when a lock of 3 hours or more runs to the end without unlocking early.")
             }
 
-            if SleepInsights.isAvailable {
+            if SleepInsights.isAvailable || model.morningSummary != nil {
                 Section("Sleep") {
-                    SleepCard()
+                    if SleepInsights.isAvailable { SleepCard() }
+                    if let m = model.morningSummary { MorningRow(summary: m) }
                 }
             }
 
-            Section("Block") {
-                Button {
-                    showPicker = true
-                } label: {
-                    HStack {
-                        Label("Apps to block", systemImage: "apps.iphone")
-                        Spacer()
-                        Text(model.selectionSummary).foregroundStyle(.secondary)
-                    }
+            Section {
+                Picker("Block", selection: $model.blockMode) {
+                    Text("Chosen apps").tag(BlockMode.selected)
+                    Text("Everything except…").tag(BlockMode.allExcept)
                 }
-                .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
-                .onChange(of: model.selection) { model.saveSettings() }
+                .pickerStyle(.segmented)
+                .onChange(of: model.blockMode) { model.saveSettings() }
+
+                if model.blockMode == .selected {
+                    Button {
+                        showPicker = true
+                    } label: {
+                        HStack {
+                            Label("Apps to block", systemImage: "apps.iphone")
+                            Spacer()
+                            Text(model.selectionSummary).foregroundStyle(.secondary)
+                        }
+                    }
+                    .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
+                    .onChange(of: model.selection) { model.saveSettings() }
+                } else {
+                    Button {
+                        showAllowPicker = true
+                    } label: {
+                        HStack {
+                            Label("Sleep apps to allow", systemImage: "moon.zzz")
+                            Spacer()
+                            Text("\(model.allowSelection.applicationTokens.count) allowed").foregroundStyle(.secondary)
+                        }
+                    }
+                    .familyActivityPicker(isPresented: $showAllowPicker, selection: $model.allowSelection)
+                    .onChange(of: model.allowSelection) { model.saveSettings() }
+                }
+            } header: {
+                Text("Block")
+            } footer: {
+                if model.blockMode == .allExcept {
+                    Text("Every app is locked except the ones you allow: white noise, audiobooks, meditation, your alarm. Allow Phone and Clock too.")
+                }
             }
 
             Section {
@@ -217,6 +284,14 @@ struct ContentView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView().environmentObject(model)
         }
+    }
+
+    private var greetingSubtitle: String {
+        let hour = Self.hourOverride ?? Calendar.current.component(.hour, from: Date())
+        if hour >= 18 || hour < 4 {
+            return model.sleepPlanText(now: Date().addingTimeInterval(model.clockOffset))
+        }
+        return Self.greeting(streak: model.streak).subtitle
     }
 
     private var lockDisabled: Bool {
@@ -339,3 +414,49 @@ private struct Breathing: ViewModifier {
     }
 }
 
+
+/// "You rate guarded nights 4.3 vs 2.9."
+private struct MorningRow: View {
+    let summary: MorningSummary
+    var body: some View {
+        HStack(spacing: 14) {
+            Text(CheckInView.faces[Int(summary.guarded.rounded()) - 1]).font(.largeTitle)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Mornings feel better").font(.headline)
+                Text("You rate guarded nights \(summary.guarded, specifier: "%.1f") vs. \(summary.other, specifier: "%.1f") on other nights")
+                    .font(.subheadline).foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Asked once each morning.
+struct CheckInView: View {
+    static let faces = ["😫", "😕", "😐", "🙂", "😴"]
+    static let words = ["Awful", "Meh", "OK", "Good", "Great"]
+    let rate: (Int) -> Void
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image("LupitaAwake").resizable().scaledToFit().frame(height: 110)
+            Text("How'd you sleep?").font(.title2.bold())
+            Text("Lupita keeps track, so you can see which nights work.")
+                .font(.subheadline).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            HStack(spacing: 6) {
+                ForEach(0..<5) { i in
+                    Button { rate(i + 1) } label: {
+                        VStack(spacing: 4) {
+                            Text(Self.faces[i]).font(.system(size: 38))
+                            Text(Self.words[i]).font(.caption2).foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(24)
+    }
+}

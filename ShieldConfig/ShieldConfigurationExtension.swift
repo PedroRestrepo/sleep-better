@@ -25,9 +25,22 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         let lavender = UIColor(red: 0.55, green: 0.53, blue: 1.0, alpha: 1)
         let what = name ?? "This app"
 
+        let engine = LockEngine.shared
+        var title = "Lupita's asleep"
+        var icon = "LupitaAsleep"
+        var button = "Good night"
         var subtitle = "You should be too.\n\(what) is off for the night."
-        if let until = LockEngine.shared.lockedUntil, until > Date() {
-            subtitle = "You should be too.\n\(what) wakes up at \(until.formatted(date: .omitted, time: .shortened))."
+        if engine.awaitingMorningScan {
+            title = "Lupita's up! ☀️"
+            icon = "LupitaAwake"
+            button = "OK"
+            subtitle = "Get out of bed and scan your Nightlock tag to start the day."
+        } else if let end = engine.countdownEnd {
+            subtitle = "You should be too.\n\(what) wakes up at \(end.formatted(date: .omitted, time: .shortened))."
+        } else {
+            // Wind-down: some apps sleep early.
+            title = "Lupita's winding down"
+            subtitle = "\(what) is resting before bedtime. Time to put the phone down."
         }
         let streak = LockEngine.shared.currentStreak
         if streak > 0 {
@@ -37,10 +50,10 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return ShieldConfiguration(
             backgroundBlurStyle: .systemUltraThinMaterialDark,
             backgroundColor: UIColor(red: 0.04, green: 0.04, blue: 0.13, alpha: 0.92),
-            icon: UIImage(named: "LupitaAsleep"),
-            title: ShieldConfiguration.Label(text: "Lupita's asleep", color: .white),
+            icon: UIImage(named: icon),
+            title: ShieldConfiguration.Label(text: title, color: .white),
             subtitle: ShieldConfiguration.Label(text: subtitle, color: UIColor(white: 1, alpha: 0.7)),
-            primaryButtonLabel: ShieldConfiguration.Label(text: "Good night", color: .white),
+            primaryButtonLabel: ShieldConfiguration.Label(text: button, color: .white),
             primaryButtonBackgroundColor: lavender
         )
     }
