@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-22
 
+- **CI fix**: `SettingsView`'s form split into three groups; CI's compiler timed out
+  type-checking it as one expression.
 - **Southern hemisphere moon**: lit side mirrored when the time zone is south of the equator.
   4 tests (52 total).
 - **Testable clock**: `LockEngine` reads the time through an injected `clock`; 11 new

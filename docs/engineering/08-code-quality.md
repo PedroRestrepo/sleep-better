@@ -118,6 +118,21 @@ to `main` and every pull request, with the latest stable Xcode. On failure the l
 attached as an artifact. The scripts pick the first available iPhone simulator, since runner
 images have different ones than your Mac.
 
+## Slow type-checking (a Swift-specific gotcha)
+
+SwiftUI views are one big nested expression, and Swift infers types for the whole thing at
+once. A very long `body` can make the compiler give up with "unable to type-check this
+expression in reasonable time". It may pass on a fast Mac and fail on CI's slower runner
+(this happened to `SettingsView`'s `Form`). Fix: split the body into smaller computed
+properties (`SettingsView` has `lockingSections`, `scheduleSections`, `extrasSections`).
+To see what's slow, build with:
+
+```
+OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -warn-long-expression-type-checking=200 -Xfrontend -warn-long-function-bodies=200'
+```
+
+which warns about anything taking over 200 ms. After the split, nothing did.
+
 ## Analytics and crash reporting
 
 Opt-in only, through TelemetryDeck (D20; details in
