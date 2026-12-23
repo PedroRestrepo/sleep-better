@@ -22,7 +22,7 @@ ROOT = os.path.abspath(os.path.join(OUT, "..", ".."))
 # Where each pose ships, and at what pixel size (@3x).
 ASSETS = {
     "App/Assets.xcassets": (900, ["awake", "asleep", "sleepy", "morning", "guard", "proud"]),
-    "Widget/Assets.xcassets": (240, ["asleep", "morning"]),
+    "Widget/Assets.xcassets": (240, ["awake", "sleepy", "asleep", "morning"]),
 }
 
 # The block screen shows one small image, so there Lupita sits in a round sky "badge"

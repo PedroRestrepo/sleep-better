@@ -1,5 +1,6 @@
 import DeviceActivity
 import ManagedSettings
+import WidgetKit
 
 /// Runs in the background, even when the app is closed.
 /// iOS wakes it at the start and end of each interval scheduled by LockEngine.
@@ -16,6 +17,7 @@ final class NightlockMonitor: DeviceActivityMonitor {
         default:
             break
         }
+        WidgetCenter.shared.reloadAllTimelines()  // widgets show the new lock state
     }
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
@@ -28,5 +30,6 @@ final class NightlockMonitor: DeviceActivityMonitor {
         default:
             break
         }
+        WidgetCenter.shared.reloadAllTimelines()
     }
 }

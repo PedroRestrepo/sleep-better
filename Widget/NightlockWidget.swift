@@ -6,6 +6,8 @@ import WidgetKit
 struct NightlockWidgetBundle: WidgetBundle {
     var body: some Widget {
         NightlockLiveActivity()
+        LockScreenStatusWidget()
+        HomeStatusWidget()
     }
 }
 

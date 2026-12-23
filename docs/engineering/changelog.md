@@ -5,6 +5,9 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Widgets**: Lock Screen (round, rectangular, inline) and Home Screen (small, medium) with
+  the lock status, Lupita and the streak. Timelines built from the engine at future times;
+  reloaded when locks start/end or settings change. `LockStatus` + 4 tests (65 total).
 - **Simpler home screen** (D24): lock button right under the sky with a one-line summary,
   what to block, and a one-line streak that opens the new **Progress** page (streak, history,
   sleep). The Tonight rows are gone. Status says when the nightly schedule will lock.

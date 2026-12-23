@@ -97,6 +97,11 @@ Local notifications only (scheduled on the phone, no push server, no extra entit
 `UNCalendarNotificationTrigger` fires each one at a date. Details in
 [UI › Bedtime reminder](06-ui.md#bedtime-reminder).
 
+## WidgetKit: Lock Screen and Home Screen widgets
+
+Timeline-based widgets in the existing `NightlockWidget` extension; see
+[UI › Widgets](06-ui.md#widgets). Reads lock state from the App Group, writes nothing.
+
 ## Not used, and why
 
 - **CoreLocation**: real sun position comes from the time zone instead (see

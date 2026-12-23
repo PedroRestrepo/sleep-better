@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 import FamilyControls
 
 @main
@@ -232,6 +233,7 @@ final class AppModel: ObservableObject {
     private func syncLockState() {
         lockedUntil = engine.isLocked ? engine.lockedUntil : nil
         gateOpensAt = engine.isLocked ? engine.gateOpensAt : nil
+        WidgetCenter.shared.reloadAllTimelines()  // the widgets read the same state
     }
 
     /// Morning and the lock is waiting for the tag.
@@ -448,6 +450,7 @@ final class AppModel: ObservableObject {
         engine.bedtimeEnabled = bedtimeEnabled
         rescheduleReminders()
         reportSettingsChanges()
+        WidgetCenter.shared.reloadAllTimelines()  // bedtime or wake-up may have moved
         do {
             try engine.applyBedtimeSchedule()
         } catch {

@@ -40,9 +40,11 @@ final class LockEngine: @unchecked Sendable {
     /// DeviceActivity refuses schedules shorter than 15 minutes.
     static let minimumLock: TimeInterval = 15 * 60
 
-    let store = ManagedSettingsStore(named: .nightlock)
-    let windDownStore = ManagedSettingsStore(named: .windDown)
-    let center = DeviceActivityCenter()
+    // Lazy so that code that only reads state (the widget, which has no Screen Time
+    // entitlement) never creates these.
+    lazy var store = ManagedSettingsStore(named: .nightlock)
+    lazy var windDownStore = ManagedSettingsStore(named: .windDown)
+    lazy var center = DeviceActivityCenter()
 
     private let defaults: UserDefaults
     /// Where "now" comes from. Always the real time in the app; tests pass a fake clock.

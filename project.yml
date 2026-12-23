@@ -87,15 +87,21 @@ targets:
   NightlockWidget:
     type: app-extension
     platform: iOS
-    sources: [Widget, LiveActivity]
+    sources: [Widget, LiveActivity, Shared]
     info:
       path: Widget/Info.plist
       properties:
         CFBundleDisplayName: Nightlock
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupID: $(APP_GROUP)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    # Reads the lock state from the shared App Group (read-only; no Screen Time access).
+    entitlements:
+      path: Widget/NightlockWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.pedrorestrepo.nightlock]
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"
