@@ -27,12 +27,12 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
         let engine = LockEngine.shared
         var title = "Lupita's asleep"
-        var icon = "LupitaAsleep"
+        var icon = "LupitaGuard"   // one eye open: she saw you reach for that app
         var button = "Good night"
         var subtitle = "You should be too.\n\(what) is off for the night."
         if engine.awaitingMorningScan {
             title = "Lupita's up! ☀️"
-            icon = "LupitaAwake"
+            icon = "LupitaMorning"
             button = "OK"
             subtitle = "Get out of bed and scan your Nightlock tag to start the day."
         } else if let end = engine.countdownEnd {
@@ -40,6 +40,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         } else {
             // Wind-down: some apps sleep early.
             title = "Lupita's winding down"
+            icon = "LupitaSleepy"
             subtitle = "\(what) is resting before bedtime. Time to put the phone down."
         }
         let streak = LockEngine.shared.currentStreak

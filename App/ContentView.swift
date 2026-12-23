@@ -20,6 +20,15 @@ struct ContentView: View {
         }
     }
 
+    /// Lupita's pose for the home screen greeting.
+    static var greetingImage: String {
+        switch hourOverride ?? Calendar.current.component(.hour, from: Date()) {
+        case 5..<12: return "LupitaMorning"
+        case 12..<18: return "LupitaAwake"
+        default: return "LupitaSleepy"
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Group {
@@ -114,7 +123,7 @@ struct ContentView: View {
     private var morningView: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image("LupitaAwake")
+            Image("LupitaMorning")
                 .resizable().scaledToFit()
                 .frame(maxWidth: 260)
             Text("Good morning! ☀️").font(.largeTitle.bold())
@@ -171,7 +180,7 @@ struct ContentView: View {
         Form {
             Section {
                 HStack(spacing: 16) {
-                    Image("LupitaAwake")
+                    Image(Self.greetingImage)
                         .resizable().scaledToFit()
                         .frame(width: 72, height: 72)
                     VStack(alignment: .leading, spacing: 4) {

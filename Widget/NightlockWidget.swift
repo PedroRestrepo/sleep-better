@@ -60,7 +60,7 @@ private struct LockScreenView: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(context.isStale ? "LupitaAwake" : "LupitaAsleep")
+            Image(context.isStale ? "LupitaMorning" : "LupitaAsleep")
                 .resizable().scaledToFit()
                 .frame(width: 64, height: 64)
             VStack(alignment: .leading, spacing: 8) {

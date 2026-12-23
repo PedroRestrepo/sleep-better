@@ -96,7 +96,8 @@ struct SleepInsightsView: View {
         List {
             Section {
                 VStack(spacing: 12) {
-                    Image("LupitaAsleep").resizable().scaledToFit().frame(width: 140)
+                    Image((report.minutesGained ?? 0) >= 5 ? "LupitaProud" : "LupitaAsleep")
+                        .resizable().scaledToFit().frame(width: 140)
                     if let gained = report.minutesGained {
                         Text(SleepReport.headline(gained))
                             .font(.system(.largeTitle, design: .rounded).bold())
