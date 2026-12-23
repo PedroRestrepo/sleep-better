@@ -9,7 +9,9 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         make(for: application.localizedDisplayName)
     }
 
-    override func configuration(shielding application: Application, in category: ActivityCategory) -> ShieldConfiguration {
+    override func configuration(shielding application: Application, in category: ActivityCategory)
+        -> ShieldConfiguration
+    {
         make(for: application.localizedDisplayName)
     }
 
@@ -27,7 +29,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
         let engine = LockEngine.shared
         var title = "Lupita's asleep"
-        var icon = "LupitaGuard"   // one eye open: she saw you reach for that app
+        var icon = "LupitaGuard"  // one eye open: she saw you reach for that app
         var button = "Good night"
         var subtitle = "You should be too.\n\(what) is off for the night."
         if engine.awaitingMorningScan {

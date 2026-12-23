@@ -18,17 +18,17 @@ extension ManagedSettingsStore.Name {
 }
 
 enum BlockMode: String, Codable, CaseIterable {
-    case selected   // block only the chosen apps
+    case selected  // block only the chosen apps
     case allExcept  // block everything except an allowlist (white noise, audiobooks…)
 }
 
 enum UnlockMode: String, Codable, CaseIterable {
-    case atTime     // unlock at a wall-clock time (e.g. 7:00 AM)
-    case afterDuration // unlock after N minutes
+    case atTime  // unlock at a wall-clock time (e.g. 7:00 AM)
+    case afterDuration  // unlock after N minutes
 }
 
 enum EarlyUnlockMode: String, Codable, CaseIterable {
-    case strict    // only the paired NFC tag unlocks before the timer
+    case strict  // only the paired NFC tag unlocks before the timer
     case flexible  // a long press unlocks before the timer
 }
 
@@ -80,7 +80,7 @@ final class LockEngine {
 
     private func loadSelection(_ key: String) -> FamilyActivitySelection {
         guard let data = defaults.data(forKey: key),
-              let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
+            let s = try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
         else { return FamilyActivitySelection() }
         return s
     }
@@ -202,8 +202,9 @@ final class LockEngine {
             guard !isLocked, hasSelection else { return }
             let now = Date()
             let wake = nextWakeDate(after: now)
-            try startLock(from: now, opensAt: gateActive ? wake : nil, until: wake.addingTimeInterval(gateExtension),
-                          source: .focus)
+            try startLock(
+                from: now, opensAt: gateActive ? wake : nil, until: wake.addingTimeInterval(gateExtension),
+                source: .focus)
             focusLock = true
         } else {
             guard focusLock else { return }
@@ -302,18 +303,22 @@ final class LockEngine {
                 defaults.removeObject(forKey: Key.bedtimeSignature)
                 throw ScheduleError.tooShort
             }
-            try center.startMonitoring(.bedtime, during: DeviceActivitySchedule(
-                intervalStart: DateComponents(hour: bedtimeHour, minute: bedtimeMinute),
-                intervalEnd: DateComponents(hour: end / 60, minute: end % 60),
-                repeats: true
-            ))
-            if windDown > 0 {
-                let wdStart = (start - windDown + day) % day
-                try center.startMonitoring(.windDown, during: DeviceActivitySchedule(
-                    intervalStart: DateComponents(hour: wdStart / 60, minute: wdStart % 60),
+            try center.startMonitoring(
+                .bedtime,
+                during: DeviceActivitySchedule(
+                    intervalStart: DateComponents(hour: bedtimeHour, minute: bedtimeMinute),
                     intervalEnd: DateComponents(hour: end / 60, minute: end % 60),
                     repeats: true
                 ))
+            if windDown > 0 {
+                let wdStart = (start - windDown + day) % day
+                try center.startMonitoring(
+                    .windDown,
+                    during: DeviceActivitySchedule(
+                        intervalStart: DateComponents(hour: wdStart / 60, minute: wdStart % 60),
+                        intervalEnd: DateComponents(hour: end / 60, minute: end % 60),
+                        repeats: true
+                    ))
             }
         }
         defaults.set(signature, forKey: Key.bedtimeSignature)
@@ -390,18 +395,21 @@ final class LockEngine {
         let now = Date()
         let end = plannedUnlockDate(from: now)
         let gated = gateActive && unlockMode == .atTime
-        try startLock(from: now, opensAt: gated ? end : nil,
-                      until: gated ? end.addingTimeInterval(gateExtension) : end, source: source)
+        try startLock(
+            from: now, opensAt: gated ? end : nil,
+            until: gated ? end.addingTimeInterval(gateExtension) : end, source: source)
         return end
     }
 
-    private func startLock(from now: Date, opensAt: Date?, until requested: Date,
-                           source: LockRecord.Source) throws {
+    private func startLock(
+        from now: Date, opensAt: Date?, until requested: Date,
+        source: LockRecord.Source
+    ) throws {
         let end = max(requested, now.addingTimeInterval(Self.minimumLock + 60))
         let wasLocked = isLocked
         lockedUntil = end
         gateOpensAt = opensAt
-        if !wasLocked { lockStartedAt = now }   // locking again while locked keeps the same lock going
+        if !wasLocked { lockStartedAt = now }  // locking again while locked keeps the same lock going
         focusLock = false
         applyShields()
         if wasLocked { extendRecord(until: opensAt ?? end) } else { openRecord(source, at: now, until: opensAt ?? end) }
@@ -459,7 +467,7 @@ final class LockEngine {
         if isLocked {
             applyShields()
         } else if lockedUntil != nil {
-            finishNight()   // ran to the end; the monitor just didn't get to it
+            finishNight()  // ran to the end; the monitor just didn't get to it
         }
     }
 
@@ -498,8 +506,8 @@ struct MorningSummary {
 }
 
 struct NightDay: Identifiable {
-    let id: String       // night key, e.g. "2026-12-22"
-    let label: String    // weekday initial
+    let id: String  // night key, e.g. "2026-12-22"
+    let label: String  // weekday initial
     let done: Bool
     let isTonight: Bool
 }
@@ -545,9 +553,10 @@ extension LockEngine {
         let g = r.filter { done.contains($0.key) }.map(\.value)
         let o = r.filter { !done.contains($0.key) }.map(\.value)
         guard g.count >= 3, o.count >= 3 else { return nil }
-        return MorningSummary(guarded: Double(g.reduce(0, +)) / Double(g.count),
-                              other: Double(o.reduce(0, +)) / Double(o.count),
-                              guardedCount: g.count, otherCount: o.count)
+        return MorningSummary(
+            guarded: Double(g.reduce(0, +)) / Double(g.count),
+            other: Double(o.reduce(0, +)) / Double(o.count),
+            guardedCount: g.count, otherCount: o.count)
     }
 
     /// Nights in a row, ending last night (tonight counts once it's done).
@@ -571,7 +580,8 @@ extension LockEngine {
         f.calendar = Calendar(identifier: .gregorian)
         f.dateFormat = "yyyy-MM-dd"
         let days = completedNights.compactMap { f.date(from: $0) }.sorted()
-        var best = 0, run = 0
+        var best = 0
+        var run = 0
         var previous: Date?
         for day in days {
             if let p = previous, Calendar.current.dateComponents([.day], from: p, to: day).day == 1 {
@@ -605,21 +615,21 @@ extension LockEngine {
 /// One lock, from when it started to when it ended. Saved on this iPhone only.
 struct LockRecord: Codable, Identifiable, Equatable {
     enum Source: String, Codable {
-        case app        // Lock now, without a tag
-        case tag        // tapped the paired tag
-        case bedtime    // the nightly schedule
-        case focus      // a Focus with the Nightlock filter
-        case shortcut   // Shortcuts or Siri
-        case unknown    // started before history was kept
+        case app  // Lock now, without a tag
+        case tag  // tapped the paired tag
+        case bedtime  // the nightly schedule
+        case focus  // a Focus with the Nightlock filter
+        case shortcut  // Shortcuts or Siri
+        case unknown  // started before history was kept
     }
 
     enum Ending: String, Codable {
-        case finished      // ran to its end time
-        case morningScan   // morning gate: scanned the tag to start the day
-        case tag           // unlocked early with the tag
-        case hold          // unlocked early by holding the button
-        case focus         // the Focus turned off early
-        case shortcut      // unlocked early with the Toggle Lock shortcut
+        case finished  // ran to its end time
+        case morningScan  // morning gate: scanned the tag to start the day
+        case tag  // unlocked early with the tag
+        case hold  // unlocked early by holding the button
+        case focus  // the Focus turned off early
+        case shortcut  // unlocked early with the Toggle Lock shortcut
     }
 
     var id = UUID()
@@ -681,8 +691,10 @@ extension LockEngine {
             h[i].countedNight = countedNight
         } else if let start = lockStartedAt {
             // This lock started before history was kept.
-            h.append(LockRecord(start: start, plannedEnd: gateOpensAt ?? lockedUntil ?? end, end: max(end, start),
-                                source: .unknown, ending: ending, countedNight: countedNight))
+            h.append(
+                LockRecord(
+                    start: start, plannedEnd: gateOpensAt ?? lockedUntil ?? end, end: max(end, start),
+                    source: .unknown, ending: ending, countedNight: countedNight))
         } else {
             return
         }

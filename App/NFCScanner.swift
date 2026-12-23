@@ -41,7 +41,8 @@ final class NFCScanner: NSObject, NFCTagReaderSessionDelegate {
     func tagReaderSession(_ session: NFCTagReaderSession, didInvalidateWithError error: Error) {
         guard continuation != nil else { return }
         let code = (error as? NFCReaderError)?.code
-        if code == .readerSessionInvalidationErrorUserCanceled || code == .readerSessionInvalidationErrorSessionTimeout {
+        if code == .readerSessionInvalidationErrorUserCanceled || code == .readerSessionInvalidationErrorSessionTimeout
+        {
             finish(.failure(ScanError.cancelled))
         } else {
             finish(.failure(error))

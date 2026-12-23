@@ -17,9 +17,11 @@ struct ContentView: View {
         switch cycle.phase {
         case .morning:
             let s = model.streak
-            return ("Good morning! Lupita's up ☀️",
-                    s > 0 ? "Apps are unlocked. 🔥 \(s) night\(s == 1 ? "" : "s") in a row!" : "Your apps are unlocked.",
-                    "LupitaMorning")
+            return (
+                "Good morning! Lupita's up ☀️",
+                s > 0 ? "Apps are unlocked. 🔥 \(s) night\(s == 1 ? "" : "s") in a row!" : "Your apps are unlocked.",
+                "LupitaMorning"
+            )
         case .day: return ("Lupita's wide awake", plan, "LupitaAwake")
         case .windDown: return ("Almost bedtime 🌙", plan, "LupitaSleepy")
         case .night: return ("Past bedtime 🌙", plan, "LupitaAsleep")
@@ -65,8 +67,10 @@ struct ContentView: View {
             CheckInView { model.rateLastNight($0) }
                 .presentationDetents([.medium])
         }
-        .alert(model.message ?? "", isPresented: Binding(
-            get: { model.message != nil }, set: { if !$0 { model.message = nil } })
+        .alert(
+            model.message ?? "",
+            isPresented: Binding(
+                get: { model.message != nil }, set: { if !$0 { model.message = nil } })
         ) { Button("OK", role: .cancel) {} }
     }
 
@@ -79,8 +83,10 @@ struct ContentView: View {
                 .resizable().scaledToFit()
                 .frame(width: 220)
             Text("Meet Lupita").font(.title.bold())
-            Text("She guards your phone at night. Pick the apps that keep you up, tap your NFC tag at bedtime, and Lupita keeps them asleep until morning.")
-                .multilineTextAlignment(.center).foregroundStyle(.secondary)
+            Text(
+                "She guards your phone at night. Pick the apps that keep you up, tap your NFC tag at bedtime, and Lupita keeps them asleep until morning."
+            )
+            .multilineTextAlignment(.center).foregroundStyle(.secondary)
             Spacer()
             Button("Allow Screen Time access") { Task { await model.requestAuthorization() } }
                 .buttonStyle(.borderedProminent).controlSize(.large)
@@ -102,18 +108,23 @@ struct ContentView: View {
             Text(napping ? "Lupita's napping" : "Lupita's asleep").font(.largeTitle.bold())
             if let until = model.countdownEnd {
                 let time = until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)
-                Text(napping ? "She's guarding your phone until \(time)."
-                             : "She's guarding your phone until \(time). You should get some sleep too.")
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
+                Text(
+                    napping
+                        ? "She's guarding your phone until \(time)."
+                        : "She's guarding your phone until \(time). You should get some sleep too."
+                )
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
                 Text(timerInterval: Date()...max(until, Date()), countsDown: true)
                     .font(.system(.title, design: .monospaced))
                 if model.lockCountsAsNight {
-                    Text(model.streak > 0
-                         ? "🔥 Make it \(model.streak + 1) nights in a row"
-                         : "🔥 Finish tonight to start a streak")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.orange)
+                    Text(
+                        model.streak > 0
+                            ? "🔥 Make it \(model.streak + 1) nights in a row"
+                            : "🔥 Finish tonight to start a streak"
+                    )
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.orange)
                 }
                 if !napping, let gained = model.sleepReport?.minutesGained, gained >= 5 {
                     Label("Guarded nights give you +\(gained) min of sleep", systemImage: "heart.fill")
@@ -143,8 +154,10 @@ struct ContentView: View {
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             if let until = model.lockedUntil {
-                Text("Apps unlock on their own at \(until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)).")
-                    .font(.footnote).foregroundStyle(.secondary)
+                Text(
+                    "Apps unlock on their own at \(until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened))."
+                )
+                .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer()
             Button {
@@ -204,11 +217,13 @@ struct ContentView: View {
             let cycle = model.dayCycle
             let g = greeting(cycle)
             // Scrolls with the list; stretches when pulled down.
-            SkyCard(sky: Sky(date: model.now),
-                    title: g.title, subtitle: g.subtitle, lupita: g.image,
-                    hero: true, height: height + max(0, heroOffset), topInset: topInset)
-                .frame(width: width)
-                .offset(y: min(0, heroOffset))
+            SkyCard(
+                sky: Sky(date: model.now),
+                title: g.title, subtitle: g.subtitle, lupita: g.image,
+                hero: true, height: height + max(0, heroOffset), topInset: topInset
+            )
+            .frame(width: width)
+            .offset(y: min(0, heroOffset))
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .background(Color.black)
@@ -221,12 +236,15 @@ struct ContentView: View {
             if fade > 0 {
                 TimelineView(.periodic(from: .now, by: 60)) { _ in
                     let g = greeting(model.dayCycle)
-                    StickyStatusBar(title: g.title, subtitle: g.subtitle, image: g.image,
-                                    palette: SkyPalette.at(Sky(date: model.now)), topInset: topInset)
+                    StickyStatusBar(
+                        title: g.title, subtitle: g.subtitle, image: g.image,
+                        palette: SkyPalette.at(Sky(date: model.now)), topInset: topInset)
                 }
                 .opacity(fade)
             }
-            Button { showSettings = true } label: {
+            Button {
+                showSettings = true
+            } label: {
                 Image(systemName: "gearshape")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
@@ -241,6 +259,26 @@ struct ContentView: View {
             .opacity(fade > 0 || heroOffset > -(topInset + 40) ? 1 : 0)
         }
         .frame(maxWidth: .infinity, alignment: .topTrailing)
+    }
+
+    private var tonightSection: some View {
+        Section {
+            summaryRow("Lock lasts", value: lockLengthText, icon: "timer")
+            summaryRow(
+                "Early unlock",
+                value: model.earlyUnlock == .strict ? "Strict · tag only" : "Flexible · hold",
+                icon: model.earlyUnlock == .strict ? "lock.fill" : "hand.tap.fill")
+            summaryRow(
+                "Every night",
+                value: model.bedtimeEnabled
+                    ? "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
+                    : "Off",
+                icon: "bed.double.fill")
+            Button("Change in Settings") { showSettings = true }
+                .font(.subheadline)
+        } header: {
+            Text("Tonight")
+        }
     }
 
     private var lockSection: some View {
@@ -272,11 +310,13 @@ struct ContentView: View {
                 // Room for the sky, which is drawn behind the list so it can run edge to edge.
                 Color.clear
                     .frame(height: heroHeight)
-                    .background(GeometryReader { g in
-                        Color.clear.onChange(of: g.frame(in: .global).minY, initial: true) { _, y in
-                            heroOffset = y
+                    .background(
+                        GeometryReader { g in
+                            Color.clear.onChange(of: g.frame(in: .global).minY, initial: true) { _, y in
+                                heroOffset = y
+                            }
                         }
-                    })
+                    )
                     .accessibilityHidden(true)
             }
             .listRowInsets(EdgeInsets())
@@ -352,26 +392,13 @@ struct ContentView: View {
                 Text("Block")
             } footer: {
                 if model.blockMode == .allExcept {
-                    Text("Every app is locked except the ones you allow: white noise, audiobooks, meditation, your alarm. Allow Phone and Clock too.")
+                    Text(
+                        "Every app is locked except the ones you allow: white noise, audiobooks, meditation, your alarm. Allow Phone and Clock too."
+                    )
                 }
             }
 
-            Section {
-                summaryRow("Lock lasts", value: lockLengthText, icon: "timer")
-                summaryRow("Early unlock",
-                           value: model.earlyUnlock == .strict ? "Strict · tag only" : "Flexible · hold",
-                           icon: model.earlyUnlock == .strict ? "lock.fill" : "hand.tap.fill")
-                summaryRow("Every night",
-                           value: model.bedtimeEnabled
-                               ? "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
-                               : "Off",
-                           icon: "bed.double.fill")
-                Button("Change in Settings") { showSettings = true }
-                    .font(.subheadline)
-            } header: {
-                Text("Tonight")
-            }
-
+            tonightSection
             lockSection
         }
         .scrollContentBackground(.hidden)
@@ -534,7 +561,6 @@ private struct Breathing: ViewModifier {
     }
 }
 
-
 /// "You rate guarded nights 4.3 vs 2.9."
 private struct MorningRow: View {
     let summary: MorningSummary
@@ -543,8 +569,10 @@ private struct MorningRow: View {
             Text(CheckInView.faces[Int(summary.guarded.rounded()) - 1]).font(.largeTitle)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Mornings feel better").font(.headline)
-                Text("You rate guarded nights \(summary.guarded, specifier: "%.1f") vs. \(summary.other, specifier: "%.1f") on other nights")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                Text(
+                    "You rate guarded nights \(summary.guarded, specifier: "%.1f") vs. \(summary.other, specifier: "%.1f") on other nights"
+                )
+                .font(.subheadline).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
@@ -566,7 +594,9 @@ struct CheckInView: View {
                 .multilineTextAlignment(.center)
             HStack(spacing: 6) {
                 ForEach(0..<5) { i in
-                    Button { rate(i + 1) } label: {
+                    Button {
+                        rate(i + 1)
+                    } label: {
                         VStack(spacing: 4) {
                             Text(Self.faces[i]).font(.system(size: 38))
                             Text(Self.words[i]).font(.caption2).foregroundStyle(.secondary)

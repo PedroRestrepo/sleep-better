@@ -21,9 +21,11 @@ struct SettingsView: View {
                 } header: {
                     Text("Unlocking early")
                 } footer: {
-                    Text(model.earlyUnlock == .strict
-                         ? "Strict: only scanning your paired tag unlocks before the timer. Locking needs a paired tag."
-                         : "Flexible: hold the unlock button for 5 seconds to unlock before the timer. No tag needed.")
+                    Text(
+                        model.earlyUnlock == .strict
+                            ? "Strict: only scanning your paired tag unlocks before the timer. Locking needs a paired tag."
+                            : "Flexible: hold the unlock button for 5 seconds to unlock before the timer. No tag needed."
+                    )
                 }
 
                 Section {
@@ -31,7 +33,9 @@ struct SettingsView: View {
                         Label("Can't delete apps while locked", systemImage: "trash.slash")
                     }
                 } footer: {
-                    Text("Stops anyone deleting Nightlock to get around a lock. iOS applies this to every app, so no app can be deleted until the lock ends.")
+                    Text(
+                        "Stops anyone deleting Nightlock to get around a lock. iOS applies this to every app, so no app can be deleted until the lock ends."
+                    )
                 }
 
                 // MARK: Tag
@@ -68,9 +72,11 @@ struct SettingsView: View {
                 } header: {
                     Text("Mornings")
                 } footer: {
-                    Text(model.tagPaired
-                         ? "At wake-up time, apps stay locked until you scan your tag. Keep it in the kitchen and the morning scroll in bed is gone. Applies to locks that end at your wake-up time."
-                         : "Pair a tag first. Then apps can stay locked in the morning until you get up and scan it.")
+                    Text(
+                        model.tagPaired
+                            ? "At wake-up time, apps stay locked until you scan your tag. Keep it in the kitchen and the morning scroll in bed is gone. Applies to locks that end at your wake-up time."
+                            : "Pair a tag first. Then apps can stay locked in the morning until you get up and scan it."
+                    )
                 }
 
                 // MARK: Manual lock length
@@ -89,7 +95,9 @@ struct SettingsView: View {
                 } header: {
                     Text("When you lock")
                 } footer: {
-                    Text("How long a lock lasts when you tap the tag. Apps unlock on their own, even if Nightlock is closed.")
+                    Text(
+                        "How long a lock lasts when you tap the tag. Apps unlock on their own, even if Nightlock is closed."
+                    )
                 }
 
                 // MARK: Bedtime schedule
@@ -117,8 +125,10 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Lock by \(suggested.formatted(date: .omitted, time: .shortened))")
                                 .font(.headline)
-                            Text("for \(DurationPicker.label(model.sleepGoalMinutes)) before \(model.wakeTime.formatted(date: .omitted, time: .shortened)), plus 15 min to fall asleep")
-                                .font(.caption).foregroundStyle(.secondary)
+                            Text(
+                                "for \(DurationPicker.label(model.sleepGoalMinutes)) before \(model.wakeTime.formatted(date: .omitted, time: .shortened)), plus 15 min to fall asleep"
+                            )
+                            .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Button("Use") {
@@ -160,26 +170,30 @@ struct SettingsView: View {
                 } header: {
                     Text("Wind-down")
                 } footer: {
-                    Text(model.bedtimeEnabled
-                         ? "Before bedtime, lock the worst offenders first (social, video). Everything else locks at bedtime."
-                         : "Turn on the bedtime schedule to use wind-down.")
+                    Text(
+                        model.bedtimeEnabled
+                            ? "Before bedtime, lock the worst offenders first (social, video). Everything else locks at bedtime."
+                            : "Turn on the bedtime schedule to use wind-down.")
                 }
 
                 // MARK: Apple Health
                 if SleepInsights.isAvailable {
                     Section {
-                        Toggle(isOn: Binding(
-                            get: { model.healthEnabled },
-                            set: { on in
-                                if on { Task { await model.connectHealth() } } else { model.disconnectHealth() }
-                            })
+                        Toggle(
+                            isOn: Binding(
+                                get: { model.healthEnabled },
+                                set: { on in
+                                    if on { Task { await model.connectHealth() } } else { model.disconnectHealth() }
+                                })
                         ) {
                             Label("Sleep insights", systemImage: "heart.text.square.fill")
                         }
                     } header: {
                         Text("Apple Health")
                     } footer: {
-                        Text("Compares your sleep on guarded nights with other nights. Nightlock only reads sleep data, and it never leaves your iPhone. To remove access completely, go to Settings › Health › Data Access & Devices.")
+                        Text(
+                            "Compares your sleep on guarded nights with other nights. Nightlock only reads sleep data, and it never leaves your iPhone. To remove access completely, go to Settings › Health › Data Access & Devices."
+                        )
                     }
                 }
 
@@ -272,7 +286,9 @@ private struct FocusGuide: View {
                     }
                 }
             } footer: {
-                Text("Works with any Focus, and with Sleep Focus turning on from your Health sleep schedule. In Strict mode, turning the Focus off early doesn't unlock; in Flexible mode it does.")
+                Text(
+                    "Works with any Focus, and with Sleep Focus turning on from your Health sleep schedule. In Strict mode, turning the Focus off early doesn't unlock; in Flexible mode it does."
+                )
             }
             Section {
                 if let settings = URL(string: UIApplication.openSettingsURLString) {
@@ -311,7 +327,9 @@ private struct ShortcutGuide: View {
                     .padding(.vertical, 2)
                 }
             } footer: {
-                Text("Use Lock Apps rather than Toggle Lock: in Strict mode the shortcut can only lock, and unlocking early always needs a scan inside Nightlock.")
+                Text(
+                    "Use Lock Apps rather than Toggle Lock: in Strict mode the shortcut can only lock, and unlocking early always needs a scan inside Nightlock."
+                )
             }
 
             Section {
@@ -333,13 +351,15 @@ struct DurationPicker: View {
     private let minuteSteps = Array(stride(from: 0, to: 60, by: 5))
 
     private var hours: Binding<Int> {
-        Binding(get: { minutes / 60 },
-                set: { minutes = max(15, $0 * 60 + minutes % 60) })
+        Binding(
+            get: { minutes / 60 },
+            set: { minutes = max(15, $0 * 60 + minutes % 60) })
     }
 
     private var mins: Binding<Int> {
-        Binding(get: { (minutes % 60) / 5 * 5 },
-                set: { minutes = max(15, (minutes / 60) * 60 + $0) })
+        Binding(
+            get: { (minutes % 60) / 5 * 5 },
+            set: { minutes = max(15, (minutes / 60) * 60 + $0) })
     }
 
     var body: some View {
@@ -350,9 +370,11 @@ struct DurationPicker: View {
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .animation(.snappy, value: minutes)
-                Text("Unlocks around \(Date().addingTimeInterval(TimeInterval(minutes * 60)).formatted(date: .omitted, time: .shortened))")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                Text(
+                    "Unlocks around \(Date().addingTimeInterval(TimeInterval(minutes * 60)).formatted(date: .omitted, time: .shortened))"
+                )
+                .font(.footnote)
+                .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 6)
@@ -379,8 +401,10 @@ struct DurationPicker: View {
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
-                            .background(selected ? Color.accentColor : Color.secondary.opacity(0.15),
-                                        in: Capsule())
+                            .background(
+                                selected ? Color.accentColor : Color.secondary.opacity(0.15),
+                                in: Capsule()
+                            )
                             .foregroundStyle(selected ? Color.white : Color.primary)
                     }
                     .buttonStyle(.plain)
@@ -392,7 +416,8 @@ struct DurationPicker: View {
     }
 
     static func label(_ minutes: Int) -> String {
-        let h = minutes / 60, m = minutes % 60
+        let h = minutes / 60
+        let m = minutes % 60
         switch (h, m) {
         case (0, _): return "\(m) min"
         case (_, 0): return "\(h) hr"

@@ -4,10 +4,10 @@ import Foundation
 /// the sky itself comes from `Sky`, which follows the real sun and moon.
 struct DayCycle: Equatable {
     enum Phase: String {
-        case morning    // the first couple of hours after waking
+        case morning  // the first couple of hours after waking
         case day
-        case windDown   // the hour (or wind-down length) before bedtime
-        case night      // bedtime → wake-up
+        case windDown  // the hour (or wind-down length) before bedtime
+        case night  // bedtime → wake-up
     }
 
     let phase: Phase
@@ -18,8 +18,10 @@ struct DayCycle: Equatable {
     var isDaytime: Bool { phase == .morning || phase == .day }
 
     /// Minutes are after midnight; lengths are in minutes.
-    init(now: Date, wake: Int, bedtime: Int, windDown: Int = 60, morning: Int = 150,
-         calendar: Calendar = .current) {
+    init(
+        now: Date, wake: Int, bedtime: Int, windDown: Int = 60, morning: Int = 150,
+        calendar: Calendar = .current
+    ) {
         let c = calendar.dateComponents([.hour, .minute, .second], from: now)
         let minute = Double((c.hour ?? 0) * 60 + (c.minute ?? 0)) + Double(c.second ?? 0) / 60
         var dayLength = Double(((bedtime - wake) % 1440 + 1440) % 1440)
@@ -56,7 +58,7 @@ struct MoonPhase: Equatable {
 
     init(date: Date = Date()) {
         let synodicMonth = 29.530588853
-        let knownNewMoon = Date(timeIntervalSince1970: 947_182_440)   // 2000-01-06 18:14 UTC
+        let knownNewMoon = Date(timeIntervalSince1970: 947_182_440)  // 2000-01-06 18:14 UTC
         var age = (date.timeIntervalSince(knownNewMoon) / 86_400).truncatingRemainder(dividingBy: synodicMonth)
         if age < 0 { age += synodicMonth }
         fraction = age / synodicMonth
@@ -85,9 +87,10 @@ extension LockEngine {
     /// The day cycle from the saved settings (used by the block screen).
     func dayCycle(at now: Date = Date()) -> DayCycle {
         let wake = wakeHour * 60 + wakeMinute
-        let bed = DayCycle.bedtime(wake: wake,
-                                   schedule: bedtimeEnabled ? bedtimeHour * 60 + bedtimeMinute : nil,
-                                   sleepGoal: sleepGoalMinutes)
+        let bed = DayCycle.bedtime(
+            wake: wake,
+            schedule: bedtimeEnabled ? bedtimeHour * 60 + bedtimeMinute : nil,
+            sleepGoal: sleepGoalMinutes)
         return DayCycle(now: now, wake: wake, bedtime: bed, windDown: windDownEnabled ? windDownMinutes : 60)
     }
 }
@@ -121,8 +124,10 @@ struct Sky {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = timeZone
         let midnight = cal.startOfDay(for: date)
-        sunPath = (0..<96).map { Self.sunPosition(midnight.addingTimeInterval(Double($0) * 900), loc.latitude, loc.longitude) }
-            .filter { $0.altitude > -1 }
+        sunPath = (0..<96).map {
+            Self.sunPosition(midnight.addingTimeInterval(Double($0) * 900), loc.latitude, loc.longitude)
+        }
+        .filter { $0.altitude > -1 }
     }
 
     static func location(for timeZone: TimeZone) -> (latitude: Double, longitude: Double) {
@@ -149,8 +154,10 @@ struct Sky {
     }
 
     // swiftlint:disable:next function_parameter_count
-    private static func horizontal(_ ra: Double, _ dec: Double, _ d: Double, _ lat: Double, _ lng: Double,
-                                   refraction: Bool) -> Position {
+    private static func horizontal(
+        _ ra: Double, _ dec: Double, _ d: Double, _ lat: Double, _ lng: Double,
+        refraction: Bool
+    ) -> Position {
         let phi = rad * lat
         let h = rad * (280.16 + 360.9856235 * d) + rad * lng - ra
         let az = atan2(sin(h), cos(h) * sin(phi) - tan(dec) * cos(phi))

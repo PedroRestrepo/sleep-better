@@ -8,7 +8,7 @@ enum LiveActivityController {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let content = ActivityContent(
             state: NightlockActivityAttributes.ContentState(unlockAt: unlockAt),
-            staleDate: unlockAt   // after this the widget shows "Unlocked"
+            staleDate: unlockAt  // after this the widget shows "Unlocked"
         )
         _ = try? Activity.request(
             attributes: NightlockActivityAttributes(lockedAt: Date()),

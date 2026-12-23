@@ -83,56 +83,57 @@ final class AppModel: ObservableObject {
         morningSummary = e.morningSummary
         loadStreak()
         #if DEBUG
-        if let demo = ProcessInfo.processInfo.environment["NIGHTLOCK_DEMO"] { applyDemo(demo) }
+            if let demo = ProcessInfo.processInfo.environment["NIGHTLOCK_DEMO"] { applyDemo(demo) }
         #endif
     }
 
     #if DEBUG
-    private func applyDemo(_ screen: String) {
-        demoScreen = screen
-        authorized = screen != "welcome"
-        demoSummary = "6 apps, 1 category"
-        tagPaired = true
-        earlyUnlock = .strict
-        unlockMode = .atTime
-        bedtimeEnabled = true
-        let cal = Calendar.current
-        bedtime = cal.date(from: DateComponents(hour: 23, minute: 0)) ?? bedtime
-        wakeTime = cal.date(from: DateComponents(hour: 7, minute: 0)) ?? wakeTime
-        streak = 6
-        bestStreak = 11
-        week = engine.lastSevenNights.map {
-            NightDay(id: $0.id, label: $0.label, done: !$0.isTonight, isTonight: $0.isTonight)
+        private func applyDemo(_ screen: String) {
+            demoScreen = screen
+            authorized = screen != "welcome"
+            demoSummary = "6 apps, 1 category"
+            tagPaired = true
+            earlyUnlock = .strict
+            unlockMode = .atTime
+            bedtimeEnabled = true
+            let cal = Calendar.current
+            bedtime = cal.date(from: DateComponents(hour: 23, minute: 0)) ?? bedtime
+            wakeTime = cal.date(from: DateComponents(hour: 7, minute: 0)) ?? wakeTime
+            streak = 6
+            bestStreak = 11
+            week = engine.lastSevenNights.map {
+                NightDay(id: $0.id, label: $0.label, done: !$0.isTonight, isTonight: $0.isTonight)
+            }
+            // Pretend it's 10:41 PM (or NIGHTLOCK_TIME=HH:mm).
+            func pretend(_ hour: Int, _ minute: Int) {
+                let fakeNow = cal.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
+                clockOffset = fakeNow.timeIntervalSince(Date())
+            }
+            pretend(22, 41)
+            healthEnabled = true
+            sleepReport = SleepInsights.demoReport()
+            morningGate = true
+            windDownEnabled = true
+            morningSummary = MorningSummary(guarded: 4.3, other: 2.9, guardedCount: 9, otherCount: 7)
+            history = LockRecord.demo()
+            if screen == "locked" {
+                lockedUntil = Date().addingTimeInterval(8 * 3600 + 19 * 60)
+            }
+            if screen == "morning" {
+                gateOpensAt = Date().addingTimeInterval(-5 * 60)
+                lockedUntil = Date().addingTimeInterval(115 * 60)
+                pretend(7, 5)
+            }
+            if screen == "checkin" {
+                pretend(7, 20)
+                showCheckIn = true
+            }
+            if let time = ProcessInfo.processInfo.environment["NIGHTLOCK_TIME"]?.split(separator: ":"),
+                time.count == 2, let h = Int(time[0]), let m = Int(time[1])
+            {
+                pretend(h, m)
+            }
         }
-        // Pretend it's 10:41 PM (or NIGHTLOCK_TIME=HH:mm).
-        func pretend(_ hour: Int, _ minute: Int) {
-            let fakeNow = cal.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
-            clockOffset = fakeNow.timeIntervalSince(Date())
-        }
-        pretend(22, 41)
-        healthEnabled = true
-        sleepReport = SleepInsights.demoReport()
-        morningGate = true
-        windDownEnabled = true
-        morningSummary = MorningSummary(guarded: 4.3, other: 2.9, guardedCount: 9, otherCount: 7)
-        history = LockRecord.demo()
-        if screen == "locked" {
-            lockedUntil = Date().addingTimeInterval(8 * 3600 + 19 * 60)
-        }
-        if screen == "morning" {
-            gateOpensAt = Date().addingTimeInterval(-5 * 60)
-            lockedUntil = Date().addingTimeInterval(115 * 60)
-            pretend(7, 5)
-        }
-        if screen == "checkin" {
-            pretend(7, 20)
-            showCheckIn = true
-        }
-        if let time = ProcessInfo.processInfo.environment["NIGHTLOCK_TIME"]?.split(separator: ":"),
-           time.count == 2, let h = Int(time[0]), let m = Int(time[1]) {
-            pretend(h, m)
-        }
-    }
     #endif
 
     private func loadStreak() {
@@ -146,8 +147,11 @@ final class AppModel: ObservableObject {
 
     /// One line for the home screen, e.g. "Last: 15 min · Today, 2:10 PM".
     var historySummary: String {
-        guard let last = history.last(where: { !$0.isRunning }) else { return "Every lock shows up here, even short ones" }
-        return "Last: \(LockRecord.durationText(last.duration)) · \(LockRecord.dayTitle(last.start)), \(last.start.formatted(date: .omitted, time: .shortened))"
+        guard let last = history.last(where: { !$0.isRunning }) else {
+            return "Every lock shows up here, even short ones"
+        }
+        return
+            "Last: \(LockRecord.durationText(last.duration)) · \(LockRecord.dayTitle(last.start)), \(last.start.formatted(date: .omitted, time: .shortened))"
     }
 
     /// Nights on the streak from before the history was kept, if any.
@@ -157,8 +161,11 @@ final class AppModel: ObservableObject {
         let firstKey = LockEngine.nightKey(for: first)
         let older = engine.completedNights.filter { $0 < firstKey }.count
         guard older > 0 else { return nil }
-        let started = history.isEmpty ? "starts with your next lock" : "starts \(first.formatted(.dateTime.month(.abbreviated).day()))"
-        return "History \(started). Your \(older) earlier night\(older == 1 ? "" : "s") still count\(older == 1 ? "s" : "") toward your streak."
+        let started =
+            history.isEmpty
+            ? "starts with your next lock" : "starts \(first.formatted(.dateTime.month(.abbreviated).day()))"
+        return
+            "History \(started). Your \(older) earlier night\(older == 1 ? "" : "s") still count\(older == 1 ? "s" : "") toward your streak."
     }
 
     var isLocked: Bool { lockedUntil.map { $0 > Date() } ?? false }
@@ -172,9 +179,10 @@ final class AppModel: ObservableObject {
         let w = cal.dateComponents([.hour, .minute], from: wakeTime)
         let b = cal.dateComponents([.hour, .minute], from: bedtime)
         let wake = (w.hour ?? 7) * 60 + (w.minute ?? 0)
-        let bed = DayCycle.bedtime(wake: wake,
-                                   schedule: bedtimeEnabled ? (b.hour ?? 22) * 60 + (b.minute ?? 30) : nil,
-                                   sleepGoal: sleepGoalMinutes)
+        let bed = DayCycle.bedtime(
+            wake: wake,
+            schedule: bedtimeEnabled ? (b.hour ?? 22) * 60 + (b.minute ?? 30) : nil,
+            sleepGoal: sleepGoalMinutes)
         return DayCycle(now: now, wake: wake, bedtime: bed, windDown: windDownEnabled ? windDownMinutes : 60)
     }
 
@@ -261,8 +269,10 @@ final class AppModel: ObservableObject {
         let goal = DurationPicker.label(sleepGoalMinutes)
         let cal = Calendar.current
         let c = cal.dateComponents([.hour, .minute], from: wakeTime)
-        let wake = cal.nextDate(after: now, matching: DateComponents(hour: c.hour, minute: c.minute),
-                                matchingPolicy: .nextTime) ?? now
+        let wake =
+            cal.nextDate(
+                after: now, matching: DateComponents(hour: c.hour, minute: c.minute),
+                matchingPolicy: .nextTime) ?? now
         let latest = wake.addingTimeInterval(-TimeInterval((sleepGoalMinutes + LockEngine.minutesToFallAsleep) * 60))
         if now < latest {
             return "Lock by \(latest.formatted(date: .omitted, time: .shortened)) for \(goal) of sleep."
@@ -353,7 +363,8 @@ final class AppModel: ObservableObject {
                 // New users start in Flexible (no tag needed). Once they have a tag, go Strict.
                 earlyUnlock = .strict
                 saveSettings()
-                message = "Tag paired ✓ Strict mode is on: only this tag unlocks early. You can change this in Settings."
+                message =
+                    "Tag paired ✓ Strict mode is on: only this tag unlocks early. You can change this in Settings."
             } else {
                 message = "Tag paired ✓"
             }
@@ -366,8 +377,14 @@ final class AppModel: ObservableObject {
         if engine.tagID != nil {
             do {
                 let uid = try await scanner.scan(message: "Tap your Nightlock tag to lock.")
-                guard uid == engine.tagID else { message = "That's not your Nightlock tag."; return }
-            } catch { show(error); return }
+                guard uid == engine.tagID else {
+                    message = "That's not your Nightlock tag."
+                    return
+                }
+            } catch {
+                show(error)
+                return
+            }
             lockNow(source: .tag)
         } else {
             lockNow(source: .app)
@@ -388,7 +405,11 @@ final class AppModel: ObservableObject {
 
     /// Flexible mode: called after the user holds the unlock button.
     func unlockByHolding() {
-        if engine.awaitingMorningScan { engine.finishNight(); refresh(); return }
+        if engine.awaitingMorningScan {
+            engine.finishNight()
+            refresh()
+            return
+        }
         guard engine.earlyUnlock == .flexible else { return }
         engine.unlock(via: .hold)
         refresh()
@@ -401,7 +422,10 @@ final class AppModel: ObservableObject {
         }
         do {
             let uid = try await scanner.scan(message: "Tap your Nightlock tag to unlock.")
-            guard uid == engine.tagID else { message = "That's not your Nightlock tag."; return }
+            guard uid == engine.tagID else {
+                message = "That's not your Nightlock tag."
+                return
+            }
             if engine.awaitingMorningScan {
                 engine.finishNight(.morningScan)
                 message = "Good morning ☀️ Lupita's proud of you."

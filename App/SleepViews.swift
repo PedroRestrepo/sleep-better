@@ -21,7 +21,10 @@ struct SleepCard: View {
                 collecting(report)
             }
         } else {
-            HStack { ProgressView(); Text("Reading Apple Health…").foregroundStyle(.secondary) }
+            HStack {
+                ProgressView()
+                Text("Reading Apple Health…").foregroundStyle(.secondary)
+            }
         }
     }
 
@@ -30,8 +33,10 @@ struct SleepCard: View {
             Label("Does Lupita help you sleep?", systemImage: "heart.text.square.fill")
                 .font(.headline)
                 .foregroundStyle(.primary, .pink)
-            Text("Connect Apple Health to compare the sleep you get on guarded nights with every other night. Your data stays on your iPhone.")
-                .font(.subheadline).foregroundStyle(.secondary)
+            Text(
+                "Connect Apple Health to compare the sleep you get on guarded nights with every other night. Your data stays on your iPhone."
+            )
+            .font(.subheadline).foregroundStyle(.secondary)
             Button("Connect Apple Health") { Task { await model.connectHealth() } }
                 .buttonStyle(.bordered)
         }
@@ -42,8 +47,10 @@ struct SleepCard: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("No sleep data yet", systemImage: "moon.zzz")
                 .font(.headline)
-            Text("Wear your Apple Watch to bed, or set a Sleep Schedule in the Health app. If you turned off access, go to Settings › Health › Data Access & Devices › Nightlock.")
-                .font(.subheadline).foregroundStyle(.secondary)
+            Text(
+                "Wear your Apple Watch to bed, or set a Sleep Schedule in the Health app. If you turned off access, go to Settings › Health › Data Access & Devices › Nightlock."
+            )
+            .font(.subheadline).foregroundStyle(.secondary)
         }
         .padding(.vertical, 4)
     }
@@ -52,8 +59,10 @@ struct SleepCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Lupita's taking notes", systemImage: "chart.bar.xaxis")
                 .font(.headline)
-            Text("She needs \(SleepReport.minimumNights) guarded nights and \(SleepReport.minimumNights) other nights with sleep data to compare.")
-                .font(.subheadline).foregroundStyle(.secondary)
+            Text(
+                "She needs \(SleepReport.minimumNights) guarded nights and \(SleepReport.minimumNights) other nights with sleep data to compare."
+            )
+            .font(.subheadline).foregroundStyle(.secondary)
             progressRow("Guarded nights", count: report.guarded.count)
             progressRow("Other nights", count: report.other.count)
         }
@@ -78,9 +87,11 @@ struct SleepCard: View {
             Text("on guarded nights vs. other nights")
                 .font(.subheadline).foregroundStyle(.secondary)
             if let g = report.guardedBedtime, let o = report.otherBedtime {
-                Label("Asleep around \(SleepReport.clock(g)) vs. \(SleepReport.clock(o))", systemImage: "bed.double.fill")
-                    .font(.footnote).foregroundStyle(.secondary)
-                    .padding(.top, 2)
+                Label(
+                    "Asleep around \(SleepReport.clock(g)) vs. \(SleepReport.clock(o))", systemImage: "bed.double.fill"
+                )
+                .font(.footnote).foregroundStyle(.secondary)
+                .padding(.top, 2)
             }
         }
         .padding(.vertical, 4)
@@ -128,10 +139,12 @@ struct SleepInsightsView: View {
 
             Section {
                 Chart(report.nights.suffix(14)) { night in
-                    BarMark(x: .value("Night", night.evening, unit: .day),
-                            y: .value("Hours", night.asleep / 3600))
-                        .foregroundStyle(by: .value("Night", night.guarded ? "Guarded" : "Other"))
-                        .cornerRadius(4)
+                    BarMark(
+                        x: .value("Night", night.evening, unit: .day),
+                        y: .value("Hours", night.asleep / 3600)
+                    )
+                    .foregroundStyle(by: .value("Night", night.guarded ? "Guarded" : "Other"))
+                    .cornerRadius(4)
                 }
                 .chartForegroundStyleScale(["Guarded": Color.accentColor, "Other": Color.secondary.opacity(0.5)])
                 .chartYAxisLabel("hours")
@@ -140,7 +153,9 @@ struct SleepInsightsView: View {
             } header: {
                 Text("Last 14 nights")
             } footer: {
-                Text("From Apple Health, last \(SleepReport.windowDays) days. A night is guarded when a lock of 3 hours or more ran to the end. Your sleep data stays on your iPhone. This is a simple comparison, not medical advice.")
+                Text(
+                    "From Apple Health, last \(SleepReport.windowDays) days. A night is guarded when a lock of 3 hours or more ran to the end. Your sleep data stays on your iPhone. This is a simple comparison, not medical advice."
+                )
             }
         }
         .navigationTitle("Sleep")

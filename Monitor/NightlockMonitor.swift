@@ -10,7 +10,7 @@ final class NightlockMonitor: DeviceActivityMonitor {
         case .nightlock:
             if LockEngine.shared.isLocked { LockEngine.shared.applyShields() }
         case .bedtime:
-            LockEngine.shared.bedtimeStarted()   // nightly auto-lock 🌙
+            LockEngine.shared.bedtimeStarted()  // nightly auto-lock 🌙
         case .windDown:
             LockEngine.shared.windDownStarted()  // first apps go to sleep
         default:
@@ -22,7 +22,7 @@ final class NightlockMonitor: DeviceActivityMonitor {
         super.intervalDidEnd(for: activity)
         switch activity {
         case .nightlock, .bedtime:
-            LockEngine.shared.scheduledUnlock()   // good morning ☀️
+            LockEngine.shared.scheduledUnlock()  // good morning ☀️
         case .windDown:
             LockEngine.shared.windDownEnded()
         default:

@@ -10,11 +10,11 @@ struct SkyPalette {
     private typealias RGB = (Double, Double, Double)
     /// By the sun's altitude in degrees.
     private static let keys: [(alt: Double, top: UInt32, bottom: UInt32)] = [
-        (-18, 0x0B0D28, 0x241D57),   // night
-        (-10, 0x1C1A52, 0x6A4A97),   // dusk / dawn
-        (-4, 0x2E2B73, 0xF0846A),    // sunset glow
-        (2, 0x3A5BBE, 0xFFBE7D),     // golden hour
-        (10, 0x2E6FD8, 0x9FCBFF),    // day
+        (-18, 0x0B0D28, 0x241D57),  // night
+        (-10, 0x1C1A52, 0x6A4A97),  // dusk / dawn
+        (-4, 0x2E2B73, 0xF0846A),  // sunset glow
+        (2, 0x3A5BBE, 0xFFBE7D),  // golden hour
+        (10, 0x2E6FD8, 0x9FCBFF),  // day
         (30, 0x2A66CF, 0x93C6FF),
     ]
 
@@ -22,7 +22,8 @@ struct SkyPalette {
         let alt = min(max(sky.sun.altitude, keys[0].alt), keys[keys.count - 1].alt)
         var i = 0
         while i < keys.count - 2 && keys[i + 1].alt < alt { i += 1 }
-        let a = keys[i], b = keys[i + 1]
+        let a = keys[i]
+        let b = keys[i + 1]
         let f = min(1, max(0, (alt - a.alt) / (b.alt - a.alt)))
         let stars = min(1, max(0, (-4 - sky.sun.altitude) / 8))
         return SkyPalette(top: mix(a.top, b.top, f), bottom: mix(a.bottom, b.bottom, f), stars: stars)
@@ -33,7 +34,8 @@ struct SkyPalette {
     }
 
     private static func mix(_ a: UInt32, _ b: UInt32, _ f: Double) -> Color {
-        let x = rgb(a), y = rgb(b)
+        let x = rgb(a)
+        let y = rgb(b)
         return Color(red: x.0 + (y.0 - x.0) * f, green: x.1 + (y.1 - x.1) * f, blue: x.2 + (y.2 - x.2) * f)
     }
 }
@@ -62,7 +64,8 @@ struct SkyCard: View {
                     Text("Nightlock").font(.headline).foregroundStyle(.white.opacity(0.9))
                 }
                 if sky.isDark {
-                    Text(sky.moon.altitude > 0 ? sky.moonPhase.name : "Moon not up yet").font(.caption2.weight(.medium)).foregroundStyle(.white.opacity(0.55))
+                    Text(sky.moon.altitude > 0 ? sky.moonPhase.name : "Moon not up yet").font(.caption2.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.55))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -101,8 +104,10 @@ struct SkyCard: View {
         .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: hero ? 0 : 22, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(sky.isDark && sky.moon.altitude > 0 ? "\(title). \(subtitle). \(sky.moonPhase.name) tonight."
-                                                                 : "\(title). \(subtitle)")
+        .accessibilityLabel(
+            sky.isDark && sky.moon.altitude > 0
+                ? "\(title). \(subtitle). \(sky.moonPhase.name) tonight."
+                : "\(title). \(subtitle)")
     }
 }
 
@@ -113,12 +118,15 @@ private struct SkyCanvas: View {
 
     var body: some View {
         Canvas { ctx, size in
-            let w = size.width, h = size.height
+            let w = size.width
+            let h = size.height
             let palette = SkyPalette.at(sky)
 
-            ctx.fill(Path(CGRect(origin: .zero, size: size)),
-                     with: .linearGradient(Gradient(colors: [palette.top, palette.bottom]),
-                                           startPoint: .zero, endPoint: CGPoint(x: 0, y: h * 0.72)))
+            ctx.fill(
+                Path(CGRect(origin: .zero, size: size)),
+                with: .linearGradient(
+                    Gradient(colors: [palette.top, palette.bottom]),
+                    startPoint: .zero, endPoint: CGPoint(x: 0, y: h * 0.72)))
             if palette.stars > 0 {
                 Stars.draw(in: &ctx, size: CGSize(width: w, height: h * 0.62), opacity: palette.stars)
             }
@@ -128,7 +136,7 @@ private struct SkyCanvas: View {
             let top = max(h * 0.12, topInset + 40)
             func point(_ p: Sky.Position) -> CGPoint {
                 var az = p.azimuth
-                if sky.latitude < 0 {   // southern hemisphere: face north
+                if sky.latitude < 0 {  // southern hemisphere: face north
                     az = az + 180 > 180 ? az - 180 : az + 180
                     az = -az
                 }
@@ -151,23 +159,29 @@ private struct SkyCanvas: View {
             }
             if sky.sun.altitude > -2 {
                 let c = point(sky.sun)
-                let sun = sky.sun.altitude < 8 ? Color(red: 1, green: 0.66, blue: 0.40) : Color(red: 1, green: 0.84, blue: 0.48)
+                let sun =
+                    sky.sun.altitude < 8
+                    ? Color(red: 1, green: 0.66, blue: 0.40) : Color(red: 1, green: 0.84, blue: 0.48)
                 ctx.drawLayer { glow in
                     glow.addFilter(.blur(radius: 14))
-                    glow.fill(Path(ellipseIn: CGRect(x: c.x - 28, y: c.y - 28, width: 56, height: 56)),
-                              with: .color(sun.opacity(0.55)))
+                    glow.fill(
+                        Path(ellipseIn: CGRect(x: c.x - 28, y: c.y - 28, width: 56, height: 56)),
+                        with: .color(sun.opacity(0.55)))
                 }
-                ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
-                         with: .color(sun))
+                ctx.fill(
+                    Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
+                    with: .color(sun))
             }
 
             // Hills, tinted by the sky.
             var back = Path()
             back.move(to: CGPoint(x: 0, y: h * 0.63))
-            back.addCurve(to: CGPoint(x: w * 0.55, y: h * 0.67),
-                          control1: CGPoint(x: w * 0.18, y: h * 0.56), control2: CGPoint(x: w * 0.36, y: h * 0.70))
-            back.addCurve(to: CGPoint(x: w, y: h * 0.60),
-                          control1: CGPoint(x: w * 0.72, y: h * 0.64), control2: CGPoint(x: w * 0.86, y: h * 0.56))
+            back.addCurve(
+                to: CGPoint(x: w * 0.55, y: h * 0.67),
+                control1: CGPoint(x: w * 0.18, y: h * 0.56), control2: CGPoint(x: w * 0.36, y: h * 0.70))
+            back.addCurve(
+                to: CGPoint(x: w, y: h * 0.60),
+                control1: CGPoint(x: w * 0.72, y: h * 0.64), control2: CGPoint(x: w * 0.86, y: h * 0.56))
             back.addLine(to: CGPoint(x: w, y: h))
             back.addLine(to: CGPoint(x: 0, y: h))
             back.closeSubpath()
@@ -176,10 +190,12 @@ private struct SkyCanvas: View {
 
             var front = Path()
             front.move(to: CGPoint(x: 0, y: h * 0.69))
-            front.addCurve(to: CGPoint(x: w * 0.5, y: h * 0.80),
-                           control1: CGPoint(x: w * 0.16, y: h * 0.66), control2: CGPoint(x: w * 0.32, y: h * 0.80))
-            front.addCurve(to: CGPoint(x: w, y: h * 0.86),
-                           control1: CGPoint(x: w * 0.68, y: h * 0.80), control2: CGPoint(x: w * 0.84, y: h * 0.84))
+            front.addCurve(
+                to: CGPoint(x: w * 0.5, y: h * 0.80),
+                control1: CGPoint(x: w * 0.16, y: h * 0.66), control2: CGPoint(x: w * 0.32, y: h * 0.80))
+            front.addCurve(
+                to: CGPoint(x: w, y: h * 0.86),
+                control1: CGPoint(x: w * 0.68, y: h * 0.80), control2: CGPoint(x: w * 0.84, y: h * 0.84))
             front.addLine(to: CGPoint(x: w, y: h))
             front.addLine(to: CGPoint(x: 0, y: h))
             front.closeSubpath()
@@ -221,17 +237,21 @@ enum MoonDrawing {
     static func litPath(center c: CGPoint, radius r: CGFloat, phase: MoonPhase) -> Path {
         let k: CGFloat = 0.5523
         let s: CGFloat = phase.isWaxing ? 1 : -1
-        let t = s * r * CGFloat(cos(2 * .pi * phase.fraction))   // where the shadow edge crosses the equator
+        let t = s * r * CGFloat(cos(2 * .pi * phase.fraction))  // where the shadow edge crosses the equator
         var p = Path()
         p.move(to: CGPoint(x: c.x, y: c.y - r))
-        p.addCurve(to: CGPoint(x: c.x + s * r, y: c.y),
-                   control1: CGPoint(x: c.x + k * s * r, y: c.y - r), control2: CGPoint(x: c.x + s * r, y: c.y - k * r))
-        p.addCurve(to: CGPoint(x: c.x, y: c.y + r),
-                   control1: CGPoint(x: c.x + s * r, y: c.y + k * r), control2: CGPoint(x: c.x + k * s * r, y: c.y + r))
-        p.addCurve(to: CGPoint(x: c.x + t, y: c.y),
-                   control1: CGPoint(x: c.x + k * t, y: c.y + r), control2: CGPoint(x: c.x + t, y: c.y + k * r))
-        p.addCurve(to: CGPoint(x: c.x, y: c.y - r),
-                   control1: CGPoint(x: c.x + t, y: c.y - k * r), control2: CGPoint(x: c.x + k * t, y: c.y - r))
+        p.addCurve(
+            to: CGPoint(x: c.x + s * r, y: c.y),
+            control1: CGPoint(x: c.x + k * s * r, y: c.y - r), control2: CGPoint(x: c.x + s * r, y: c.y - k * r))
+        p.addCurve(
+            to: CGPoint(x: c.x, y: c.y + r),
+            control1: CGPoint(x: c.x + s * r, y: c.y + k * r), control2: CGPoint(x: c.x + k * s * r, y: c.y + r))
+        p.addCurve(
+            to: CGPoint(x: c.x + t, y: c.y),
+            control1: CGPoint(x: c.x + k * t, y: c.y + r), control2: CGPoint(x: c.x + t, y: c.y + k * r))
+        p.addCurve(
+            to: CGPoint(x: c.x, y: c.y - r),
+            control1: CGPoint(x: c.x + t, y: c.y - k * r), control2: CGPoint(x: c.x + k * t, y: c.y - r))
         p.closeSubpath()
         return p
     }
@@ -240,8 +260,9 @@ enum MoonDrawing {
         let disc = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
         ctx.drawLayer { glow in
             glow.addFilter(.blur(radius: r * 0.9))
-            glow.fill(Path(ellipseIn: disc.insetBy(dx: -r * 0.6, dy: -r * 0.6)),
-                      with: .color(lit.opacity(0.18 + 0.3 * phase.illumination)))
+            glow.fill(
+                Path(ellipseIn: disc.insetBy(dx: -r * 0.6, dy: -r * 0.6)),
+                with: .color(lit.opacity(0.18 + 0.3 * phase.illumination)))
         }
         ctx.fill(Path(ellipseIn: disc), with: .color(Color(red: 0.22, green: 0.23, blue: 0.38).opacity(0.85)))
         ctx.fill(litPath(center: c, radius: r, phase: phase), with: .color(lit))
@@ -255,8 +276,9 @@ struct NightSky: View {
     var body: some View {
         Canvas { ctx, size in
             Stars.draw(in: &ctx, size: CGSize(width: size.width, height: size.height * 0.55), opacity: 0.7)
-            MoonDrawing.draw(in: &ctx, center: CGPoint(x: size.width * 0.8, y: size.height * 0.1),
-                             radius: 22, phase: moon)
+            MoonDrawing.draw(
+                in: &ctx, center: CGPoint(x: size.width * 0.8, y: size.height * 0.1),
+                radius: 22, phase: moon)
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)

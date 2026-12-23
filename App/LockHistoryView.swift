@@ -7,10 +7,13 @@ struct LockHistoryView: View {
     var body: some View {
         List {
             if model.history.isEmpty {
-                ContentUnavailableView("No locks yet", systemImage: "moon.zzz",
-                                       description: Text("Every lock shows up here, even 15-minute ones."
-                                                         + (model.historyNote.map { "\n\n" + $0 } ?? "")))
-                    .listRowBackground(Color.clear)
+                ContentUnavailableView(
+                    "No locks yet", systemImage: "moon.zzz",
+                    description: Text(
+                        "Every lock shows up here, even 15-minute ones."
+                            + (model.historyNote.map { "\n\n" + $0 } ?? ""))
+                )
+                .listRowBackground(Color.clear)
             } else {
                 Section {
                     HistoryTotals(records: model.history)
@@ -187,32 +190,40 @@ extension LockRecord.Ending {
 }
 
 #if DEBUG
-extension LockRecord {
-    /// Sample history for the screenshot demo.
-    static func demo() -> [LockRecord] {
-        let cal = Calendar.current
-        func at(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Date {
-            let day = cal.date(byAdding: .day, value: -daysAgo, to: cal.startOfDay(for: Date())) ?? Date()
-            return cal.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
+    extension LockRecord {
+        /// Sample history for the screenshot demo.
+        static func demo() -> [LockRecord] {
+            let cal = Calendar.current
+            func at(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Date {
+                let day = cal.date(byAdding: .day, value: -daysAgo, to: cal.startOfDay(for: Date())) ?? Date()
+                return cal.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
+            }
+            return [
+                LockRecord(
+                    start: at(4, 22, 30), plannedEnd: at(3, 7, 0), end: at(3, 7, 12),
+                    source: .bedtime, ending: .morningScan, countedNight: true),
+                LockRecord(
+                    start: at(3, 23, 2), plannedEnd: at(2, 7, 0), end: at(2, 1, 15),
+                    source: .tag, ending: .tag),
+                LockRecord(
+                    start: at(2, 16, 5), plannedEnd: at(2, 16, 50), end: at(2, 16, 50),
+                    source: .app, ending: .finished),
+                LockRecord(
+                    start: at(2, 22, 30), plannedEnd: at(1, 7, 0), end: at(1, 7, 0),
+                    source: .bedtime, ending: .finished, countedNight: true),
+                LockRecord(
+                    start: at(1, 13, 40), plannedEnd: at(1, 14, 10), end: at(1, 13, 58),
+                    source: .app, ending: .hold),
+                LockRecord(
+                    start: at(1, 22, 30), plannedEnd: at(0, 7, 0), end: at(0, 7, 0),
+                    source: .focus, ending: .finished, countedNight: true),
+                LockRecord(
+                    start: at(0, 14, 10), plannedEnd: at(0, 14, 25), end: at(0, 14, 25),
+                    source: .shortcut, ending: .finished),
+                LockRecord(
+                    start: at(0, 18, 30), plannedEnd: at(0, 18, 45), end: at(0, 18, 45),
+                    source: .tag, ending: .finished),
+            ]
         }
-        return [
-            LockRecord(start: at(4, 22, 30), plannedEnd: at(3, 7, 0), end: at(3, 7, 12),
-                       source: .bedtime, ending: .morningScan, countedNight: true),
-            LockRecord(start: at(3, 23, 2), plannedEnd: at(2, 7, 0), end: at(2, 1, 15),
-                       source: .tag, ending: .tag),
-            LockRecord(start: at(2, 16, 5), plannedEnd: at(2, 16, 50), end: at(2, 16, 50),
-                       source: .app, ending: .finished),
-            LockRecord(start: at(2, 22, 30), plannedEnd: at(1, 7, 0), end: at(1, 7, 0),
-                       source: .bedtime, ending: .finished, countedNight: true),
-            LockRecord(start: at(1, 13, 40), plannedEnd: at(1, 14, 10), end: at(1, 13, 58),
-                       source: .app, ending: .hold),
-            LockRecord(start: at(1, 22, 30), plannedEnd: at(0, 7, 0), end: at(0, 7, 0),
-                       source: .focus, ending: .finished, countedNight: true),
-            LockRecord(start: at(0, 14, 10), plannedEnd: at(0, 14, 25), end: at(0, 14, 25),
-                       source: .shortcut, ending: .finished),
-            LockRecord(start: at(0, 18, 30), plannedEnd: at(0, 18, 45), end: at(0, 18, 45),
-                       source: .tag, ending: .finished),
-        ]
     }
-}
 #endif

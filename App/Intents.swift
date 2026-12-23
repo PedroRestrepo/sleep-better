@@ -67,7 +67,11 @@ struct NightlockFocusFilter: SetFocusFilterIntent {
 
 struct NightlockShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: LockAppsIntent(), phrases: ["Lock my apps with \(.applicationName)"], shortTitle: "Lock Apps", systemImageName: "moon.fill")
-        AppShortcut(intent: ToggleLockIntent(), phrases: ["Toggle \(.applicationName)"], shortTitle: "Toggle Lock", systemImageName: "lock.rotation")
+        AppShortcut(
+            intent: LockAppsIntent(), phrases: ["Lock my apps with \(.applicationName)"], shortTitle: "Lock Apps",
+            systemImageName: "moon.fill")
+        AppShortcut(
+            intent: ToggleLockIntent(), phrases: ["Toggle \(.applicationName)"], shortTitle: "Toggle Lock",
+            systemImageName: "lock.rotation")
     }
 }

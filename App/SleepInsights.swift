@@ -3,8 +3,8 @@ import HealthKit
 
 /// One night of sleep from Apple Health, matched against Nightlock's lock history.
 struct SleepNight: Identifiable {
-    let id: String          // LockEngine.nightKey
-    let evening: Date       // noon on the day the night starts
+    let id: String  // LockEngine.nightKey
+    let evening: Date  // noon on the day the night starts
     let asleep: TimeInterval
     let fellAsleep: Date
     let guarded: Bool
@@ -18,7 +18,7 @@ struct SleepReport {
     static let minimumNights = 3
     static let windowDays = 60
 
-    let nights: [SleepNight]   // oldest first
+    let nights: [SleepNight]  // oldest first
 
     var guarded: [SleepNight] { nights.filter(\.guarded) }
     var other: [SleepNight] { nights.filter { !$0.guarded } }
@@ -86,7 +86,7 @@ enum SleepAnalysis {
         var byNight: [String: [Sample]] = [:]
         for s in samples where s.end > s.start {
             let hour = cal.component(.hour, from: s.start)
-            if (12..<18).contains(hour) { continue }   // afternoon naps
+            if (12..<18).contains(hour) { continue }  // afternoon naps
             byNight[LockEngine.nightKey(for: s.start), default: []].append(s)
         }
         return byNight.compactMap { key, list -> SleepNight? in
@@ -99,8 +99,9 @@ enum SleepAnalysis {
             guard total >= minimumSleep, let first = intervals.first else { return nil }
             let evening = cal.startOfDay(for: first.start.addingTimeInterval(-12 * 3600))
                 .addingTimeInterval(12 * 3600)
-            return SleepNight(id: key, evening: evening, asleep: total,
-                              fellAsleep: first.start, guarded: guarded.contains(key))
+            return SleepNight(
+                id: key, evening: evening, asleep: total,
+                fellAsleep: first.start, guarded: guarded.contains(key))
         }
         .sorted { $0.evening < $1.evening }
     }
@@ -142,21 +143,22 @@ enum SleepInsights {
     }
 
     #if DEBUG
-    /// Fake history for screenshots: guarded nights run ~50 minutes longer.
-    static func demoReport() -> SleepReport {
-        let cal = Calendar.current
-        let nights: [SleepNight] = (1...21).reversed().map { daysAgo in
-            let day = cal.date(byAdding: .day, value: -daysAgo, to: Date()) ?? Date()
-            let evening = cal.startOfDay(for: day).addingTimeInterval(12 * 3600)
-            let guarded = daysAgo <= 6 || daysAgo % 3 == 0
-            let wobble = Double((daysAgo * 37) % 25) * 60
-            let asleep = (guarded ? 7.6 * 3600 : 6.75 * 3600) + wobble
-            let bed = guarded ? 10.9 * 3600 : 11.6 * 3600   // after noon
-            return SleepNight(id: LockEngine.nightKey(for: evening.addingTimeInterval(bed)),
-                              evening: evening, asleep: asleep,
-                              fellAsleep: evening.addingTimeInterval(bed + wobble / 2), guarded: guarded)
+        /// Fake history for screenshots: guarded nights run ~50 minutes longer.
+        static func demoReport() -> SleepReport {
+            let cal = Calendar.current
+            let nights: [SleepNight] = (1...21).reversed().map { daysAgo in
+                let day = cal.date(byAdding: .day, value: -daysAgo, to: Date()) ?? Date()
+                let evening = cal.startOfDay(for: day).addingTimeInterval(12 * 3600)
+                let guarded = daysAgo <= 6 || daysAgo % 3 == 0
+                let wobble = Double((daysAgo * 37) % 25) * 60
+                let asleep = (guarded ? 7.6 * 3600 : 6.75 * 3600) + wobble
+                let bed = guarded ? 10.9 * 3600 : 11.6 * 3600  // after noon
+                return SleepNight(
+                    id: LockEngine.nightKey(for: evening.addingTimeInterval(bed)),
+                    evening: evening, asleep: asleep,
+                    fellAsleep: evening.addingTimeInterval(bed + wobble / 2), guarded: guarded)
+            }
+            return SleepReport(nights: nights)
         }
-        return SleepReport(nights: nights)
-    }
     #endif
 }
