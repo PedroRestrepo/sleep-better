@@ -5,6 +5,11 @@ App Store versions are noted in brackets.
 
 ## 2026-12-22
 
+- **Code quality tooling** (D18): swift-format, SwiftLint, `scripts/check.sh`, pre-commit hook,
+  29 unit tests, GitHub Actions CI, optional Muter mutation testing, Swift 6 strict mode with
+  warnings as errors, `REVIEW.md`. Whole codebase formatted once.
+- **No analytics SDK** (D17); opt-in option added to the backlog.
+- **Backlog** moved to the GitHub project board.
 - **Engineering docs** added in `docs/engineering/`, plus `CLAUDE.md` with the rule to keep
   them current on every change.
 - **Sky follows the real sun and moon** (D16). Positions from the time zone's reference city;

@@ -17,6 +17,11 @@ project. With **every** code change, in the same commit:
 
 ## Working rules
 
+- Run `scripts/check.sh --fix` before committing; it must pass (CI runs `scripts/check.sh`).
+- Logic changes need tests in `NightlockTests/`; review against `REVIEW.md`.
+- Backlog: GitHub project https://github.com/users/PedroRestrepo/projects/6 (`gh project item-list 6 --owner PedroRestrepo`).
+  Move cards as work starts/finishes; add new ideas there instead of only mentioning them.
+
 - Run `xcodegen generate` after adding or removing files; the `.xcodeproj` is committed.
 - Check builds with the commands in `docs/engineering/07-build-and-release.md`.
 - Commit and push every change to `origin` (the owner wants everything in the repo).

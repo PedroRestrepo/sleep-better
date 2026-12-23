@@ -92,3 +92,21 @@ for the sun and moon to be in the right place.
 *Why 3:* accurate to minutes for most people (Calgary uses Edmonton), no prompt, nothing
 stored or sent. Positions use a low-precision ephemeris (≈1°), plenty for a drawing.
 Lupita and the copy still follow the user's schedule (D14); only the picture is astronomical.
+
+### D17. No third-party analytics SDK (for now)
+*Context:* asked whether to add Mixpanel, as one would in a React app.
+*Considered:* Mixpanel; TelemetryDeck (privacy-focused); App Store Connect analytics + Xcode
+Organizer only.
+*Why:* "nothing leaves your phone" is part of the product, and the privacy policy and App Store
+label say no data is collected. The built-in Apple tools give installs, retention and crashes
+without an SDK. An opt-in "Help improve Nightlock" toggle is on the backlog to revisit.
+
+### D18. Quality tooling: Apple-first, minimal
+*Decision:* swift-format (bundled with Xcode) for formatting, SwiftLint for lint, Swift Testing
+for tests, Swift 6 strict mode with warnings as errors, a plain shell script + git hook instead
+of a task runner, GitHub Actions for CI, Muter as optional mutation testing.
+*Considered:* SwiftFormat (more rules, extra install), XCTest (older API), Danger/fastlane
+(overkill for one developer), running SwiftLint as an Xcode build phase (slows every build,
+needs plugin trust). *Why:* fewest moving parts that still catch real problems.
+*Note:* the Swift 6 migration surfaced a real ordering issue in the NFC scanner (a late
+"session closed" callback could race a successful read), fixed in the same change.

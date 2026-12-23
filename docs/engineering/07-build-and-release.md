@@ -56,15 +56,14 @@ Family Controls; Xcode registers them on first run. Wi-Fi debugging works after 
 
 ## Verifying changes
 
-There's no test target yet. What's been done so far:
-- Build for device and simulator with no warnings after every change.
-- Logic changes (history, lock lifecycle) checked with a temporary self-test calling the real
-  `LockEngine` in the simulator, removed before committing.
-- UI changes checked with demo-mode screenshots at several `NIGHTLOCK_TIME`s.
-- Things only a real phone can check: shields, schedules firing, NFC, Live Activity, Focus.
+```bash
+scripts/check.sh
+```
 
-Adding a unit test target for `LockEngine` (with an injectable defaults suite and clock) and
-`DayCycle`/`Sky` is the most valuable next step for safety.
+Formatting, lint, unit tests on a simulator, and a device build. Details in
+[Code quality](08-code-quality.md). Beyond that:
+- UI changes: demo-mode screenshots at several `NIGHTLOCK_TIME`s.
+- Things only a real phone can check: shields, schedules firing, NFC, Live Activity, Focus.
 
 ## TestFlight and App Store
 
