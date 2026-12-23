@@ -19,7 +19,7 @@ struct SkyPalette {
     ]
 
     static func at(_ sky: Sky) -> SkyPalette {
-        let alt = min(max(sky.sun.altitude, keys.first!.alt), keys.last!.alt)
+        let alt = min(max(sky.sun.altitude, keys[0].alt), keys[keys.count - 1].alt)
         var i = 0
         while i < keys.count - 2 && keys[i + 1].alt < alt { i += 1 }
         let a = keys[i], b = keys[i + 1]

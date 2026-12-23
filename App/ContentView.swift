@@ -199,6 +199,72 @@ struct ContentView: View {
         }
     }
 
+    private func hero(width: CGFloat, height: CGFloat, topInset: CGFloat) -> some View {
+        TimelineView(.periodic(from: .now, by: 60)) { _ in
+            let cycle = model.dayCycle
+            let g = greeting(cycle)
+            // Scrolls with the list; stretches when pulled down.
+            SkyCard(sky: Sky(date: model.now),
+                    title: g.title, subtitle: g.subtitle, lupita: g.image,
+                    hero: true, height: height + max(0, heroOffset), topInset: topInset)
+                .frame(width: width)
+                .offset(y: min(0, heroOffset))
+        }
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(Color.black)
+    }
+
+    private func heroOverlay(height: CGFloat, topInset: CGFloat) -> some View {
+        // Once the sky has scrolled away, a slim bar keeps the status in view.
+        let fade = min(1, max(0, (-heroOffset - (height - topInset - 150)) / 70))
+        return ZStack(alignment: .topTrailing) {
+            if fade > 0 {
+                TimelineView(.periodic(from: .now, by: 60)) { _ in
+                    let g = greeting(model.dayCycle)
+                    StickyStatusBar(title: g.title, subtitle: g.subtitle, image: g.image,
+                                    palette: SkyPalette.at(Sky(date: model.now)), topInset: topInset)
+                }
+                .opacity(fade)
+            }
+            Button { showSettings = true } label: {
+                Image(systemName: "gearshape")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 38, height: 38)
+                    .background(.ultraThinMaterial, in: Circle())
+            }
+            .accessibilityLabel("Settings")
+            .padding(.top, topInset + 2)
+            .padding(.trailing, 16)
+            // Rides up with the sky, then settles into the bar.
+            .offset(y: fade > 0 ? 0 : min(0, heroOffset))
+            .opacity(fade > 0 || heroOffset > -(topInset + 40) ? 1 : 0)
+        }
+        .frame(maxWidth: .infinity, alignment: .topTrailing)
+    }
+
+    private var lockSection: some View {
+        Section {
+            Button {
+                Task { await model.lockWithTag() }
+            } label: {
+                Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                    .foregroundStyle(.white)
+            }
+            .listRowBackground(lockDisabled ? Color.secondary.opacity(0.3) : Color.accentColor)
+            .disabled(lockDisabled)
+        } footer: {
+            if model.selectionSummary == "None selected" {
+                Text("Choose at least one app to block.")
+            } else if !model.canLockManually {
+                Text("Strict mode needs a paired NFC tag. Pair one in Settings, or switch to Flexible.")
+            }
+        }
+    }
+
     private func setupList(width: CGFloat, topInset: CGFloat) -> some View {
         let heroHeight = topInset + 340
         return Form {
@@ -306,92 +372,13 @@ struct ContentView: View {
                 Text("Tonight")
             }
 
-            Section {
-                Button {
-                    Task { await model.lockWithTag() }
-                } label: {
-                    Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                        .foregroundStyle(.white)
-                }
-                .listRowBackground(lockDisabled ? Color.secondary.opacity(0.3) : Color.accentColor)
-                .disabled(lockDisabled)
-            } footer: {
-                if model.selectionSummary == "None selected" {
-                    Text("Choose at least one app to block.")
-                } else if !model.canLockManually {
-                    Text("Strict mode needs a paired NFC tag. Pair one in Settings, or switch to Flexible.")
-                }
-            }
+            lockSection
         }
         .scrollContentBackground(.hidden)
         .contentMargins(.top, 0, for: .scrollContent)
         .listSectionSpacing(.compact)
-        .background(alignment: .top) {
-            TimelineView(.periodic(from: .now, by: 60)) { _ in
-                let cycle = model.dayCycle
-                let g = greeting(cycle)
-                // Scrolls with the list; stretches when pulled down.
-                SkyCard(sky: Sky(date: model.now),
-                        title: g.title, subtitle: g.subtitle, lupita: g.image,
-                        hero: true, height: heroHeight + max(0, heroOffset), topInset: topInset)
-                    .frame(width: width)
-                    .offset(y: min(0, heroOffset))
-            }
-            .frame(maxHeight: .infinity, alignment: .top)
-            .background(Color.black)
-        }
-        .overlay(alignment: .top) {
-            // Once the sky has scrolled away, a slim bar keeps the status in view.
-            let fade = min(1, max(0, (-heroOffset - (heroHeight - topInset - 150)) / 70))
-            ZStack(alignment: .topTrailing) {
-                if fade > 0 {
-                    TimelineView(.periodic(from: .now, by: 60)) { _ in
-                        let cycle = model.dayCycle
-                        let g = greeting(cycle)
-                        let sky = SkyPalette.at(Sky(date: model.now))
-                        HStack(spacing: 10) {
-                            Image(g.image).resizable().scaledToFit().frame(width: 40, height: 40)
-                            VStack(alignment: .leading, spacing: 1) {
-                                Text(g.title).font(.subheadline.weight(.semibold))
-                                Text(g.subtitle).font(.caption).foregroundStyle(.white.opacity(0.75))
-                                    .lineLimit(1)
-                            }
-                            .foregroundStyle(.white)
-                            Spacer(minLength: 54)
-                        }
-                        .padding(.leading, 16)
-                        .padding(.top, topInset)
-                        .padding(.bottom, 8)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background {
-                            LinearGradient(colors: [sky.top, sky.bottom], startPoint: .top, endPoint: .bottom)
-                                .overlay(Color.black.opacity(0.35))
-                                .shadow(color: .black.opacity(0.6), radius: 10, y: 4)
-                                .ignoresSafeArea()
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    .opacity(fade)
-                }
-                Button { showSettings = true } label: {
-                    Image(systemName: "gearshape")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .frame(width: 38, height: 38)
-                        .background(.ultraThinMaterial, in: Circle())
-                }
-                .accessibilityLabel("Settings")
-                .padding(.top, topInset + 2)
-                .padding(.trailing, 16)
-                // Rides up with the sky, then settles into the bar.
-                .offset(y: fade > 0 ? 0 : min(0, heroOffset))
-                .opacity(fade > 0 || heroOffset > -(topInset + 40) ? 1 : 0)
-            }
-            .frame(maxWidth: .infinity, alignment: .topTrailing)
-        }
+        .background(alignment: .top) { hero(width: width, height: heroHeight, topInset: topInset) }
+        .overlay(alignment: .top) { heroOverlay(height: heroHeight, topInset: topInset) }
     }
 
     private var lockDisabled: Bool {
@@ -414,6 +401,39 @@ struct ContentView: View {
 }
 
 /// Big streak number plus a 7-night strip.
+/// The slim bar that keeps the status in view once the sky has scrolled away.
+private struct StickyStatusBar: View {
+    let title: String
+    let subtitle: String
+    let image: String
+    let palette: SkyPalette
+    let topInset: CGFloat
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(image).resizable().scaledToFit().frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(subtitle).font(.caption).foregroundStyle(.white.opacity(0.75))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(.white)
+            Spacer(minLength: 54)
+        }
+        .padding(.leading, 16)
+        .padding(.top, topInset)
+        .padding(.bottom, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            LinearGradient(colors: [palette.top, palette.bottom], startPoint: .top, endPoint: .bottom)
+                .overlay(Color.black.opacity(0.35))
+                .shadow(color: .black.opacity(0.6), radius: 10, y: 4)
+                .ignoresSafeArea()
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 private struct StreakCard: View {
     let streak: Int
     let best: Int

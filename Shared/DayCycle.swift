@@ -148,6 +148,7 @@ struct Sky {
         asin(sin(b) * cos(obliquity) + cos(b) * sin(obliquity) * sin(l))
     }
 
+    // swiftlint:disable:next function_parameter_count
     private static func horizontal(_ ra: Double, _ dec: Double, _ d: Double, _ lat: Double, _ lng: Double,
                                    refraction: Bool) -> Position {
         let phi = rad * lat

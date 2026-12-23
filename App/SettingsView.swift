@@ -275,8 +275,10 @@ private struct FocusGuide: View {
                 Text("Works with any Focus, and with Sleep Focus turning on from your Health sleep schedule. In Strict mode, turning the Focus off early doesn't unlock; in Flexible mode it does.")
             }
             Section {
-                Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
-                    Label("Open Settings", systemImage: "arrow.up.forward.app")
+                if let settings = URL(string: UIApplication.openSettingsURLString) {
+                    Link(destination: settings) {
+                        Label("Open Settings", systemImage: "arrow.up.forward.app")
+                    }
                 }
             }
         }
@@ -402,4 +404,3 @@ struct DurationPicker: View {
         minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h"
     }
 }
-
