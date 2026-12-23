@@ -5,6 +5,9 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **"Unlock anyway after" removed** (D23): the morning gate always gives up after 2 hours.
+- **`Settings.changed` analytics event**: which setting changed and its new value, when the
+  user opted in. 3 tests (61 total). Privacy policy updated.
 - **Settings wording pass**: shorter labels and one-line notes; "tag" everywhere (no
   "sticker"); headers read into their options ("Each lock lasts… until you wake up").
 - **Settings redesign** (D22): main list of five groups (Your night, Locking rules, NFC tag,

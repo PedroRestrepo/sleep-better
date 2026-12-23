@@ -52,3 +52,31 @@ struct AnalyticsTests {
         #expect(recorder.events.filter { $0.0 == "Settings.snapshot" }.count == 2)
     }
 }
+
+@Suite("Analytics: settings changes")
+@MainActor
+struct SettingsChangeTests {
+    @Test func onlyChangedSettingsAreReported() {
+        let old = ["earlyUnlock": "strict", "windDown": "false", "health": "true"]
+        let new = ["earlyUnlock": "flexible", "windDown": "true", "health": "true"]
+        let changes = Analytics.changes(from: old, to: new)
+        #expect(changes.map(\.0) == ["earlyUnlock", "windDown"])
+        #expect(changes.map(\.1) == ["flexible", "true"])
+    }
+
+    @Test func noChangeSendsNothing() {
+        let same = ["earlyUnlock": "strict"]
+        #expect(Analytics.changes(from: same, to: same).isEmpty)
+    }
+
+    @Test func changesAreSentOnlyWhenOptedIn() {
+        let defaults = UserDefaults(suiteName: "nightlock.changes.\(UUID().uuidString)") ?? .standard
+        var sent: [[String: String]] = []
+        let analytics = Analytics(defaults: defaults) { _, params in sent.append(params) }
+        analytics.sendChanges(from: ["a": "1"], to: ["a": "2"])
+        #expect(sent.isEmpty)
+        analytics.setEnabled(true)
+        analytics.sendChanges(from: ["a": "1"], to: ["a": "2"])
+        #expect(sent.last == ["setting": "a", "value": "2"])
+    }
+}

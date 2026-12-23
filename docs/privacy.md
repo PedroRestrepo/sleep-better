@@ -1,6 +1,6 @@
 # Nightlock Privacy Policy
 
-_Last updated: December 22, 2026 (added the optional "Help improve Nightlock" setting)_
+_Last updated: December 23, 2026 (usage stats also note when a setting changes)_
 
 Nightlock is a bedtime app blocker. It is built to work entirely on your iPhone.
 
@@ -42,8 +42,9 @@ are used and where people get stuck.
 
 What is sent:
 - **Events:** that a lock started (and whether by tag, button, Shortcut or Focus), that a lock was unlocked
-  early (and how), that a morning lock was finished (tag or hold), and once a day which features are turned on
-  (for example Strict or Flexible mode, bedtime schedule on or off).
+  early (and how), that a morning lock was finished (tag or hold), once a day which features are turned on
+  (for example Strict or Flexible mode, bedtime schedule on or off), and when you change one of those settings
+  (which setting and its new value, like "Flexible mode" or "8 hr sleep goal"). Never the times you pick.
 - **Added automatically by TelemetryDeck:** app version, device model, iOS version, language and region,
   time zone, day and hour, screen size and accessibility settings, and an anonymous identifier that is
   hashed on your iPhone before it's sent, so it can't be turned back into a device ID.

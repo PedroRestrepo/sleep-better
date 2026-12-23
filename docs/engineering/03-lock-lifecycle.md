@@ -43,7 +43,8 @@ All manual paths go through `lock(source:)` → `startLock(from:opensAt:until:so
    (`afterDuration`), but never less than 16 minutes because **DeviceActivity rejects
    intervals under 15 minutes**.
 3. Morning gate on (and a tag paired, and `atTime` mode): `gateOpensAt` = wake-up,
-   `lockedUntil` = wake-up + `morningGateMinutes` (default 2 h safety net).
+   `lockedUntil` = wake-up + `morningGateMinutes`: always 2 h now (a safety net; it used to be
+   a setting, removed in D23).
 4. Write state, `applyShields()`, open or extend the history record.
 5. Register a one-off `DeviceActivitySchedule` named `nightlock.session` from now to the end,
    so the Monitor extension gets `intervalDidEnd` and unlocks even if the app is dead.

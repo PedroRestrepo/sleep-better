@@ -281,12 +281,6 @@ private struct RulesSettings: View {
             Toggle("Scan tag to start the day", isOn: $model.morningGate)
                 .disabled(!model.tagPaired)
             if model.morningGate && model.tagPaired {
-                Picker("Unlock anyway after", selection: $model.morningGateMinutes) {
-                    Text("30 min").tag(30)
-                    Text("1 hour").tag(60)
-                    Text("2 hours").tag(120)
-                    Text("3 hours").tag(180)
-                }
                 Toggle("Allow hold to unlock", isOn: $model.morningHoldUnlock)
             }
         } header: {
@@ -294,7 +288,7 @@ private struct RulesSettings: View {
         } footer: {
             Text(
                 model.tagPaired
-                    ? "At wake-up time, apps stay locked until you scan your tag. Keep it out of the bedroom."
+                    ? "At wake-up time, apps stay locked until you scan your tag (at most 2 hours). Keep it out of the bedroom."
                     : "Pair a tag to use this."
             )
         }
@@ -510,7 +504,6 @@ private struct SaveOnChangeMore: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onChange(of: model.morningGate) { model.saveSettings() }
-            .onChange(of: model.morningGateMinutes) { model.saveSettings() }
             .onChange(of: model.morningHoldUnlock) { model.saveSettings() }
             .onChange(of: model.sleepGoalMinutes) { model.saveSettings() }
             .onChange(of: model.windDownEnabled) { model.saveSettings() }

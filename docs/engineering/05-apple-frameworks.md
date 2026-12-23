@@ -120,7 +120,11 @@ Only the app target links it; extensions don't, so `Shared/` can't import it.
   requests at all.
 - **Events** (all `Analytics.Event`): `Analytics.optedIn`, `Lock.started` (source),
   `Lock.unlockedEarly` (via), `Lock.morningFinished` (via), `Settings.snapshot` (which features
-  are on, once a day). Sent from `AppModel` and the App Intents. Locks started by the nightly
+  are on, once a day), `Settings.changed` (`setting` + new `value`, one event per changed
+  setting). Sent from `AppModel` and the App Intents. `Settings.changed` works by diffing:
+  `AppModel.reportSettingsChanges()` compares `settingsSnapshot` with the last reported one
+  after every save (`Analytics.changes(from:to:)`, tested in `SettingsChangeTests`). The
+  snapshot holds switches, modes and durations, never clock times. Locks started by the nightly
   schedule happen in the Monitor extension and aren't reported.
 - **Automatic data** from the SDK: app/OS version, device model, locale, time zone, calendar
   context, accessibility and display settings, a session ID, and a user ID that is the

@@ -147,3 +147,11 @@ disclosure groups; an iOS Settings-style main list that pushes one page per grou
 *Why pages:* each page has a few related controls, the main list shows current values at a
 glance, wake-up is set once, and the home screen can open a page directly. Cost: one more
 tap to reach a setting; the Tonight rows on the home screen cover the common ones.
+
+### D23. Remove "Unlock anyway after" from Settings
+*Context:* asked to drop settings that confuse more than they help.
+*Considered:* keeping the 30 min–3 h choice; fixing it at 2 hours.
+*Why fixed at 2 hours:* it's a safety net (a lost tag can't lock you out all day) that almost
+nobody needs to tune, and it added a row to an already busy Mornings section. The footer now
+says "at most 2 hours". The other settings each change something users notice, so they stay.
+The engine key is kept (always 120) so nothing about lock timing changes.

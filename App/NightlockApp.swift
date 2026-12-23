@@ -40,7 +40,6 @@ final class AppModel: ObservableObject {
     @Published var week: [NightDay] = []
     @Published var gateOpensAt: Date?
     @Published var morningGate: Bool
-    @Published var morningGateMinutes: Int
     @Published var morningHoldUnlock: Bool
     @Published var blockMode: BlockMode
     @Published var allowSelection: FamilyActivitySelection
@@ -77,7 +76,6 @@ final class AppModel: ObservableObject {
         lockedUntil = e.isLocked ? e.lockedUntil : nil
         gateOpensAt = e.isLocked ? e.gateOpensAt : nil
         morningGate = e.morningGate
-        morningGateMinutes = e.morningGateMinutes
         morningHoldUnlock = e.morningHoldUnlock
         blockMode = e.blockMode
         allowSelection = e.allowSelection
@@ -87,6 +85,7 @@ final class AppModel: ObservableObject {
         sleepGoalMinutes = e.sleepGoalMinutes
         morningSummary = e.morningSummary
         loadStreak()
+        reportedSettings = settingsSnapshot
         #if DEBUG
             if let demo = ProcessInfo.processInfo.environment["NIGHTLOCK_DEMO"] { applyDemo(demo) }
         #endif
@@ -256,12 +255,14 @@ final class AppModel: ObservableObject {
         bedtimeReminder = on
         BedtimeReminder.setEnabled(on)
         rescheduleReminders()
+        reportSettingsChanges()
     }
 
     func setBedtimeReminderLead(_ minutes: Int) {
         bedtimeReminderLead = minutes
         BedtimeReminder.setLead(minutes)
         rescheduleReminders()
+        reportSettingsChanges()
     }
 
     /// Bedtime in minutes after midnight: the schedule's if it's on, else the sleep goal's.
@@ -291,7 +292,19 @@ final class AppModel: ObservableObject {
         if enabled { Analytics.shared.sendSettingsSnapshotIfDue(settingsSnapshot) }
     }
 
-    /// Which features are on. Settings only: no app names, times or tag IDs.
+    /// The settings as last reported, to tell which one changed.
+    private var reportedSettings: [String: String] = [:]
+
+    /// Sends a `Settings.changed` event for each setting changed since the last call
+    /// (only if the user opted in to analytics).
+    func reportSettingsChanges() {
+        if demoScreen != nil { return }
+        let now = settingsSnapshot
+        Analytics.shared.sendChanges(from: reportedSettings, to: now)
+        reportedSettings = now
+    }
+
+    /// Which features are on. Settings only: no app names, clock times or tag IDs.
     var settingsSnapshot: [String: String] {
         [
             "earlyUnlock": earlyUnlock.rawValue,
@@ -305,6 +318,10 @@ final class AppModel: ObservableObject {
             "preventDeletion": String(preventDeletion),
             "health": String(healthEnabled),
             "bedtimeReminder": String(bedtimeReminder),
+            "bedtimeReminderLead": String(bedtimeReminderLead),
+            "sleepGoalMinutes": String(sleepGoalMinutes),
+            "windDownMinutes": String(windDownMinutes),
+            "lockDurationMinutes": String(durationMinutes),
         ]
     }
 
@@ -365,12 +382,14 @@ final class AppModel: ObservableObject {
         } catch {
             message = "Couldn't connect to Apple Health: \(error.localizedDescription)"
         }
+        reportSettingsChanges()
     }
 
     func disconnectHealth() {
         healthEnabled = false
         UserDefaults.standard.set(false, forKey: "healthEnabled")
         sleepReport = nil
+        reportSettingsChanges()
     }
 
     func loadSleep() async {
@@ -402,7 +421,9 @@ final class AppModel: ObservableObject {
         engine.earlyUnlock = earlyUnlock
         engine.preventDeletion = preventDeletion
         engine.morningGate = morningGate
-        engine.morningGateMinutes = morningGateMinutes
+        // No longer a setting (it confused more than it helped): the morning gate always
+        // gives up 2 hours after wake-up.
+        engine.morningGateMinutes = 120
         engine.morningHoldUnlock = morningHoldUnlock
         engine.blockMode = blockMode
         engine.allowSelection = allowSelection
@@ -416,6 +437,7 @@ final class AppModel: ObservableObject {
         engine.bedtimeMinute = b.minute ?? 30
         engine.bedtimeEnabled = bedtimeEnabled
         rescheduleReminders()
+        reportSettingsChanges()
         do {
             try engine.applyBedtimeSchedule()
         } catch {

@@ -21,6 +21,7 @@ final class Analytics {
         case unlockedEarly = "Lock.unlockedEarly"  // via: tag, hold
         case morningFinished = "Lock.morningFinished"  // via: tag, hold
         case settingsSnapshot = "Settings.snapshot"  // once a day: which features are on
+        case settingChanged = "Settings.changed"  // setting: name, value: new value
     }
 
     private enum Key {
@@ -85,5 +86,17 @@ final class Analytics {
         if let last = defaults.object(forKey: Key.lastSnapshot) as? Date, last >= today { return }
         defaults.set(today, forKey: Key.lastSnapshot)
         send(.settingsSnapshot, settings)
+    }
+
+    /// Sends one `Settings.changed` event per setting that differs between two snapshots.
+    func sendChanges(from old: [String: String], to new: [String: String]) {
+        for (setting, value) in Self.changes(from: old, to: new) {
+            send(.settingChanged, ["setting": setting, "value": value])
+        }
+    }
+
+    /// The settings whose value differs, sorted by name (so events go out in a stable order).
+    nonisolated static func changes(from old: [String: String], to new: [String: String]) -> [(String, String)] {
+        new.filter { old[$0.key] != $0.value }.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
     }
 }
