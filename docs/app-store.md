@@ -44,6 +44,11 @@ STRICT OR FLEXIBLE
 • Strict: only your paired NFC sticker can unlock early
 • Flexible: no tag needed; hold for 5 seconds to unlock early
 
+SEE IF IT WORKS
+• Connect Apple Health and Nightlock compares your sleep on guarded nights with every other night
+• "+52 min of sleep on guarded nights": proof, not just a streak
+• Read-only, and your sleep data never leaves your iPhone
+
 BUILD THE HABIT
 • Bedtime schedule: lock automatically every night
 • Streaks: see how many nights in a row you've stayed off your phone

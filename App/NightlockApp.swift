@@ -38,6 +38,8 @@ final class AppModel: ObservableObject {
     @Published var streak = 0
     @Published var bestStreak = 0
     @Published var week: [NightDay] = []
+    @Published var healthEnabled = UserDefaults.standard.bool(forKey: "healthEnabled")
+    @Published var sleepReport: SleepReport?
 
     /// Screenshot demo mode (debug builds only): NIGHTLOCK_DEMO=welcome|home|locked|settings
     @Published var demoScreen: String?
@@ -84,6 +86,8 @@ final class AppModel: ObservableObject {
         let fakeNow = cal.date(bySettingHour: 22, minute: 41, second: 0, of: Date()) ?? Date()
         clockOffset = fakeNow.timeIntervalSince(Date())
         ContentView.hourOverride = 22
+        healthEnabled = true
+        sleepReport = SleepInsights.demoReport()
         if screen == "locked" {
             lockedUntil = Date().addingTimeInterval(8 * 3600 + 19 * 60)
         }
@@ -118,6 +122,35 @@ final class AppModel: ObservableObject {
         loadStreak()
         let until = lockedUntil
         Task { await LiveActivityController.sync(lockedUntil: until) }
+        Task { await loadSleep() }
+    }
+
+    // MARK: Apple Health
+
+    func connectHealth() async {
+        do {
+            try await SleepInsights.requestAccess()
+            healthEnabled = true
+            UserDefaults.standard.set(true, forKey: "healthEnabled")
+            await loadSleep()
+        } catch {
+            message = "Couldn't connect to Apple Health: \(error.localizedDescription)"
+        }
+    }
+
+    func disconnectHealth() {
+        healthEnabled = false
+        UserDefaults.standard.set(false, forKey: "healthEnabled")
+        sleepReport = nil
+    }
+
+    func loadSleep() async {
+        guard healthEnabled, demoScreen == nil else { return }
+        do {
+            sleepReport = try await SleepInsights.load(guarded: engine.completedNights)
+        } catch {
+            sleepReport = SleepReport(nights: [])
+        }
     }
 
     func requestAuthorization() async {

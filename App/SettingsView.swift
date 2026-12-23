@@ -81,6 +81,24 @@ struct SettingsView: View {
                     Text("Apps lock on their own at bedtime, even if nobody taps the tag, and unlock at wake-up time.")
                 }
 
+                // MARK: Apple Health
+                if SleepInsights.isAvailable {
+                    Section {
+                        Toggle(isOn: Binding(
+                            get: { model.healthEnabled },
+                            set: { on in
+                                if on { Task { await model.connectHealth() } } else { model.disconnectHealth() }
+                            })
+                        ) {
+                            Label("Sleep insights", systemImage: "heart.text.square.fill")
+                        }
+                    } header: {
+                        Text("Apple Health")
+                    } footer: {
+                        Text("Compares your sleep on guarded nights with other nights. Nightlock only reads sleep data, and it never leaves your iPhone. To remove access completely, go to Settings › Health › Data Access & Devices.")
+                    }
+                }
+
                 // MARK: Shortcuts
                 Section {
                     NavigationLink {

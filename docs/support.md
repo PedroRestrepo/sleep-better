@@ -30,6 +30,12 @@ You turned on *Can't delete apps while locked*. iOS applies it to all apps until
 **What counts toward my streak?**
 A lock of 3 hours or more that runs to the end without unlocking early.
 
+**How do Sleep insights work?**
+Turn on Sleep insights in Settings (or tap Connect Apple Health on the home screen). Nightlock reads your sleep
+from Apple Health, which needs an Apple Watch worn to bed or a Sleep Schedule in the Health app, and compares
+guarded nights (a lock of 3+ hours that ran to the end) with every other night in the last 60 days. It needs
+3 nights of each before showing a result. Your sleep data never leaves your iPhone.
+
 **What data does Nightlock collect?**
 None. See the [privacy policy](privacy.md).
 

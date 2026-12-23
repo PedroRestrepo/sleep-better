@@ -5,6 +5,7 @@ struct ContentView: View {
     @EnvironmentObject var model: AppModel
     @State private var showPicker = false
     @State private var showSettings = false
+    @State private var showInsights = false
 
     static var hourOverride: Int?
 
@@ -30,11 +31,19 @@ struct ContentView: View {
                 }
             }
             .navigationTitle("Nightlock")
+            .navigationDestination(isPresented: $showInsights) {
+                if let report = model.sleepReport {
+                    SleepInsightsView(report: report).environmentObject(model)
+                }
+            }
         }
         .task {
             if model.demoScreen == "settings" {
                 try? await Task.sleep(for: .seconds(1))
                 showSettings = true
+            } else if model.demoScreen == "insights" {
+                try? await Task.sleep(for: .seconds(1))
+                showInsights = true
             }
         }
         .alert(model.message ?? "", isPresented: Binding(
@@ -81,6 +90,11 @@ struct ContentView: View {
                      : "🔥 Finish tonight to start a streak")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.orange)
+                if let gained = model.sleepReport?.minutesGained, gained >= 5 {
+                    Label("Guarded nights give you +\(gained) min of sleep", systemImage: "heart.fill")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
             Spacer()
             earlyUnlockControl
@@ -136,6 +150,12 @@ struct ContentView: View {
                 Text("Streak")
             } footer: {
                 Text("A night counts when a lock of 3 hours or more runs to the end without unlocking early.")
+            }
+
+            if SleepInsights.isAvailable {
+                Section("Sleep") {
+                    SleepCard()
+                }
             }
 
             Section("Block") {
