@@ -7,28 +7,22 @@ import WidgetKit
 final class NightlockMonitor: DeviceActivityMonitor {
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
-        switch activity {
-        case .nightlock:
+        if activity == .nightlock {
             if LockEngine.shared.isLocked { LockEngine.shared.applyShields() }
-        case .bedtime:
-            LockEngine.shared.bedtimeStarted()  // nightly auto-lock 🌙
-        case .windDown:
+        } else if activity.isBedtime {
+            LockEngine.shared.bedtimeStarted()  // nightly auto-lock 🌙 (any night's activity)
+        } else if activity.isWindDown {
             LockEngine.shared.windDownStarted()  // first apps go to sleep
-        default:
-            break
         }
         WidgetCenter.shared.reloadAllTimelines()  // widgets show the new lock state
     }
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
-        switch activity {
-        case .nightlock, .bedtime:
+        if activity == .nightlock || activity.isBedtime {
             LockEngine.shared.scheduledUnlock()  // good morning ☀️
-        case .windDown:
+        } else if activity.isWindDown {
             LockEngine.shared.windDownEnded()
-        default:
-            break
         }
         WidgetCenter.shared.reloadAllTimelines()
     }

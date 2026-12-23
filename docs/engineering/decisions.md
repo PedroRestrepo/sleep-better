@@ -164,3 +164,15 @@ The engine key is kept (always 120) so nothing about lock timing changes.
 look at, so they'd muddle Settings. A tab bar adds chrome for two screens. Now the lock
 button sits right under the sky, one line summarises how the lock will behave, and a
 one-line streak opens Progress.
+
+### D25. Weekends: one switch for Friday and Saturday nights, scheduled weekly
+*Context:* Brick and Opal schedule by day of the week; people sleep in on weekends.
+*Considered:* a per-day grid (7 wake-up and lock times); "weekends" as Sat+Sun nights;
+re-registering a one-off schedule every morning for the next night.
+*Why:* one switch covers what most people want without a grid. Friday and Saturday
+*nights* are the ones before a lie-in, so Saturday and Sunday mornings get the weekend
+wake-up and Sunday night is back to normal. Weekly repeating activities (one per night) keep
+working if the app isn't opened, unlike a chain of one-off schedules that breaks if one
+morning's callback is missed. With the switch off, the old single daily schedule is
+untouched. *Not yet verified on a device:* weekday-based `DeviceActivitySchedule`s; check
+the first Friday night.

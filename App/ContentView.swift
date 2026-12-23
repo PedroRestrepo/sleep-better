@@ -403,7 +403,7 @@ struct ContentView: View {
 
     private var lockLengthText: String {
         model.unlockMode == .atTime
-            ? "Until \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
+            ? "Until \(model.nextWake.formatted(date: .omitted, time: .shortened))"
             : "For \(DurationText.label(model.durationMinutes))"
     }
 

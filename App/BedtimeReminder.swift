@@ -26,22 +26,17 @@ enum BedtimeReminder {
         defaults.set(minutes, forKey: Key.lead)
     }
 
-    /// When the next reminders fire: `lead` minutes before `bedtime` (minutes after midnight)
-    /// on each of the next `days` evenings after `now`. Drops the first one if `skipNext`.
+    /// When the next reminders fire: `lead` minutes before each night's bedtime (weekend
+    /// nights use theirs), for the next `days` nights. Drops the first one if `skipNext`.
     static func fireDates(
-        now: Date, bedtime: Int, lead: Int, days: Int = days, skipNext: Bool, calendar: Calendar = .current
+        now: Date, schedule: SleepSchedule, lead: Int, days: Int = days, skipNext: Bool,
+        calendar: Calendar = .current
     ) -> [Date] {
-        let minute = ((bedtime - lead) % 1440 + 1440) % 1440
-        let match = DateComponents(hour: minute / 60, minute: minute % 60, second: 0)
-        var dates: [Date] = []
-        var cursor = now
-        while dates.count < days,
-            let next = calendar.nextDate(after: cursor, matching: match, matchingPolicy: .nextTime)
-        {
-            dates.append(next)
-            cursor = next
-        }
-        return skipNext ? Array(dates.dropFirst()) : dates
+        let fires = schedule.bedtimes(after: now, count: days + 1, calendar: calendar)
+            .map { $0.addingTimeInterval(-TimeInterval(lead * 60)) }
+            .filter { $0 > now }
+            .prefix(days)
+        return skipNext ? Array(fires.dropFirst()) : Array(fires)
     }
 
     /// The notification text, e.g. "Lock by 10:45 PM for 8 hr of sleep."
@@ -62,7 +57,7 @@ enum BedtimeReminder {
     /// Everything `reschedule` needs, read from the settings on the main thread.
     struct Plan: Sendable {
         var enabled: Bool
-        var bedtime: Int  // minutes after midnight
+        var schedule: SleepSchedule
         var lead: Int
         var scheduled: Bool  // bedtime schedule on (apps lock by themselves)
         var sleepGoal: String
@@ -77,7 +72,7 @@ enum BedtimeReminder {
         guard plan.enabled else { return }
 
         let cal = Calendar.current
-        for fire in fireDates(now: Date(), bedtime: plan.bedtime, lead: plan.lead, skipNext: plan.skipTonight) {
+        for fire in fireDates(now: Date(), schedule: plan.schedule, lead: plan.lead, skipNext: plan.skipTonight) {
             let bed = fire.addingTimeInterval(TimeInterval(plan.lead * 60))
             let text = message(bedtime: bed, scheduled: plan.scheduled, sleepGoal: plan.sleepGoal)
             let content = UNMutableNotificationContent()

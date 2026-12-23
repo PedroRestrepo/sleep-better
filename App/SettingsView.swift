@@ -51,8 +51,9 @@ private struct SettingsHome: View {
 
     private var nightSummary: String {
         let wake = model.wakeTime.formatted(date: .omitted, time: .shortened)
-        guard model.bedtimeEnabled else { return "Wake \(wake)" }
-        return "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(wake)"
+        let weekends = model.weekendDifferent ? " · weekends differ" : ""
+        guard model.bedtimeEnabled else { return "Wake \(wake)\(weekends)" }
+        return "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(wake)\(weekends)"
     }
 
     var body: some View {
@@ -106,6 +107,7 @@ private struct NightSettings: View {
         Form {
             wakeSection
             scheduleSection
+            weekendSection
             windDownSection
             reminderSection
         }
@@ -149,6 +151,29 @@ private struct NightSettings: View {
                     : "Lock automatically every night, without the tag."
             )
         }
+    }
+
+    private var weekendSection: some View {
+        Section {
+            Toggle("Different on weekends", isOn: $model.weekendDifferent)
+            if model.weekendDifferent {
+                DatePicker("Wake up at", selection: $model.weekendWakeTime, displayedComponents: .hourAndMinute)
+                if model.bedtimeEnabled {
+                    DatePicker("Lock at", selection: $model.weekendBedtime, displayedComponents: .hourAndMinute)
+                }
+            }
+        } header: {
+            Text("Weekends")
+        } footer: {
+            Text(weekendFooter)
+        }
+    }
+
+    private var weekendFooter: String {
+        guard model.weekendDifferent else { return "Sleep in on Friday and Saturday nights." }
+        if model.bedtimeEnabled { return "For Friday and Saturday nights." }
+        let lockBy = model.suggestedWeekendBedtime.formatted(date: .omitted, time: .shortened)
+        return "For Friday and Saturday nights. Lock by \(lockBy) to get \(DurationText.label(model.sleepGoalMinutes))."
     }
 
     @ViewBuilder
@@ -509,5 +534,8 @@ private struct SaveOnChangeMore: ViewModifier {
             .onChange(of: model.windDownEnabled) { model.saveSettings() }
             .onChange(of: model.windDownMinutes) { model.saveSettings() }
             .onChange(of: model.windDownSelection) { model.saveSettings() }
+            .onChange(of: model.weekendDifferent) { model.saveSettings() }
+            .onChange(of: model.weekendWakeTime) { model.saveSettings() }
+            .onChange(of: model.weekendBedtime) { model.saveSettings() }
     }
 }

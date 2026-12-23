@@ -59,6 +59,24 @@ Other starters:
   is the unlock). If you already locked manually for longer, that's kept. The schedule is
   only re-registered when its "signature" (times + wind-down) changes, so saving unrelated
   settings mid-night can't re-lock a phone you unlocked early.
+- **Weekends different** (D25): with that on, the one daily interval is replaced by **seven
+  weekly ones**, `nightlock.bedtime.1` … `.7` (one per night, numbered by the weekday the
+  night starts, 1 = Sunday), plus `nightlock.winddown.N` when wind-down is on: 15 of the 20
+  activities Screen Time allows an app. Each is a `DeviceActivitySchedule` whose start and
+  end carry a `weekday`, e.g. Friday night is `weekday 6, 23:30` → `weekday 7, 9:00`.
+  The intervals are computed by `SleepSchedule.weeklyIntervals` (pure, tested). The Monitor
+  matches any of them with `activity.isBedtime` / `isWindDown`. With the setting off,
+  nothing changes: the single daily interval is used exactly as before.
+
+### Which night is it? (`Shared/SleepSchedule.swift`)
+All nightly times go through one value, `SleepSchedule` (weekday times, weekend times, the
+switch, the schedule and the sleep goal), built by `LockEngine.sleepSchedule` from storage
+and by `AppModel.schedule` from what's on screen. A night belongs to the evening it starts
+(before noon counts as the previous evening, like `nightKey`). **Friday and Saturday nights**
+are weekend nights, so Saturday and Sunday *mornings* use the weekend wake-up time and Sunday
+night is a weekday night. It answers `nextWake(after:)` (lock end, "Until 9:00 AM"),
+`nextBedtime(after:)` / `bedtimes(after:count:)` (status line, widgets, reminders) and
+`dayCycle(at:)` (Lupita's mood). Tests: `SleepScheduleTests`.
 - **Focus filter** (`focusChanged(active: true)`): locks until next wake-up. Turning the
   Focus off near wake-up (within 10 min) finishes the night; earlier, it unlocks only in
   Flexible mode. In Strict mode a Focus can't be used as an escape hatch.
@@ -116,7 +134,9 @@ source, ending?, countedNight`). Bookkeeping:
 
 Optional: a second store (`ManagedSettingsStore(named: .windDown)`) and a repeating
 `nightlock.winddown` interval that starts N minutes before bedtime and blocks a shorter list
-of apps. Separate stores let the two blocks overlap and clear independently.
+of apps. Separate stores let the two blocks overlap and clear independently. With weekends
+different there's one per night (`nightlock.winddown.N`), starting N minutes before that
+night's lock time.
 
 ## Known edge cases
 

@@ -52,6 +52,8 @@ All keys are defined in `LockEngine.Key`.
 | `preventDeletion` | Bool | false | app | Blocks deleting apps while locked |
 | `bedtimeEnabled`, `bedtimeHour`, `bedtimeMinute` | Bool, Int, Int | off | app | Nightly schedule |
 | `bedtimeSignature` | String | — | engine | Last registered schedule, to avoid re-registering |
+| `weekendDifferent` | Bool | off | app | Friday and Saturday nights use their own times |
+| `weekendWakeHour`, `weekendWakeMinute`, `weekendBedtimeHour`, `weekendBedtimeMinute` | Int | 1 h after the weekday times | app | Weekend wake-up and lock time |
 | `morningGate`, `morningGateMinutes` | Bool, Int | off, 120 | app | Morning gate and its safety net (the app always writes 120; no longer a setting) |
 | `morningHoldUnlock` | Bool | off | app | Morning gate: holding the button also ends the lock |
 | `windDownEnabled`, `windDownMinutes`, `windDownSelection` | Bool, Int, Data | off, 60 | app | Wind-down |

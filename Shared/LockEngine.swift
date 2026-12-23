@@ -10,6 +10,16 @@ extension DeviceActivityName {
     static let nightlock = Self("nightlock.session")
     static let bedtime = Self("nightlock.bedtime")
     static let windDown = Self("nightlock.winddown")
+
+    /// With weekends different, each night has its own activity: "nightlock.bedtime.6" is
+    /// Friday night (Calendar weekday numbers, 1 = Sunday).
+    static func bedtime(night: Int) -> Self { Self("\(bedtime.rawValue).\(night)") }
+    static func windDown(night: Int) -> Self { Self("\(windDown.rawValue).\(night)") }
+    static let allBedtime: [Self] =
+        [.bedtime, .windDown] + (1...7).flatMap { [bedtime(night: $0), windDown(night: $0)] }
+
+    var isBedtime: Bool { self == .bedtime || rawValue.hasPrefix(Self.bedtime.rawValue + ".") }
+    var isWindDown: Bool { self == .windDown || rawValue.hasPrefix(Self.windDown.rawValue + ".") }
 }
 
 extension ManagedSettingsStore.Name {
@@ -74,6 +84,11 @@ final class LockEngine: @unchecked Sendable {
         static let bedtimeHour = "bedtimeHour"
         static let bedtimeMinute = "bedtimeMinute"
         static let bedtimeSignature = "bedtimeSignature"
+        static let weekendDifferent = "weekendDifferent"
+        static let weekendWakeHour = "weekendWakeHour"
+        static let weekendWakeMinute = "weekendWakeMinute"
+        static let weekendBedtimeHour = "weekendBedtimeHour"
+        static let weekendBedtimeMinute = "weekendBedtimeMinute"
         static let earlyUnlock = "earlyUnlock"
         static let lockStartedAt = "lockStartedAt"
         static let preventDeletion = "preventDeletion"
@@ -310,6 +325,49 @@ final class LockEngine: @unchecked Sendable {
         set { defaults.set(newValue, forKey: Key.bedtimeMinute) }
     }
 
+    // MARK: Weekends
+
+    /// Friday and Saturday nights use their own wake-up (and lock) time.
+    var weekendDifferent: Bool {
+        get { defaults.bool(forKey: Key.weekendDifferent) }
+        set { defaults.set(newValue, forKey: Key.weekendDifferent) }
+    }
+
+    /// Weekend times, in minutes after midnight. Until set, an hour later than weekdays.
+    var weekendWake: Int {
+        get {
+            guard let h = defaults.object(forKey: Key.weekendWakeHour) as? Int else {
+                return (wakeHour * 60 + wakeMinute + 60) % 1440
+            }
+            return h * 60 + (defaults.object(forKey: Key.weekendWakeMinute) as? Int ?? 0)
+        }
+        set {
+            defaults.set(newValue / 60, forKey: Key.weekendWakeHour)
+            defaults.set(newValue % 60, forKey: Key.weekendWakeMinute)
+        }
+    }
+
+    var weekendBedtime: Int {
+        get {
+            guard let h = defaults.object(forKey: Key.weekendBedtimeHour) as? Int else {
+                return (bedtimeHour * 60 + bedtimeMinute + 60) % 1440
+            }
+            return h * 60 + (defaults.object(forKey: Key.weekendBedtimeMinute) as? Int ?? 0)
+        }
+        set {
+            defaults.set(newValue / 60, forKey: Key.weekendBedtimeHour)
+            defaults.set(newValue % 60, forKey: Key.weekendBedtimeMinute)
+        }
+    }
+
+    /// All the nightly times as one value (see `SleepSchedule`).
+    var sleepSchedule: SleepSchedule {
+        SleepSchedule(
+            weekday: .init(wake: wakeHour * 60 + wakeMinute, bedtime: bedtimeHour * 60 + bedtimeMinute),
+            weekend: .init(wake: weekendWake, bedtime: weekendBedtime),
+            weekendDifferent: weekendDifferent, scheduled: bedtimeEnabled, sleepGoal: sleepGoalMinutes)
+    }
+
     enum ScheduleError: LocalizedError {
         case tooShort
         var errorDescription: String? { "Bedtime and wake-up time need to be at least 15 minutes apart." }
@@ -323,12 +381,19 @@ final class LockEngine: @unchecked Sendable {
         let start = bedtimeHour * 60 + bedtimeMinute
         let end = (wakeHour * 60 + wakeMinute + (gateActive ? morningGateMinutes : 0)) % day
         let windDown = windDownEnabled ? windDownMinutes : 0
-        let signature = bedtimeEnabled ? "\(start)-\(end)-wd\(windDown)" : "off"
+        let gate = gateActive ? morningGateMinutes : 0
+        let weekly = weekendDifferent
+        let weeklyTimes = "\(start)-\(wakeHour * 60 + wakeMinute)-\(weekendBedtime)-\(weekendWake)"
+        let signature =
+            !bedtimeEnabled
+            ? "off" : weekly ? "weekly-\(weeklyTimes)-g\(gate)-wd\(windDown)" : "\(start)-\(end)-wd\(windDown)"
         guard signature != defaults.string(forKey: Key.bedtimeSignature) else { return }
 
-        center.stopMonitoring([.bedtime, .windDown])
+        center.stopMonitoring(DeviceActivityName.allBedtime)
         windDownStore.clearAllSettings()
-        if bedtimeEnabled {
+        if bedtimeEnabled, weekly {
+            try applyWeeklySchedule(gate: gate, windDown: windDown)
+        } else if bedtimeEnabled {
             let length = (end - start + day) % day
             guard length >= 15 else {
                 defaults.removeObject(forKey: Key.bedtimeSignature)
@@ -353,6 +418,29 @@ final class LockEngine: @unchecked Sendable {
             }
         }
         defaults.set(signature, forKey: Key.bedtimeSignature)
+    }
+
+    /// Weekends different: one weekly repeating activity per night (and per wind-down), so
+    /// Friday and Saturday nights get their own times. 7 + 7 activities, within Screen
+    /// Time's limit of 20 per app.
+    private func applyWeeklySchedule(gate: Int, windDown: Int) throws {
+        let nights: [WeeklyInterval]
+        do {
+            nights = try sleepSchedule.weeklyIntervals(gateMinutes: gate, windDownMinutes: windDown)
+        } catch {
+            defaults.removeObject(forKey: Key.bedtimeSignature)
+            throw error
+        }
+        for n in nights {
+            try center.startMonitoring(
+                .bedtime(night: n.evening),
+                during: DeviceActivitySchedule(intervalStart: n.start, intervalEnd: n.end, repeats: true))
+            if let wd = n.windDownStart {
+                try center.startMonitoring(
+                    .windDown(night: n.evening),
+                    during: DeviceActivitySchedule(intervalStart: wd, intervalEnd: n.end, repeats: true))
+            }
+        }
     }
 
     /// Called by the monitor extension when bedtime begins.
@@ -386,12 +474,9 @@ final class LockEngine: @unchecked Sendable {
         return until > clock()
     }
 
-    /// Next occurrence of the wake-up time.
+    /// Next wake-up time (the weekend one on Saturday and Sunday mornings, if set).
     func nextWakeDate(after now: Date? = nil) -> Date {
-        let now = now ?? clock()
-        let comps = DateComponents(hour: wakeHour, minute: wakeMinute, second: 0)
-        return Calendar.current.nextDate(after: now, matching: comps, matchingPolicy: .nextTime)
-            ?? now.addingTimeInterval(8 * 3600)
+        sleepSchedule.nextWake(after: now ?? clock())
     }
 
     /// When a lock started now would end, given the saved settings.

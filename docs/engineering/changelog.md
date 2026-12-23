@@ -5,6 +5,9 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Weekends** (D25): "Different on weekends" in Your night gives Friday and Saturday
+  nights their own wake-up and lock time. New `SleepSchedule` used by the engine, home
+  screen, widgets and reminders; weekly Screen Time schedule when on. 15 new tests (93).
 - **Progress while locked**: the locked screen's streak line opens Progress. On a daytime
   lock (which doesn't count as a night) it reads "🔥 N nights in a row".
 - **Code quality**: `scripts/check.sh` prints test coverage (logic vs screens; new

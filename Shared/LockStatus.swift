@@ -14,15 +14,7 @@ extension LockEngine {
     var status: LockStatus {
         if awaitingMorningScan { return .morning }
         if isLocked, let end = countdownEnd { return .locked(until: end) }
-        let now = clock()
-        let bed = DayCycle.bedtime(
-            wake: wakeHour * 60 + wakeMinute,
-            schedule: bedtimeEnabled ? bedtimeHour * 60 + bedtimeMinute : nil,
-            sleepGoal: sleepGoalMinutes)
-        let next =
-            Calendar.current.nextDate(
-                after: now, matching: DateComponents(hour: bed / 60, minute: bed % 60), matchingPolicy: .nextTime)
-            ?? now
+        let next = sleepSchedule.nextBedtime(after: clock())
         return bedtimeEnabled ? .schedule(next) : .lockBy(next)
     }
 }

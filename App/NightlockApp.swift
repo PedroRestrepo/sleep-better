@@ -33,6 +33,10 @@ final class AppModel: ObservableObject {
     @Published var earlyUnlock: EarlyUnlockMode
     @Published var preventDeletion: Bool
     @Published var bedtime: Date
+    /// Friday and Saturday nights have their own wake-up and lock time.
+    @Published var weekendDifferent: Bool
+    @Published var weekendWakeTime: Date
+    @Published var weekendBedtime: Date
     @Published var tagPaired: Bool
     @Published var lockedUntil: Date?
     @Published var message: String?
@@ -73,6 +77,9 @@ final class AppModel: ObservableObject {
         earlyUnlock = e.earlyUnlock
         preventDeletion = e.preventDeletion
         bedtime = Calendar.current.date(from: DateComponents(hour: e.bedtimeHour, minute: e.bedtimeMinute)) ?? Date()
+        weekendDifferent = e.weekendDifferent
+        weekendWakeTime = Self.clockTime(e.weekendWake)
+        weekendBedtime = Self.clockTime(e.weekendBedtime)
         tagPaired = e.tagID != nil
         lockedUntil = e.isLocked ? e.lockedUntil : nil
         gateOpensAt = e.isLocked ? e.gateOpensAt : nil
@@ -179,17 +186,30 @@ final class AppModel: ObservableObject {
     /// The clock the UI shows (shifted in screenshot demos).
     var now: Date { Date().addingTimeInterval(clockOffset) }
 
+    /// A time picker's value for minutes after midnight, and back.
+    static func clockTime(_ minutes: Int) -> Date {
+        Calendar.current.date(from: DateComponents(hour: minutes / 60, minute: minutes % 60)) ?? Date()
+    }
+
+    static func minutes(_ time: Date) -> Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: time)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+
+    /// The nightly times as edited on screen (they're saved to the engine on change).
+    var schedule: SleepSchedule {
+        SleepSchedule(
+            weekday: .init(wake: Self.minutes(wakeTime), bedtime: Self.minutes(bedtime)),
+            weekend: .init(wake: Self.minutes(weekendWakeTime), bedtime: Self.minutes(weekendBedtime)),
+            weekendDifferent: weekendDifferent, scheduled: bedtimeEnabled, sleepGoal: sleepGoalMinutes)
+    }
+
+    /// When the next lock started now would end ("Until 9:00 AM" on a Friday night).
+    var nextWake: Date { schedule.nextWake(after: now) }
+
     /// Where we are in the user's day, from their wake-up time and bedtime.
     var dayCycle: DayCycle {
-        let cal = Calendar.current
-        let w = cal.dateComponents([.hour, .minute], from: wakeTime)
-        let b = cal.dateComponents([.hour, .minute], from: bedtime)
-        let wake = (w.hour ?? 7) * 60 + (w.minute ?? 0)
-        let bed = DayCycle.bedtime(
-            wake: wake,
-            schedule: bedtimeEnabled ? (b.hour ?? 22) * 60 + (b.minute ?? 30) : nil,
-            sleepGoal: sleepGoalMinutes)
-        return DayCycle(now: now, wake: wake, bedtime: bed, windDown: windDownEnabled ? windDownMinutes : 60)
+        schedule.dayCycle(at: now, windDown: windDownEnabled ? windDownMinutes : 60)
     }
 
     /// Long enough to count as a night if it runs to the end.
@@ -267,20 +287,10 @@ final class AppModel: ObservableObject {
         reportSettingsChanges()
     }
 
-    /// Bedtime in minutes after midnight: the schedule's if it's on, else the sleep goal's.
-    private var reminderBedtime: Int {
-        let w = Calendar.current.dateComponents([.hour, .minute], from: wakeTime)
-        let b = Calendar.current.dateComponents([.hour, .minute], from: bedtime)
-        return DayCycle.bedtime(
-            wake: (w.hour ?? 7) * 60 + (w.minute ?? 0),
-            schedule: bedtimeEnabled ? (b.hour ?? 22) * 60 + (b.minute ?? 30) : nil,
-            sleepGoal: sleepGoalMinutes)
-    }
-
     func rescheduleReminders() {
         if demoScreen != nil { return }
         let plan = BedtimeReminder.Plan(
-            enabled: bedtimeReminder, bedtime: reminderBedtime, lead: bedtimeReminderLead,
+            enabled: bedtimeReminder, schedule: schedule, lead: bedtimeReminderLead,
             scheduled: bedtimeEnabled, sleepGoal: DurationText.label(sleepGoalMinutes),
             skipTonight: engine.isLocked)
         Task { await BedtimeReminder.reschedule(plan) }
@@ -314,6 +324,7 @@ final class AppModel: ObservableObject {
             "blockMode": blockMode.rawValue,
             "tagPaired": String(tagPaired),
             "bedtimeSchedule": String(bedtimeEnabled),
+            "weekendDifferent": String(weekendDifferent),
             "morningGate": String(morningGate),
             "morningHoldUnlock": String(morningHoldUnlock),
             "windDown": String(windDownEnabled),
@@ -348,6 +359,12 @@ final class AppModel: ObservableObject {
     // MARK: Sleep goal
 
     /// Lock time that leaves sleepGoalMinutes (plus time to fall asleep) before wake-up.
+    /// Lock-by time for a weekend night, from the weekend wake-up time.
+    var suggestedWeekendBedtime: Date {
+        Self.clockTime(
+            DayCycle.bedtime(wake: Self.minutes(weekendWakeTime), schedule: nil, sleepGoal: sleepGoalMinutes))
+    }
+
     var suggestedBedtime: Date {
         let back = TimeInterval((sleepGoalMinutes + LockEngine.minutesToFallAsleep) * 60)
         let cal = Calendar.current
@@ -362,19 +379,12 @@ final class AppModel: ObservableObject {
         let cal = Calendar.current
         // With the nightly schedule on, say when it will lock (until bedtime has passed).
         if bedtimeEnabled {
-            let b = cal.dateComponents([.hour, .minute], from: bedtime)
-            if let next = cal.nextDate(
-                after: now, matching: DateComponents(hour: b.hour, minute: b.minute), matchingPolicy: .nextTime),
-                next.timeIntervalSince(now) < 12 * 3600
-            {
+            let next = schedule.nextBedtime(after: now, calendar: cal)
+            if next.timeIntervalSince(now) < 12 * 3600 {
                 return "Apps lock on their own at \(next.formatted(date: .omitted, time: .shortened))."
             }
         }
-        let c = cal.dateComponents([.hour, .minute], from: wakeTime)
-        let wake =
-            cal.nextDate(
-                after: now, matching: DateComponents(hour: c.hour, minute: c.minute),
-                matchingPolicy: .nextTime) ?? now
+        let wake = schedule.nextWake(after: now, calendar: cal)
         let latest = wake.addingTimeInterval(-TimeInterval((sleepGoalMinutes + LockEngine.minutesToFallAsleep) * 60))
         if now < latest {
             return "Lock by \(latest.formatted(date: .omitted, time: .shortened)) for \(goal) of sleep."
@@ -448,6 +458,9 @@ final class AppModel: ObservableObject {
         engine.bedtimeHour = b.hour ?? 22
         engine.bedtimeMinute = b.minute ?? 30
         engine.bedtimeEnabled = bedtimeEnabled
+        engine.weekendDifferent = weekendDifferent
+        engine.weekendWake = Self.minutes(weekendWakeTime)
+        engine.weekendBedtime = Self.minutes(weekendBedtime)
         rescheduleReminders()
         reportSettingsChanges()
         WidgetCenter.shared.reloadAllTimelines()  // bedtime or wake-up may have moved
