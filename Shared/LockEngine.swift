@@ -42,10 +42,17 @@ final class LockEngine {
     let windDownStore = ManagedSettingsStore(named: .windDown)
     let center = DeviceActivityCenter()
 
-    private let defaults: UserDefaults = {
+    private let defaults: UserDefaults
+
+    /// `defaults` is for tests; the app and extensions use the shared App Group suite.
+    init(defaults: UserDefaults? = nil) {
+        self.defaults = defaults ?? Self.appGroupDefaults
+    }
+
+    private static var appGroupDefaults: UserDefaults {
         let group = Bundle.main.object(forInfoDictionaryKey: "AppGroupID") as? String ?? ""
         return UserDefaults(suiteName: group) ?? .standard
-    }()
+    }
 
     private enum Key {
         static let selection = "selection"

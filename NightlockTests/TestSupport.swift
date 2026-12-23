@@ -1,0 +1,24 @@
+import Foundation
+
+@testable import Nightlock
+
+/// A LockEngine backed by its own empty defaults suite, so tests never touch real data.
+func makeEngine() -> (LockEngine, UserDefaults) {
+    let name = "nightlock.tests.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: name) ?? .standard
+    defaults.removePersistentDomain(forName: name)
+    return (LockEngine(defaults: defaults), defaults)
+}
+
+/// A date in a given time zone, e.g. date(2026, 12, 22, 20, 3).
+func date(
+    _ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ minute: Int = 0,
+    in timeZone: TimeZone = .current
+) -> Date {
+    var cal = Calendar(identifier: .gregorian)
+    cal.timeZone = timeZone
+    return cal.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute)) ?? Date()
+}
+
+let edmonton = TimeZone(identifier: "America/Edmonton") ?? .current
+let utc = TimeZone(identifier: "UTC") ?? .current

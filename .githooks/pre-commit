@@ -1,0 +1,17 @@
+#!/bin/bash
+# Fast checks on the Swift files being committed: formatting and lint.
+# Install once with scripts/setup.sh. Skip in an emergency with: git commit --no-verify
+set -euo pipefail
+FILES=$(git diff --cached --name-only --diff-filter=ACM -- '*.swift' | grep -v 'TimeZoneLocations.swift' || true)
+[[ -z "$FILES" ]] && exit 0
+
+if ! echo "$FILES" | xargs xcrun swift-format lint --strict; then
+  echo
+  echo "✘ Formatting issues. Run: scripts/check.sh --fix (then git add)"
+  exit 1
+fi
+if ! echo "$FILES" | xargs swiftlint lint --strict --quiet; then
+  echo
+  echo "✘ Lint issues. Fix them, or run: scripts/check.sh --fix"
+  exit 1
+fi

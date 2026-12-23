@@ -11,7 +11,9 @@
 		012BC976AA91F6CA38EC943F /* LockEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F9C839D16E27FBCC2D713E /* LockEngine.swift */; };
 		049FCF5921F038441E3B37C9 /* LockEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F9C839D16E27FBCC2D713E /* LockEngine.swift */; };
 		05BAB703B9D6947A03BDC2AB /* NightlockActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB230B2CC38F0E8F6ABCA2 /* NightlockActivityAttributes.swift */; };
+		14ACC923D7B2BC5B8F71A295 /* DayCycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58A62FB86B484B09A4C36EAB /* DayCycleTests.swift */; };
 		1662C70F2504E18B938D4593 /* NightlockMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9B5067C15EDCFFFEBBD1B33 /* NightlockMonitor.swift */; };
+		1B0572632BC5AE82F503233F /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */; };
 		201F64669925ED6FEDEC5A82 /* DayCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */; };
 		26D241A13A4C8ABA1B0FFD8A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 51FB6DFC2D3032F2B17DE217 /* Assets.xcassets */; };
 		282726440684C03F3F026155 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B55A8BD23D124A4587A5B04 /* Intents.swift */; };
@@ -23,6 +25,7 @@
 		68812AE78926AAF80593E5EA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0FAC952570ADCE4DD0BC9383 /* Assets.xcassets */; };
 		6D3162C80EF9B1587D9762D8 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78241B0CA5F7EBF335A2E536 /* LiveActivityController.swift */; };
 		730BA1A1C61D38F6D398F2BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 520D08AB46EC17EEF03F80D0 /* Assets.xcassets */; };
+		773473C2850BDCE1A7DDB784 /* LockEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64307309F39175D650CB19DF /* LockEngineTests.swift */; };
 		797F57A4D2611BE654BDCF15 /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E6A73A6A495EABBB5E3F8F /* ShieldConfigurationExtension.swift */; };
 		96E733929ECEF12D04340C99 /* NightlockActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB230B2CC38F0E8F6ABCA2 /* NightlockActivityAttributes.swift */; };
 		98BDBEC135C7377F40CF56C9 /* DayCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */; };
@@ -34,6 +37,7 @@
 		D2C6F2ACADE6C742179BE7A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983106716474122C65E4152B /* ContentView.swift */; };
 		E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2282039867B4AD9DC78383D8 /* NightlockApp.swift */; };
 		EB5359F2C9AC92590000DDD1 /* NightlockShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7D7684970469A7BBB8C39A36 /* NightlockShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F81EA5C712AFA875B1C2BC09 /* SkyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28737C841A72B6C650D66559 /* SkyTests.swift */; };
 		F86F10A4B7874B9669B0B789 /* TimeZoneLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */; };
 		F946BCA806A25A4D54402556 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EFAAB42B29ADA3C2329F40D /* SettingsView.swift */; };
 		FBE16E6163C2C407150FD60B /* SkyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DA504B337A57FDFB2811E6 /* SkyView.swift */; };
@@ -53,6 +57,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 2F3562EAFC8C07B667E010C6;
 			remoteInfo = NightlockShield;
+		};
+		EFF744F30467F9004247FF1E /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7D62F7E178DB7CF1222D67A8 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD9C817CAF2E5E2FAD925268;
+			remoteInfo = Nightlock;
 		};
 		F3BD4C396455E833CCBCE0B6 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -80,11 +91,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		0FAC952570ADCE4DD0BC9383 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		11FF254AE85D8C4DEDF2C3A9 /* NightlockShield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NightlockShield.entitlements; sourceTree = "<group>"; };
 		1B55A8BD23D124A4587A5B04 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
 		2119A11E307283FF80A807CC /* NightlockMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2282039867B4AD9DC78383D8 /* NightlockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockApp.swift; sourceTree = "<group>"; };
+		28737C841A72B6C650D66559 /* SkyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyTests.swift; sourceTree = "<group>"; };
 		291C368032AF35E00565D0C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeZoneLocations.swift; sourceTree = "<group>"; };
 		4A2DB80472683327BEE9F057 /* SleepInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepInsights.swift; sourceTree = "<group>"; };
@@ -94,7 +107,9 @@
 		51FB6DFC2D3032F2B17DE217 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		520D08AB46EC17EEF03F80D0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		57AF645627884F9C18A3B615 /* SleepViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepViews.swift; sourceTree = "<group>"; };
+		58A62FB86B484B09A4C36EAB /* DayCycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayCycleTests.swift; sourceTree = "<group>"; };
 		5EFAAB42B29ADA3C2329F40D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		64307309F39175D650CB19DF /* LockEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockEngineTests.swift; sourceTree = "<group>"; };
 		77DA92D1A298D1BFB8E5F01B /* Nightlock.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Nightlock.entitlements; sourceTree = "<group>"; };
 		78241B0CA5F7EBF335A2E536 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
 		7D7684970469A7BBB8C39A36 /* NightlockShield.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -106,6 +121,7 @@
 		B0DA504B337A57FDFB2811E6 /* SkyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyView.swift; sourceTree = "<group>"; };
 		B22AAEA1D0B6B8EC64B643DA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B4FB230B2CC38F0E8F6ABCA2 /* NightlockActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockActivityAttributes.swift; sourceTree = "<group>"; };
+		BA018266BB25DBB860783277 /* NightlockTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NightlockTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayCycle.swift; sourceTree = "<group>"; };
 		E2A2A9AAEAF62738AD6604B6 /* NightlockWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E9B5067C15EDCFFFEBBD1B33 /* NightlockMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockMonitor.swift; sourceTree = "<group>"; };
@@ -140,6 +156,7 @@
 				F9BF4000060CAD75B8346D07 /* Nightlock.app */,
 				2119A11E307283FF80A807CC /* NightlockMonitor.appex */,
 				7D7684970469A7BBB8C39A36 /* NightlockShield.appex */,
+				BA018266BB25DBB860783277 /* NightlockTests.xctest */,
 				E2A2A9AAEAF62738AD6604B6 /* NightlockWidget.appex */,
 			);
 			name = Products;
@@ -171,6 +188,7 @@
 				3BA59EC5B2248355F72FCB25 /* App */,
 				4EA3B1BE2BF56D5495D5CC74 /* LiveActivity */,
 				5538962A396C48635B79268C /* Monitor */,
+				522A42F58C227F5222667817 /* NightlockTests */,
 				0FF070542F8497A98C480DA8 /* Shared */,
 				765689EEE4B80B99DA140C4E /* ShieldConfig */,
 				2092B44A83AC9BF2F20A40DE /* Widget */,
@@ -184,6 +202,17 @@
 				B4FB230B2CC38F0E8F6ABCA2 /* NightlockActivityAttributes.swift */,
 			);
 			path = LiveActivity;
+			sourceTree = "<group>";
+		};
+		522A42F58C227F5222667817 /* NightlockTests */ = {
+			isa = PBXGroup;
+			children = (
+				58A62FB86B484B09A4C36EAB /* DayCycleTests.swift */,
+				64307309F39175D650CB19DF /* LockEngineTests.swift */,
+				28737C841A72B6C650D66559 /* SkyTests.swift */,
+				00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */,
+			);
+			path = NightlockTests;
 			sourceTree = "<group>";
 		};
 		5538962A396C48635B79268C /* Monitor */ = {
@@ -263,6 +292,24 @@
 			productReference = E2A2A9AAEAF62738AD6604B6 /* NightlockWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		9267121FC3781718AF1954B6 /* NightlockTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D48CB33581E96B081A0BBD5 /* Build configuration list for PBXNativeTarget "NightlockTests" */;
+			buildPhases = (
+				32AA4615F43955211851B2B3 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5B32396590A247C95181B976 /* PBXTargetDependency */,
+			);
+			name = NightlockTests;
+			packageProductDependencies = (
+			);
+			productName = NightlockTests;
+			productReference = BA018266BB25DBB860783277 /* NightlockTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		AD9C817CAF2E5E2FAD925268 /* Nightlock */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = E793C21FAE92F0271246CC70 /* Build configuration list for PBXNativeTarget "Nightlock" */;
@@ -306,6 +353,10 @@
 						DevelopmentTeam = 54M26SQ86D;
 						ProvisioningStyle = Automatic;
 					};
+					9267121FC3781718AF1954B6 = {
+						DevelopmentTeam = 54M26SQ86D;
+						ProvisioningStyle = Automatic;
+					};
 					AD9C817CAF2E5E2FAD925268 = {
 						DevelopmentTeam = 54M26SQ86D;
 						ProvisioningStyle = Automatic;
@@ -330,6 +381,7 @@
 				10CF75D1035AB98873EDE380 /* NightlockMonitor */,
 				3D7060223C72BFB98DEA07E5 /* NightlockWidget */,
 				2F3562EAFC8C07B667E010C6 /* NightlockShield */,
+				9267121FC3781718AF1954B6 /* NightlockTests */,
 			);
 		};
 /* End PBXProject section */
@@ -394,6 +446,17 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		32AA4615F43955211851B2B3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				14ACC923D7B2BC5B8F71A295 /* DayCycleTests.swift in Sources */,
+				773473C2850BDCE1A7DDB784 /* LockEngineTests.swift in Sources */,
+				F81EA5C712AFA875B1C2BC09 /* SkyTests.swift in Sources */,
+				1B0572632BC5AE82F503233F /* TestSupport.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		74F9C8D59F1F582A2FA8BA8A /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -421,6 +484,11 @@
 			isa = PBXTargetDependency;
 			target = 2F3562EAFC8C07B667E010C6 /* NightlockShield */;
 			targetProxy = 94F38018B4223D3EDFE2FC96 /* PBXContainerItemProxy */;
+		};
+		5B32396590A247C95181B976 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD9C817CAF2E5E2FAD925268 /* Nightlock */;
+			targetProxy = EFF744F30467F9004247FF1E /* PBXContainerItemProxy */;
 		};
 		7F30E7AC45B2B7EC5A13A4C6 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -466,6 +534,23 @@
 			};
 			name = Release;
 		};
+		5C90CB352BB83BBDF009C6DA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).nightlock.tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nightlock.app/Nightlock";
+			};
+			name = Debug;
+		};
 		63F715CC7E72B9CA88D6DC90 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -483,6 +568,23 @@
 				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
+		};
+		6864D94602865974AE07D270 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(BUNDLE_PREFIX).nightlock.tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Nightlock.app/Nightlock";
+			};
+			name = Release;
 		};
 		7312E33817C0C32136DDB2D4 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -715,6 +817,15 @@
 			buildConfigurations = (
 				A676630A8A83A565910DC921 /* Debug */,
 				173495415547CA6D9010373A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4D48CB33581E96B081A0BBD5 /* Build configuration list for PBXNativeTarget "NightlockTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5C90CB352BB83BBDF009C6DA /* Debug */,
+				6864D94602865974AE07D270 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
