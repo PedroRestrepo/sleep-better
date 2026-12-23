@@ -274,29 +274,6 @@ struct ContentView: View {
         .frame(maxWidth: .infinity, alignment: .topTrailing)
     }
 
-    private var tonightSection: some View {
-        Section {
-            summaryRow("Lock lasts", value: lockLengthText, icon: "timer", opens: .rules)
-            summaryRow(
-                "Early unlock",
-                value: model.earlyUnlock == .strict ? "Strict · tag only" : "Flexible · hold",
-                icon: model.earlyUnlock == .strict ? "lock.fill" : "hand.tap.fill",
-                opens: .rules)
-            summaryRow(
-                "Every night",
-                value: model.bedtimeEnabled
-                    ? "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
-                    : "Off",
-                icon: "bed.double.fill",
-                opens: .night)
-            if model.bedtimeEnabled {
-                summaryRow("Wind-down", value: windDownText, icon: "sunset.fill", opens: .night)
-            }
-        } header: {
-            Text("Tonight")
-        }
-    }
-
     private var lockSection: some View {
         Section {
             Button {
@@ -315,6 +292,17 @@ struct ContentView: View {
                 Text("Choose at least one app to block.")
             } else if !model.canLockManually {
                 Text("Strict mode needs a paired NFC tag. Pair one in Settings, or switch to Flexible.")
+            } else {
+                // One line instead of the old Tonight rows; tap to change the rules.
+                Button {
+                    settingsPage = .rules
+                } label: {
+                    Text("\(lockLengthText) · \(model.earlyUnlock == .strict ? "Strict" : "Flexible") ›")
+                        .frame(maxWidth: .infinity)
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .accessibilityHint("Opens Locking rules")
             }
         }
     }
@@ -338,38 +326,7 @@ struct ContentView: View {
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
 
-            Section {
-                StreakCard(streak: model.streak, best: model.bestStreak, week: model.week)
-            } header: {
-                Text("Streak")
-            } footer: {
-                Text("A night counts when a lock of 3 hours or more runs to the end without unlocking early.")
-            }
-
-            Section {
-                NavigationLink {
-                    LockHistoryView().environmentObject(model)
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "clock.arrow.circlepath")
-                            .foregroundStyle(Color.accentColor)
-                            .frame(width: 28)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("All locks")
-                            Text(model.historySummary).font(.caption).foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            } header: {
-                Text("History")
-            }
-
-            if SleepInsights.isAvailable || model.morningSummary != nil {
-                Section("Sleep") {
-                    if SleepInsights.isAvailable { SleepCard() }
-                    if let m = model.morningSummary { MorningRow(summary: m) }
-                }
-            }
+            lockSection
 
             Section {
                 Picker("Block", selection: $model.blockMode) {
@@ -414,8 +371,13 @@ struct ContentView: View {
                 }
             }
 
-            tonightSection
-            lockSection
+            Section {
+                NavigationLink {
+                    ProgressPage().environmentObject(model)
+                } label: {
+                    StreakRow(streak: model.streak, week: model.week)
+                }
+            }
         }
         .scrollContentBackground(.hidden)
         .contentMargins(.top, 0, for: .scrollContent)
@@ -434,31 +396,6 @@ struct ContentView: View {
             : "For \(DurationText.label(model.durationMinutes))"
     }
 
-    /// "From 10:00 PM" when wind-down is on (bedtime minus its lead), otherwise "Off".
-    private var windDownText: String {
-        guard model.windDownEnabled else { return "Off" }
-        let start = model.bedtime.addingTimeInterval(-TimeInterval(model.windDownMinutes * 60))
-        return "From \(start.formatted(date: .omitted, time: .shortened))"
-    }
-
-    /// A Tonight row; tapping it opens Settings at the section that changes it.
-    private func summaryRow(_ title: String, value: String, icon: String, opens section: SettingsPage)
-        -> some View
-    {
-        Button {
-            settingsPage = section
-        } label: {
-            HStack {
-                Label(title, systemImage: icon).foregroundStyle(.primary)
-                Spacer()
-                Text(value).foregroundStyle(.secondary)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-        }
-        .accessibilityHint("Opens Settings")
-    }
 }
 
 /// The slim bar that keeps the status in view once the sky has scrolled away.
@@ -491,53 +428,6 @@ private struct StickyStatusBar: View {
                 .ignoresSafeArea()
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Big streak number plus a 7-night strip.
-private struct StreakCard: View {
-    let streak: Int
-    let best: Int
-    let week: [NightDay]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("🔥").font(.title)
-                Text("\(streak)")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .contentTransition(.numericText())
-                Text(streak == 0 ? "Start tonight" : streak == 1 ? "night in a row" : "nights in a row")
-                    .foregroundStyle(.secondary)
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("Best").font(.caption).foregroundStyle(.secondary)
-                    Text("\(best)").font(.headline.monospacedDigit())
-                }
-            }
-            HStack(spacing: 0) {
-                ForEach(week) { night in
-                    VStack(spacing: 6) {
-                        ZStack {
-                            Circle()
-                                .fill(night.done ? Color.accentColor : Color.secondary.opacity(0.18))
-                            if night.done {
-                                Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
-                            } else if night.isTonight {
-                                Image(systemName: "moon.fill").font(.caption).foregroundStyle(Color.accentColor)
-                            }
-                        }
-                        .frame(width: 32, height: 32)
-                        .overlay(Circle().strokeBorder(night.isTonight ? Color.accentColor : .clear, lineWidth: 2))
-                        Text(night.label)
-                            .font(.caption2.weight(night.isTonight ? .bold : .regular))
-                            .foregroundStyle(night.isTonight ? .primary : .secondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-        }
-        .padding(.vertical, 6)
     }
 }
 
@@ -595,24 +485,6 @@ private struct Breathing: ViewModifier {
             .scaleEffect(inhale ? 1.03 : 1.0, anchor: .bottom)
             .animation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true), value: inhale)
             .onAppear { inhale = true }
-    }
-}
-
-/// "You rate guarded nights 4.3 vs 2.9."
-private struct MorningRow: View {
-    let summary: MorningSummary
-    var body: some View {
-        HStack(spacing: 14) {
-            Text(CheckInView.faces[Int(summary.guarded.rounded()) - 1]).font(.largeTitle)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Mornings feel better").font(.headline)
-                Text(
-                    "You rate guarded nights \(summary.guarded, specifier: "%.1f") vs. \(summary.other, specifier: "%.1f") on other nights"
-                )
-                .font(.subheadline).foregroundStyle(.secondary)
-            }
-        }
-        .padding(.vertical, 4)
     }
 }
 

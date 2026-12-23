@@ -5,6 +5,9 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Simpler home screen** (D24): lock button right under the sky with a one-line summary,
+  what to block, and a one-line streak that opens the new **Progress** page (streak, history,
+  sleep). The Tonight rows are gone. Status says when the nightly schedule will lock.
 - **"Unlock anyway after" removed** (D23): the morning gate always gives up after 2 hours.
 - **`Settings.changed` analytics event**: which setting changed and its new value, when the
   user opted in. 3 tests (61 total). Privacy policy updated.

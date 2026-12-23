@@ -155,3 +155,12 @@ tap to reach a setting; the Tonight rows on the home screen cover the common one
 nobody needs to tune, and it added a row to an already busy Mornings section. The footer now
 says "at most 2 hours". The other settings each change something users notice, so they stay.
 The engine key is kept (always 120) so nothing about lock timing changes.
+
+### D24. Home screen about one action; results move to a Progress page
+*Context:* the home screen had the streak card, history, sleep insights, block choice, four
+"Tonight" summary rows and the lock button, so the one thing to do (lock) was at the bottom.
+*Considered:* moving history and sleep into Settings; a tab bar; a separate Progress page.
+*Why Progress:* Settings is for things you set once, and history and sleep are results you
+look at, so they'd muddle Settings. A tab bar adds chrome for two screens. Now the lock
+button sits right under the sky, one line summarises how the lock will behave, and a
+one-line streak opens Progress.

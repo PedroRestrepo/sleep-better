@@ -358,6 +358,16 @@ final class AppModel: ObservableObject {
     func sleepPlanText(now: Date = Date()) -> String {
         let goal = DurationText.label(sleepGoalMinutes)
         let cal = Calendar.current
+        // With the nightly schedule on, say when it will lock (until bedtime has passed).
+        if bedtimeEnabled {
+            let b = cal.dateComponents([.hour, .minute], from: bedtime)
+            if let next = cal.nextDate(
+                after: now, matching: DateComponents(hour: b.hour, minute: b.minute), matchingPolicy: .nextTime),
+                next.timeIntervalSince(now) < 12 * 3600
+            {
+                return "Apps lock on their own at \(next.formatted(date: .omitted, time: .shortened))."
+            }
+        }
         let c = cal.dateComponents([.hour, .minute], from: wakeTime)
         let wake =
             cal.nextDate(

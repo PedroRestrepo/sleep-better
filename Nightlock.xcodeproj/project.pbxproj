@@ -41,6 +41,7 @@
 		A085A00DF31B27B14C7E02BA /* MorningGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 094AB2D3297D61D14898E615 /* MorningGateTests.swift */; };
 		CBD954FC5B6742E0AE770237 /* LockEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F9C839D16E27FBCC2D713E /* LockEngine.swift */; };
 		D2C6F2ACADE6C742179BE7A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983106716474122C65E4152B /* ContentView.swift */; };
+		DA1441991C46C23F15F151A4 /* ProgressPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B22ADB290848D7347BAA21 /* ProgressPage.swift */; };
 		E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2282039867B4AD9DC78383D8 /* NightlockApp.swift */; };
 		EB5359F2C9AC92590000DDD1 /* NightlockShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7D7684970469A7BBB8C39A36 /* NightlockShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F11B774B8CA30668CDF0111D /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = F426DBB2D1C2A6E764E8C0B0 /* TelemetryDeck */; };
@@ -100,6 +101,7 @@
 
 /* Begin PBXFileReference section */
 		00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		04B22ADB290848D7347BAA21 /* ProgressPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressPage.swift; sourceTree = "<group>"; };
 		094AB2D3297D61D14898E615 /* MorningGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorningGateTests.swift; sourceTree = "<group>"; };
 		0FAC952570ADCE4DD0BC9383 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		11FF254AE85D8C4DEDF2C3A9 /* NightlockShield.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NightlockShield.entitlements; sourceTree = "<group>"; };
@@ -202,6 +204,7 @@
 				9E04DE5B63881D26CD85D14B /* NFCScanner.swift */,
 				77DA92D1A298D1BFB8E5F01B /* Nightlock.entitlements */,
 				2282039867B4AD9DC78383D8 /* NightlockApp.swift */,
+				04B22ADB290848D7347BAA21 /* ProgressPage.swift */,
 				5EFAAB42B29ADA3C2329F40D /* SettingsView.swift */,
 				B0DA504B337A57FDFB2811E6 /* SkyView.swift */,
 				4A2DB80472683327BEE9F057 /* SleepInsights.swift */,
@@ -478,6 +481,7 @@
 				00E85E7E51F9855040D8F520 /* NFCScanner.swift in Sources */,
 				96E733929ECEF12D04340C99 /* NightlockActivityAttributes.swift in Sources */,
 				E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */,
+				DA1441991C46C23F15F151A4 /* ProgressPage.swift in Sources */,
 				F946BCA806A25A4D54402556 /* SettingsView.swift in Sources */,
 				FBE16E6163C2C407150FD60B /* SkyView.swift in Sources */,
 				421571A712D720EF3EAD6723 /* SleepInsights.swift in Sources */,
