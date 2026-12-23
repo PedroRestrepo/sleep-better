@@ -334,7 +334,7 @@ struct ContentView: View {
                 let cycle = model.dayCycle
                 let g = greeting(cycle)
                 // Scrolls with the list; stretches when pulled down.
-                SkyCard(cycle: cycle, moon: MoonPhase(date: model.now),
+                SkyCard(sky: Sky(date: model.now),
                         title: g.title, subtitle: g.subtitle, lupita: g.image,
                         hero: true, height: heroHeight + max(0, heroOffset), topInset: topInset)
                     .frame(width: width)
@@ -351,7 +351,7 @@ struct ContentView: View {
                     TimelineView(.periodic(from: .now, by: 60)) { _ in
                         let cycle = model.dayCycle
                         let g = greeting(cycle)
-                        let sky = SkyPalette.at(cycle)
+                        let sky = SkyPalette.at(Sky(date: model.now))
                         HStack(spacing: 10) {
                             Image(g.image).resizable().scaledToFit().frame(width: 40, height: 40)
                             VStack(alignment: .leading, spacing: 1) {

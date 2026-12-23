@@ -18,6 +18,7 @@
 		421571A712D720EF3EAD6723 /* SleepInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2DB80472683327BEE9F057 /* SleepInsights.swift */; };
 		456634052A2E8F28D1EFB770 /* NightlockMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2119A11E307283FF80A807CC /* NightlockMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		47CFCDAE27569873F410CE85 /* LockHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACBE9752FCD4C7F820B918E /* LockHistoryView.swift */; };
+		49B1D40E96E3882A3AE89762 /* TimeZoneLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */; };
 		643CA2F048C6AC4FCCE2AA3F /* DayCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */; };
 		68812AE78926AAF80593E5EA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0FAC952570ADCE4DD0BC9383 /* Assets.xcassets */; };
 		6D3162C80EF9B1587D9762D8 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78241B0CA5F7EBF335A2E536 /* LiveActivityController.swift */; };
@@ -25,6 +26,7 @@
 		797F57A4D2611BE654BDCF15 /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E6A73A6A495EABBB5E3F8F /* ShieldConfigurationExtension.swift */; };
 		96E733929ECEF12D04340C99 /* NightlockActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB230B2CC38F0E8F6ABCA2 /* NightlockActivityAttributes.swift */; };
 		98BDBEC135C7377F40CF56C9 /* DayCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */; };
+		9A6A5662A131BCB6FB0797B5 /* TimeZoneLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */; };
 		9CFC5D29DAA374F2AA4ED9D4 /* SleepViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57AF645627884F9C18A3B615 /* SleepViews.swift */; };
 		9E03158E0C1B0FA1020D7A48 /* NightlockWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 914B3FB9C4DE5B83AEE966B2 /* NightlockWidget.swift */; };
 		9F0624416ABF3635AB262ECC /* NightlockWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E2A2A9AAEAF62738AD6604B6 /* NightlockWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -32,6 +34,7 @@
 		D2C6F2ACADE6C742179BE7A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983106716474122C65E4152B /* ContentView.swift */; };
 		E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2282039867B4AD9DC78383D8 /* NightlockApp.swift */; };
 		EB5359F2C9AC92590000DDD1 /* NightlockShield.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7D7684970469A7BBB8C39A36 /* NightlockShield.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F86F10A4B7874B9669B0B789 /* TimeZoneLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */; };
 		F946BCA806A25A4D54402556 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EFAAB42B29ADA3C2329F40D /* SettingsView.swift */; };
 		FBE16E6163C2C407150FD60B /* SkyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0DA504B337A57FDFB2811E6 /* SkyView.swift */; };
 /* End PBXBuildFile section */
@@ -83,6 +86,7 @@
 		2119A11E307283FF80A807CC /* NightlockMonitor.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockMonitor.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		2282039867B4AD9DC78383D8 /* NightlockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockApp.swift; sourceTree = "<group>"; };
 		291C368032AF35E00565D0C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeZoneLocations.swift; sourceTree = "<group>"; };
 		4A2DB80472683327BEE9F057 /* SleepInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepInsights.swift; sourceTree = "<group>"; };
 		4ACBE9752FCD4C7F820B918E /* LockHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockHistoryView.swift; sourceTree = "<group>"; };
 		4E18D8E4B99A8B1705DCBC36 /* NightlockMonitor.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NightlockMonitor.entitlements; sourceTree = "<group>"; };
@@ -115,6 +119,7 @@
 			children = (
 				C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */,
 				93F9C839D16E27FBCC2D713E /* LockEngine.swift */,
+				3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -364,6 +369,7 @@
 				643CA2F048C6AC4FCCE2AA3F /* DayCycle.swift in Sources */,
 				CBD954FC5B6742E0AE770237 /* LockEngine.swift in Sources */,
 				797F57A4D2611BE654BDCF15 /* ShieldConfigurationExtension.swift in Sources */,
+				49B1D40E96E3882A3AE89762 /* TimeZoneLocations.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -384,6 +390,7 @@
 				FBE16E6163C2C407150FD60B /* SkyView.swift in Sources */,
 				421571A712D720EF3EAD6723 /* SleepInsights.swift in Sources */,
 				9CFC5D29DAA374F2AA4ED9D4 /* SleepViews.swift in Sources */,
+				9A6A5662A131BCB6FB0797B5 /* TimeZoneLocations.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -394,6 +401,7 @@
 				201F64669925ED6FEDEC5A82 /* DayCycle.swift in Sources */,
 				012BC976AA91F6CA38EC943F /* LockEngine.swift in Sources */,
 				1662C70F2504E18B938D4593 /* NightlockMonitor.swift in Sources */,
+				F86F10A4B7874B9669B0B789 /* TimeZoneLocations.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

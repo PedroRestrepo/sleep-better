@@ -1,7 +1,6 @@
 import SwiftUI
 
-/// Sky colours through the user's day. t runs 0→1 over the day (wake-up → bedtime)
-/// and 1→2 over the night (bedtime → wake-up).
+/// Sky colours from how high the real sun is.
 struct SkyPalette {
     let top: Color
     let bottom: Color
@@ -9,33 +8,23 @@ struct SkyPalette {
     let stars: Double
 
     private typealias RGB = (Double, Double, Double)
-    private static let keys: [(t: Double, top: UInt32, bottom: UInt32)] = [
-        (0.00, 0x3A3F8F, 0xF29E8E),   // dawn
-        (0.08, 0x4C7FD9, 0xFFCF9E),   // sunrise
-        (0.20, 0x2E6FD8, 0x93C6FF),   // morning
-        (0.72, 0x2A66CF, 0x9FCBFF),   // afternoon
-        (0.86, 0x3A5BBE, 0xFFBE7D),   // golden hour
-        (0.95, 0x2E2B73, 0xF0846A),   // sunset
-        (1.00, 0x1C1A52, 0x6A4A97),   // dusk
-        (1.08, 0x0B0D28, 0x241D57),   // night
-        (1.88, 0x0B0D28, 0x241D57),
-        (1.97, 0x1D2361, 0x5A4890),   // before dawn
-        (2.00, 0x3A3F8F, 0xF29E8E),
+    /// By the sun's altitude in degrees.
+    private static let keys: [(alt: Double, top: UInt32, bottom: UInt32)] = [
+        (-18, 0x0B0D28, 0x241D57),   // night
+        (-10, 0x1C1A52, 0x6A4A97),   // dusk / dawn
+        (-4, 0x2E2B73, 0xF0846A),    // sunset glow
+        (2, 0x3A5BBE, 0xFFBE7D),     // golden hour
+        (10, 0x2E6FD8, 0x9FCBFF),    // day
+        (30, 0x2A66CF, 0x93C6FF),
     ]
 
-    static func at(_ cycle: DayCycle) -> SkyPalette {
-        let t = cycle.isNight ? 1 + cycle.progress : cycle.progress
+    static func at(_ sky: Sky) -> SkyPalette {
+        let alt = min(max(sky.sun.altitude, keys.first!.alt), keys.last!.alt)
         var i = 0
-        while i < keys.count - 2 && keys[i + 1].t < t { i += 1 }
+        while i < keys.count - 2 && keys[i + 1].alt < alt { i += 1 }
         let a = keys[i], b = keys[i + 1]
-        let f = b.t > a.t ? min(1, max(0, (t - a.t) / (b.t - a.t))) : 0
-        let stars: Double
-        switch t {
-        case ..<0.96: stars = 0
-        case ..<1.06: stars = (t - 0.96) / 0.10
-        case ..<1.92: stars = 1
-        default: stars = max(0, (2 - t) / 0.08)
-        }
+        let f = min(1, max(0, (alt - a.alt) / (b.alt - a.alt)))
+        let stars = min(1, max(0, (-4 - sky.sun.altitude) / 8))
         return SkyPalette(top: mix(a.top, b.top, f), bottom: mix(a.bottom, b.bottom, f), stars: stars)
     }
 
@@ -49,11 +38,10 @@ struct SkyPalette {
     }
 }
 
-/// The home screen's header: the sun crosses from wake-up to bedtime, the moon (in tonight's
-/// real phase) from bedtime to wake-up, and Lupita sits on the hill.
+/// The home screen's header: the real sun and moon where they are now (east on the left,
+/// west on the right), today's sun path, and Lupita on the hill.
 struct SkyCard: View {
-    let cycle: DayCycle
-    let moon: MoonPhase
+    let sky: Sky
     let title: String
     let subtitle: String
     let lupita: String
@@ -68,13 +56,13 @@ struct SkyCard: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            SkyCanvas(cycle: cycle, moon: moon, hero: hero, topInset: topInset)
+            SkyCanvas(sky: sky, hero: hero, topInset: topInset)
             VStack(alignment: .leading, spacing: 2) {
                 if hero {
                     Text("Nightlock").font(.headline).foregroundStyle(.white.opacity(0.9))
                 }
-                if cycle.isNight {
-                    Text(moon.name).font(.caption2.weight(.medium)).foregroundStyle(.white.opacity(0.55))
+                if sky.isDark {
+                    Text(sky.moon.altitude > 0 ? sky.moonPhase.name : "Moon not up yet").font(.caption2.weight(.medium)).foregroundStyle(.white.opacity(0.55))
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -113,20 +101,20 @@ struct SkyCard: View {
         .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: hero ? 0 : 22, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(cycle.isNight ? "\(title). \(subtitle). \(moon.name) tonight." : "\(title). \(subtitle)")
+        .accessibilityLabel(sky.isDark && sky.moon.altitude > 0 ? "\(title). \(subtitle). \(sky.moonPhase.name) tonight."
+                                                                 : "\(title). \(subtitle)")
     }
 }
 
 private struct SkyCanvas: View {
-    let cycle: DayCycle
-    let moon: MoonPhase
+    let sky: Sky
     var hero = false
     var topInset: CGFloat = 0
 
     var body: some View {
         Canvas { ctx, size in
             let w = size.width, h = size.height
-            let palette = SkyPalette.at(cycle)
+            let palette = SkyPalette.at(sky)
 
             ctx.fill(Path(CGRect(origin: .zero, size: size)),
                      with: .linearGradient(Gradient(colors: [palette.top, palette.bottom]),
@@ -135,30 +123,41 @@ private struct SkyCanvas: View {
                 Stars.draw(in: &ctx, size: CGSize(width: w, height: h * 0.62), opacity: palette.stars)
             }
 
-            // The path the sun (or moon) takes, horizon to horizon.
-            let left = w * 0.06, right = w * 0.94, horizon = h * 0.66
-            let apex = max(h * 0.15, topInset + 48)
-            func point(_ t: Double) -> CGPoint {
-                CGPoint(x: left + (right - left) * t, y: horizon - (horizon - apex) * sin(.pi * t))
+            // Looking toward the equator: east on the left, west on the right.
+            let horizon = h * 0.66
+            let top = max(h * 0.12, topInset + 40)
+            func point(_ p: Sky.Position) -> CGPoint {
+                var az = p.azimuth
+                if sky.latitude < 0 {   // southern hemisphere: face north
+                    az = az + 180 > 180 ? az - 180 : az + 180
+                    az = -az
+                }
+                let x = 0.5 + az / 240
+                let up = min(1, max(-0.1, p.altitude / 55))
+                return CGPoint(x: w * min(0.96, max(0.04, x)), y: horizon - (horizon - top) * up)
             }
-            var arc = Path()
-            arc.move(to: point(0))
-            for i in 1...40 { arc.addLine(to: point(Double(i) / 40)) }
-            ctx.stroke(arc, with: .color(.white.opacity(0.16)), style: StrokeStyle(lineWidth: 1.2, dash: [2, 5]))
 
-            let body = point(cycle.progress)
-            if cycle.isNight {
-                MoonDrawing.draw(in: &ctx, center: body, radius: hero ? 20 : 15, phase: moon)
-            } else {
-                let height = sin(.pi * cycle.progress)
-                let sun = height < 0.35 ? Color(red: 1, green: 0.66, blue: 0.40) : Color(red: 1, green: 0.84, blue: 0.48)
+            // Today's sun path.
+            if let first = sky.sunPath.first {
+                var arc = Path()
+                arc.move(to: point(first))
+                for p in sky.sunPath.dropFirst() { arc.addLine(to: point(p)) }
+                ctx.stroke(arc, with: .color(.white.opacity(0.16)), style: StrokeStyle(lineWidth: 1.2, dash: [2, 5]))
+            }
+
+            let r: CGFloat = hero ? 20 : 15
+            if sky.moon.altitude > -2 {
+                MoonDrawing.draw(in: &ctx, center: point(sky.moon), radius: r, phase: sky.moonPhase)
+            }
+            if sky.sun.altitude > -2 {
+                let c = point(sky.sun)
+                let sun = sky.sun.altitude < 8 ? Color(red: 1, green: 0.66, blue: 0.40) : Color(red: 1, green: 0.84, blue: 0.48)
                 ctx.drawLayer { glow in
                     glow.addFilter(.blur(radius: 14))
-                    glow.fill(Path(ellipseIn: CGRect(x: body.x - 28, y: body.y - 28, width: 56, height: 56)),
+                    glow.fill(Path(ellipseIn: CGRect(x: c.x - 28, y: c.y - 28, width: 56, height: 56)),
                               with: .color(sun.opacity(0.55)))
                 }
-                let r: CGFloat = hero ? 20 : 15
-                ctx.fill(Path(ellipseIn: CGRect(x: body.x - r, y: body.y - r, width: r * 2, height: r * 2)),
+                ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)),
                          with: .color(sun))
             }
 
