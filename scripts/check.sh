@@ -41,6 +41,7 @@ ios = sorted((k for k in devs if "iOS" in k), reverse=True)
 print(next((d["udid"] for k in ios for d in devs[k] if d["name"].startswith("iPhone")), ""))')
 [[ -n "$SIM" ]] || { echo "No iPhone simulator found"; exit 1; }
 
+mkdir -p build
 step "Building and testing on the simulator"
 set -o pipefail
 xcodebuild test -project Nightlock.xcodeproj -scheme Nightlock \
