@@ -634,6 +634,12 @@ extension LockEngine {
     /// A lock has to run this long, to the end, to count as a night.
     static let minimumNight: TimeInterval = 3 * 3600
 
+    /// The night that ended this morning (yesterday evening's key), whatever the time of day.
+    /// The morning check-in rates this one; `nightKey(for: now)` would be tonight after noon.
+    static func lastNightKey(at date: Date) -> String {
+        nightKey(for: Calendar.current.startOfDay(for: date).addingTimeInterval(-3600))
+    }
+
     /// Nights are keyed by the evening they start: anything before noon belongs to the previous day.
     static func nightKey(for date: Date) -> String {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: date.addingTimeInterval(-12 * 3600))

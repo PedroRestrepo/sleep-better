@@ -5,6 +5,9 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Fix:** between noon and 1 PM the morning check-in asked about (and saved under)
+  tonight, because night keys switch at noon. It now always rates last night
+  (`LockEngine.lastNightKey`, tested).
 - **Weekends** (D25): "Different on weekends" in Your night gives Friday and Saturday
   nights their own wake-up and lock time. New `SleepSchedule` used by the engine, home
   screen, widgets and reminders; weekly Screen Time schedule when on. 15 new tests (93).

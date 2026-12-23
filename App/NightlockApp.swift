@@ -343,7 +343,7 @@ final class AppModel: ObservableObject {
     private func maybeAskHowYouSlept() {
         let hour = Calendar.current.component(.hour, from: Date())
         guard authorized, engine.hasSelection, (4..<13).contains(hour), !isLocked else { return }
-        let night = LockEngine.nightKey(for: Date())
+        let night = LockEngine.lastNightKey(at: Date())
         guard engine.ratings[night] == nil, engine.lastCheckIn != night else { return }
         engine.lastCheckIn = night
         showCheckIn = true
@@ -352,7 +352,7 @@ final class AppModel: ObservableObject {
     func rateLastNight(_ value: Int) {
         showCheckIn = false
         guard demoScreen == nil else { return }
-        engine.ratings[LockEngine.nightKey(for: Date())] = value
+        engine.ratings[LockEngine.lastNightKey(at: Date())] = value
         morningSummary = engine.morningSummary
     }
 

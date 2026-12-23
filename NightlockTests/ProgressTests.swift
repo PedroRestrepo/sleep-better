@@ -43,4 +43,10 @@ struct ProgressTests {
         #expect(summary.other == 3)
         #expect(summary.guardedCount == 3 && summary.otherCount == 3)
     }
+
+    @Test(arguments: [(4, 30), (9, 0), (11, 59), (12, 13), (12, 59)])
+    func checkInRatesLastNightAllMorning(hour: Int, minute: Int) {
+        // Even after noon, when nightKey(for: now) would already be tonight (Dec 23).
+        #expect(LockEngine.lastNightKey(at: date(2026, 12, 23, hour, minute)) == "2026-12-22")
+    }
 }

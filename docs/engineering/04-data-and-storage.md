@@ -63,7 +63,7 @@ All keys are defined in `LockEngine.Key`.
 | `gateOpensAt` | Date? | nil | engine | Morning gate wake-up time |
 | `focusLock` | Bool | false | engine | Current lock came from a Focus |
 | `completedNights` | [String] | [] | engine | Night keys `yyyy-MM-dd` that count for streaks |
-| `ratings` | [String: Int] | [:] | app | Morning check-in, 1–5 by night key |
+| `ratings` | [String: Int] | [:] | app | Morning check-in, 1–5 by night key (last night's, from `lastNightKey(at:)`) |
 | `lastCheckIn` | String? | nil | app | So the check-in asks once per morning |
 | `lockHistory` | Data (JSON `[LockRecord]`) | [] | engine | Every lock; cap 600 |
 
