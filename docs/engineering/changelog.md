@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Release fix:** added `NSHealthUpdateUsageDescription` (App Store Connect requires it with
+  HealthKit even for read-only use; it rejected the first build 4 upload).
 - **Fix:** between noon and 1 PM the morning check-in asked about (and saved under)
   tonight, because night keys switch at noon. It now always rates last night
   (`LockEngine.lastNightKey`, tested). The whole "ask now, about which night?" decision

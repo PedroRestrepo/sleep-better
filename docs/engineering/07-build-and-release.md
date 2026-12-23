@@ -76,6 +76,10 @@ The script archives Release with `-allowProvisioningUpdates` and exports with
 `scripts/ExportOptions.plist` (method App Store Connect, destination upload). Bump
 `CURRENT_PROJECT_VERSION` in `project.yml` (and regenerate) before each upload.
 
+App Store Connect checks the purpose strings in `Info.plist` (set under `info.properties`
+in `project.yml`). With the HealthKit entitlement it requires `NSHealthUpdateUsageDescription`
+too, even though Nightlock only reads; build 4's first upload was rejected for that.
+
 Each upload **tags the commit** it was built from, e.g. `v1.1-build4`, and pushes the tag,
 so a TestFlight build can always be traced to its code (`git show v1.1-build4`,
 `git diff v1.1-build4..main`). Before archiving, the script stops if there are uncommitted

@@ -39,6 +39,8 @@ targets:
         AppGroupID: $(APP_GROUP)
         NFCReaderUsageDescription: Nightlock reads your NFC tag to lock and unlock your apps.
         NSHealthShareUsageDescription: Nightlock reads your sleep from Apple Health to show whether you sleep better on nights Lupita guards your phone. Your data stays on your iPhone.
+        # Required by App Store Connect for any app with the HealthKit entitlement, even read-only.
+        NSHealthUpdateUsageDescription: Nightlock doesn't write anything to Apple Health. It only reads your sleep to compare nights.
         com.apple.developer.nfc.readersession.iso7816.select-identifiers: [D2760000850101]
     entitlements:
       path: App/Nightlock.entitlements

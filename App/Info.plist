@@ -28,6 +28,8 @@
 	<string>Nightlock reads your NFC tag to lock and unlock your apps.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>Nightlock reads your sleep from Apple Health to show whether you sleep better on nights Lupita guards your phone. Your data stays on your iPhone.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Nightlock doesn't write anything to Apple Health. It only reads your sleep to compare nights.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UILaunchScreen</key>
