@@ -5,6 +5,11 @@ App Store versions are noted in brackets.
 
 ## 2026-12-22
 
+- **Bedtime reminder** (D21): Settings › Sleep goal › "Remind me to lock", off by default;
+  local notifications, skipped on nights already locked. 6 tests.
+- **Block screen refresh**: Lupita in a round sky badge (moon and stars, dusk, sunrise),
+  opaque night colours, "· 7 hr 40 min to go" in the subtitle.
+- **CI fix, round 2**: the Settings save-on-change chain moved into two view modifiers.
 - **CI fix**: `SettingsView`'s form split into three groups; CI's compiler timed out
   type-checking it as one expression.
 - **Southern hemisphere moon**: lit side mirrored when the time zone is south of the equator.

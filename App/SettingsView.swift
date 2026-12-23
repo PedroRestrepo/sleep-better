@@ -43,20 +43,7 @@ struct SettingsView: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .onChange(of: model.earlyUnlock) { model.saveSettings() }
-            .onChange(of: model.preventDeletion) { model.saveSettings() }
-            .onChange(of: model.unlockMode) { model.saveSettings() }
-            .onChange(of: model.wakeTime) { model.saveSettings() }
-            .onChange(of: model.durationMinutes) { model.saveSettings() }
-            .onChange(of: model.bedtimeEnabled) { model.saveSettings() }
-            .onChange(of: model.bedtime) { model.saveSettings() }
-            .onChange(of: model.morningGate) { model.saveSettings() }
-            .onChange(of: model.morningGateMinutes) { model.saveSettings() }
-            .onChange(of: model.morningHoldUnlock) { model.saveSettings() }
-            .onChange(of: model.sleepGoalMinutes) { model.saveSettings() }
-            .onChange(of: model.windDownEnabled) { model.saveSettings() }
-            .onChange(of: model.windDownMinutes) { model.saveSettings() }
-            .onChange(of: model.windDownSelection) { model.saveSettings() }
+            .modifier(SaveOnChange(model: model))
         }
     }
 }
@@ -387,6 +374,34 @@ extension SettingsView {
             Text("Nightlock works back from your wake-up time. The home screen reminds you when to lock.")
         }
 
+        // MARK: Bedtime reminder
+        Section {
+            Toggle(
+                isOn: Binding(
+                    get: { model.bedtimeReminder },
+                    set: { on in Task { await model.setBedtimeReminder(on) } })
+            ) {
+                Label("Remind me to lock", systemImage: "bell.badge")
+            }
+            if model.bedtimeReminder {
+                Picker(
+                    "When",
+                    selection: Binding(
+                        get: { model.bedtimeReminderLead }, set: { model.setBedtimeReminderLead($0) })
+                ) {
+                    ForEach(BedtimeReminder.leadChoices, id: \.self) { minutes in
+                        Text(minutes == 0 ? "At bedtime" : "\(DurationPicker.label(minutes)) before").tag(minutes)
+                    }
+                }
+            }
+        } footer: {
+            Text(
+                model.bedtimeEnabled
+                    ? "A notification before your bedtime schedule locks your apps. Skipped on nights you've already locked."
+                    : "A notification before your \"Lock by\" time. Skipped on nights you've already locked."
+            )
+        }
+
         // MARK: Wind-down
         Section {
             Toggle(isOn: $model.windDownEnabled) {
@@ -489,5 +504,38 @@ extension SettingsView {
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)
         }
+    }
+}
+
+/// Saves settings whenever one changes. Split into two modifiers because one long
+/// `.onChange` chain is too much for the type checker on CI's Xcode (it timed out).
+private struct SaveOnChange: ViewModifier {
+    @ObservedObject var model: AppModel
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(SaveOnChangeMore(model: model))
+            .onChange(of: model.earlyUnlock) { model.saveSettings() }
+            .onChange(of: model.preventDeletion) { model.saveSettings() }
+            .onChange(of: model.unlockMode) { model.saveSettings() }
+            .onChange(of: model.wakeTime) { model.saveSettings() }
+            .onChange(of: model.durationMinutes) { model.saveSettings() }
+            .onChange(of: model.bedtimeEnabled) { model.saveSettings() }
+            .onChange(of: model.bedtime) { model.saveSettings() }
+    }
+}
+
+private struct SaveOnChangeMore: ViewModifier {
+    @ObservedObject var model: AppModel
+
+    func body(content: Content) -> some View {
+        content
+            .onChange(of: model.morningGate) { model.saveSettings() }
+            .onChange(of: model.morningGateMinutes) { model.saveSettings() }
+            .onChange(of: model.morningHoldUnlock) { model.saveSettings() }
+            .onChange(of: model.sleepGoalMinutes) { model.saveSettings() }
+            .onChange(of: model.windDownEnabled) { model.saveSettings() }
+            .onChange(of: model.windDownMinutes) { model.saveSettings() }
+            .onChange(of: model.windDownSelection) { model.saveSettings() }
     }
 }

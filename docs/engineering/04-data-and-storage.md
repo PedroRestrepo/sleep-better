@@ -14,8 +14,10 @@ private let defaults: UserDefaults = {
 ```
 
 A few app-only values use `UserDefaults.standard` instead, because only the app needs them:
-`healthEnabled`, `analyticsEnabled` (the "Help improve Nightlock" switch) and
-`analyticsLastSnapshot` (date of the last daily settings event). Apple Health data is never
+`healthEnabled`, `analyticsEnabled` (the "Help improve Nightlock" switch),
+`analyticsLastSnapshot` (date of the last daily settings event), `bedtimeReminder` and
+`bedtimeReminderLead` (the reminder switch and how many minutes before bedtime). Pending
+reminders themselves are held by iOS's notification center, not by Nightlock. Apple Health data is never
 copied; it's queried on demand. The TelemetryDeck SDK keeps its own small queue of unsent
 events and session info in the app's container while analytics are on.
 

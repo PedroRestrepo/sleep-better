@@ -90,11 +90,18 @@ Three frameworks, all needing the **Family Controls** entitlement:
 - HealthKit never tells you if read access was denied (privacy); an empty result is all you
   get, so the UI phrases it as "no sleep data yet".
 
+## UserNotifications: bedtime reminder
+
+Local notifications only (scheduled on the phone, no push server, no extra entitlement).
+`UNUserNotificationCenter.requestAuthorization` is called when the user turns the reminder on;
+`UNCalendarNotificationTrigger` fires each one at a date. Details in
+[UI › Bedtime reminder](06-ui.md#bedtime-reminder).
+
 ## Not used, and why
 
 - **CoreLocation**: real sun position comes from the time zone instead (see
   [decisions](decisions.md)).
-- **Push notifications / CloudKit**: no backend, no sync.
+- **Push notifications / CloudKit**: no backend, no sync. (Local notifications are used; see above.)
 - **Third-party packages**: only one, the TelemetryDeck SDK, for opt-in analytics (below).
 
 ## TelemetryDeck (the one third-party package)

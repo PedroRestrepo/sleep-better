@@ -23,7 +23,17 @@ ROOT = os.path.abspath(os.path.join(OUT, "..", ".."))
 ASSETS = {
     "App/Assets.xcassets": (900, ["awake", "asleep", "sleepy", "morning", "guard", "proud"]),
     "Widget/Assets.xcassets": (240, ["asleep", "morning"]),
-    "ShieldConfig/Assets.xcassets": (300, ["guard", "sleepy", "morning"]),
+}
+
+# The block screen shows one small image, so there Lupita sits in a round sky "badge"
+# (night sky with moon and stars, dusk, or sunrise) instead of on a transparent background.
+BADGES = {
+    "ShieldConfig/Assets.xcassets": (360, {"guard": "night", "sleepy": "dusk", "morning": "morning"}),
+}
+SKIES = {  # top colour, bottom colour, show moon (else sun)
+    "night": ("#2E2A6B", "#0E1030", True),
+    "dusk": ("#6E4F9E", "#1B1B46", True),
+    "morning": ("#FFB27A", "#7C78E0", False),
 }
 
 # Palette (from her photos)
@@ -562,11 +572,52 @@ POSES = {
     "lupita-proud": pose_proud,
 }
 
+def badge(body, sky):
+    """Lupita in a round sky: clipped circle, gradient, moon or sun, a few stars."""
+    top, bottom, moon = SKIES[sky]
+    cid = uid("clip")
+    DEFS.append(f'<clipPath id="{cid}"><circle cx="256" cy="256" r="250"/></clipPath>')
+    fill = linear([(0, top, 1), (1, bottom, 1)])
+    rnd = random.Random(7)
+    stars = "".join(
+        f'<circle cx="{rnd.uniform(70, 440):.0f}" cy="{rnd.uniform(60, 230):.0f}" r="{rnd.uniform(1.8, 4):.1f}" '
+        f'fill="#FFFFFF" opacity="{rnd.uniform(0.45, 0.95):.2f}"/>'
+        for _ in range(14)
+    ) if moon else ""
+    if moon:
+        glow = radial([(0, "#FFF6D8", 0.55), (1, "#FFF6D8", 0)])
+        light = (f'<circle cx="372" cy="138" r="90" fill="{glow}"/>'
+                 '<path d="M372 96 A42 42 0 1 1 372 180 A34 42 0 1 0 372 96 Z" fill="#FFF3D1"/>')
+    else:
+        glow = radial([(0, "#FFF1B8", 0.9), (1, "#FFD27A", 0)])
+        light = f'<circle cx="256" cy="330" r="190" fill="{glow}"/><circle cx="256" cy="330" r="70" fill="#FFE59A"/>'
+    hill = '<ellipse cx="256" cy="520" rx="330" ry="120" fill="#000000" opacity="0.28"/>'
+    return (f'<g clip-path="url(#{cid})"><rect width="512" height="512" fill="{fill}"/>{stars}{light}{hill}'
+            f'{place(body, 61, 92, 0.76)}</g>'
+            '<circle cx="256" cy="256" r="249" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3"/>')
+
+
 def render(src, dst, width):
     subprocess.run(["rsvg-convert", "-w", str(width), src, "-o", dst], check=True)
 
 
+def write_imageset(root, name, svg_path, px):
+    folder = os.path.join(root, name + ".imageset")
+    os.makedirs(folder)
+    render(svg_path, os.path.join(folder, name + ".png"), px)
+    with open(os.path.join(folder, "Contents.json"), "w") as f:
+        json.dump({"images": [{"filename": name + ".png", "idiom": "universal", "scale": "3x"}],
+                   "info": {"author": "xcode", "version": 1}}, f, indent=2)
+
+
 def export_assets():
+    for catalog, (px, poses) in BADGES.items():
+        root = os.path.join(ROOT, catalog)
+        for old in os.listdir(root):
+            if old.startswith("Lupita") and old.endswith(".imageset"):
+                shutil.rmtree(os.path.join(root, old))
+        for pose in poses:
+            write_imageset(root, "Lupita" + pose.capitalize(), os.path.join(OUT, f"lupita-{pose}-badge.svg"), px)
     for catalog, (px, poses) in ASSETS.items():
         root = os.path.join(ROOT, catalog)
         for old in os.listdir(root):
@@ -590,6 +641,11 @@ if __name__ == "__main__":
         with open(os.path.join(OUT, name + ".svg"), "w") as f:
             f.write(svg(body))
         sheet.append((body, list(DEFS)))
+        pose = name.removeprefix("lupita-")
+        for _, skies in BADGES.values():
+            if pose in skies:
+                with open(os.path.join(OUT, name + "-badge.svg"), "w") as f:
+                    f.write(svg(badge(body, skies[pose])))
     # contact sheet on the app's dark background
     cols = 3
     rows = (len(sheet) + cols - 1) // cols

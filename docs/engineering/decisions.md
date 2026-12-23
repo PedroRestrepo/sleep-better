@@ -129,3 +129,12 @@ doesn't opt in, and what is sent can't identify anyone. Off by default; the engi
 `Analytics` wrapper sends nothing unless enabled. Events are deliberately few and carry no app
 names, tag IDs, history, check-ins or Health data.
 *Costs:* first third-party dependency; privacy policy and App Store privacy label had to change.
+
+### D21. Bedtime reminder as rolling one-off notifications
+*Context:* an evening "time to lock" nudge that should stay quiet on nights already locked.
+*Considered:* one repeating daily notification (simplest, but can't skip a night); scheduling
+from the Monitor extension at bedtime (extensions only run on DeviceActivity events, and the
+reminder needs to fire before them); rolling one-off notifications.
+*Why rolling one-offs:* 14 evenings ahead, rebuilt on every app open, settings change and lock,
+so tonight's can be dropped once locked. Cost: they run out after 14 days without opening
+the app, which is acceptable for an app opened most evenings.

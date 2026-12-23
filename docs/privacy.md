@@ -64,6 +64,8 @@ Deleting Nightlock deletes everything stored on your device.
 - **Core NFC** to read your tag's ID when you scan it.
 - **HealthKit** (only if you turn on Sleep insights) to read your sleep, as described above.
 - **Live Activities** to show the countdown on your Lock Screen.
+- **Notifications** (only if you turn on "Remind me to lock") for the evening reminder. They're
+  scheduled on your iPhone; nothing is sent to a server.
 - **App Intents** so you can lock from the Shortcuts app.
 
 The only third-party code in Nightlock is the **TelemetryDeck SDK**, and it does nothing unless you turn on

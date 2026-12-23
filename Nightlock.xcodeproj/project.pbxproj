@@ -19,6 +19,7 @@
 		26D241A13A4C8ABA1B0FFD8A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 51FB6DFC2D3032F2B17DE217 /* Assets.xcassets */; };
 		282726440684C03F3F026155 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B55A8BD23D124A4587A5B04 /* Intents.swift */; };
 		3240E0E7D5827F28853AF098 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F5E780D8334A991D2CF0136 /* Analytics.swift */; };
+		33F5B3A8A83AE39267411F6F /* BedtimeReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7ABCB3AAB021D82F0FB30F /* BedtimeReminder.swift */; };
 		421571A712D720EF3EAD6723 /* SleepInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2DB80472683327BEE9F057 /* SleepInsights.swift */; };
 		456634052A2E8F28D1EFB770 /* NightlockMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2119A11E307283FF80A807CC /* NightlockMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		47CFCDAE27569873F410CE85 /* LockHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ACBE9752FCD4C7F820B918E /* LockHistoryView.swift */; };
@@ -30,6 +31,7 @@
 		773473C2850BDCE1A7DDB784 /* LockEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64307309F39175D650CB19DF /* LockEngineTests.swift */; };
 		797F57A4D2611BE654BDCF15 /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E6A73A6A495EABBB5E3F8F /* ShieldConfigurationExtension.swift */; };
 		8504EB0DC7A0A500E3410712 /* ClockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C81622261831BA453DFF4C66 /* ClockTests.swift */; };
+		8CEBE633408450A0C155092A /* BedtimeReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA0DA1E9F12DB4AFD455DC2 /* BedtimeReminderTests.swift */; };
 		96E733929ECEF12D04340C99 /* NightlockActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4FB230B2CC38F0E8F6ABCA2 /* NightlockActivityAttributes.swift */; };
 		98BDBEC135C7377F40CF56C9 /* DayCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */; };
 		9A6A5662A131BCB6FB0797B5 /* TimeZoneLocations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */; };
@@ -107,6 +109,7 @@
 		2282039867B4AD9DC78383D8 /* NightlockApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockApp.swift; sourceTree = "<group>"; };
 		28737C841A72B6C650D66559 /* SkyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyTests.swift; sourceTree = "<group>"; };
 		291C368032AF35E00565D0C9 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		3EA0DA1E9F12DB4AFD455DC2 /* BedtimeReminderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedtimeReminderTests.swift; sourceTree = "<group>"; };
 		3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeZoneLocations.swift; sourceTree = "<group>"; };
 		4A2DB80472683327BEE9F057 /* SleepInsights.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepInsights.swift; sourceTree = "<group>"; };
 		4ACBE9752FCD4C7F820B918E /* LockHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockHistoryView.swift; sourceTree = "<group>"; };
@@ -134,6 +137,7 @@
 		BA018266BB25DBB860783277 /* NightlockTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NightlockTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayCycle.swift; sourceTree = "<group>"; };
 		C81622261831BA453DFF4C66 /* ClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClockTests.swift; sourceTree = "<group>"; };
+		DE7ABCB3AAB021D82F0FB30F /* BedtimeReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedtimeReminder.swift; sourceTree = "<group>"; };
 		E2A2A9AAEAF62738AD6604B6 /* NightlockWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E9B5067C15EDCFFFEBBD1B33 /* NightlockMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockMonitor.swift; sourceTree = "<group>"; };
 		F9BF4000060CAD75B8346D07 /* Nightlock.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Nightlock.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -189,6 +193,7 @@
 			children = (
 				1F5E780D8334A991D2CF0136 /* Analytics.swift */,
 				0FAC952570ADCE4DD0BC9383 /* Assets.xcassets */,
+				DE7ABCB3AAB021D82F0FB30F /* BedtimeReminder.swift */,
 				983106716474122C65E4152B /* ContentView.swift */,
 				291C368032AF35E00565D0C9 /* Info.plist */,
 				1B55A8BD23D124A4587A5B04 /* Intents.swift */,
@@ -231,6 +236,7 @@
 			isa = PBXGroup;
 			children = (
 				5FF7C714AEAAD1E6E2CECF0F /* AnalyticsTests.swift */,
+				3EA0DA1E9F12DB4AFD455DC2 /* BedtimeReminderTests.swift */,
 				C81622261831BA453DFF4C66 /* ClockTests.swift */,
 				58A62FB86B484B09A4C36EAB /* DayCycleTests.swift */,
 				64307309F39175D650CB19DF /* LockEngineTests.swift */,
@@ -462,6 +468,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3240E0E7D5827F28853AF098 /* Analytics.swift in Sources */,
+				33F5B3A8A83AE39267411F6F /* BedtimeReminder.swift in Sources */,
 				D2C6F2ACADE6C742179BE7A5 /* ContentView.swift in Sources */,
 				98BDBEC135C7377F40CF56C9 /* DayCycle.swift in Sources */,
 				282726440684C03F3F026155 /* Intents.swift in Sources */,
@@ -484,6 +491,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1B2AEBCBA6F22CA91B035391 /* AnalyticsTests.swift in Sources */,
+				8CEBE633408450A0C155092A /* BedtimeReminderTests.swift in Sources */,
 				8504EB0DC7A0A500E3410712 /* ClockTests.swift in Sources */,
 				14ACC923D7B2BC5B8F71A295 /* DayCycleTests.swift in Sources */,
 				773473C2850BDCE1A7DDB784 /* LockEngineTests.swift in Sources */,

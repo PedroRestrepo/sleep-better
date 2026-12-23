@@ -54,6 +54,8 @@ final class AppModel: ObservableObject {
     @Published var sleepReport: SleepReport?
     @Published var history: [LockRecord] = []
     @Published var analyticsEnabled = Analytics.shared.isEnabled
+    @Published var bedtimeReminder = BedtimeReminder.isEnabled()
+    @Published var bedtimeReminderLead = BedtimeReminder.lead()
 
     /// Screenshot demo mode (debug builds only): NIGHTLOCK_DEMO=welcome|home|locked|settings
     @Published var demoScreen: String?
@@ -216,6 +218,7 @@ final class AppModel: ObservableObject {
         if demoScreen != nil { return }
         Analytics.shared.start()
         Analytics.shared.sendSettingsSnapshotIfDue(settingsSnapshot)
+        rescheduleReminders()
         authorized = AuthorizationCenter.shared.authorizationStatus == .approved
         engine.reconcile()
         syncLockState()
@@ -241,6 +244,45 @@ final class AppModel: ObservableObject {
     /// What the countdown counts to.
     var countdownEnd: Date? { gateOpensAt ?? lockedUntil }
 
+    // MARK: Bedtime reminder
+
+    /// Turning it on asks for notification permission; if that's refused it stays off.
+    func setBedtimeReminder(_ on: Bool) async {
+        if on, !(await BedtimeReminder.requestPermission()) {
+            bedtimeReminder = false
+            message = "Notifications are off for Nightlock. Turn them on in Settings › Notifications."
+            return
+        }
+        bedtimeReminder = on
+        BedtimeReminder.setEnabled(on)
+        rescheduleReminders()
+    }
+
+    func setBedtimeReminderLead(_ minutes: Int) {
+        bedtimeReminderLead = minutes
+        BedtimeReminder.setLead(minutes)
+        rescheduleReminders()
+    }
+
+    /// Bedtime in minutes after midnight: the schedule's if it's on, else the sleep goal's.
+    private var reminderBedtime: Int {
+        let w = Calendar.current.dateComponents([.hour, .minute], from: wakeTime)
+        let b = Calendar.current.dateComponents([.hour, .minute], from: bedtime)
+        return DayCycle.bedtime(
+            wake: (w.hour ?? 7) * 60 + (w.minute ?? 0),
+            schedule: bedtimeEnabled ? (b.hour ?? 22) * 60 + (b.minute ?? 30) : nil,
+            sleepGoal: sleepGoalMinutes)
+    }
+
+    func rescheduleReminders() {
+        if demoScreen != nil { return }
+        let plan = BedtimeReminder.Plan(
+            enabled: bedtimeReminder, bedtime: reminderBedtime, lead: bedtimeReminderLead,
+            scheduled: bedtimeEnabled, sleepGoal: DurationPicker.label(sleepGoalMinutes),
+            skipTonight: engine.isLocked)
+        Task { await BedtimeReminder.reschedule(plan) }
+    }
+
     // MARK: Analytics
 
     func setAnalytics(_ enabled: Bool) {
@@ -262,6 +304,7 @@ final class AppModel: ObservableObject {
             "windDown": String(windDownEnabled),
             "preventDeletion": String(preventDeletion),
             "health": String(healthEnabled),
+            "bedtimeReminder": String(bedtimeReminder),
         ]
     }
 
@@ -372,6 +415,7 @@ final class AppModel: ObservableObject {
         engine.bedtimeHour = b.hour ?? 22
         engine.bedtimeMinute = b.minute ?? 30
         engine.bedtimeEnabled = bedtimeEnabled
+        rescheduleReminders()
         do {
             try engine.applyBedtimeSchedule()
         } catch {
@@ -429,6 +473,7 @@ final class AppModel: ObservableObject {
             Analytics.shared.send(.lockStarted, ["source": source.rawValue])
             syncLockState()
             history = engine.history
+            rescheduleReminders()  // no reminder tonight: already locked
             Task { await LiveActivityController.start(until: countdown) }
         } catch { show(error) }
     }

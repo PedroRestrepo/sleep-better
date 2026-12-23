@@ -44,7 +44,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
                 title = "Lupita's napping"
                 subtitle = "\(what) is resting until \(time)."
             } else {
-                subtitle = "You should be too.\n\(what) wakes up at \(time)."
+                subtitle = "You should be too.\n\(what) wakes up at \(time)\(Self.left(until: end))."
             }
         } else {
             // Wind-down: some apps sleep early.
@@ -57,14 +57,29 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             subtitle += "\n🔥 Don't break your \(streak)-night streak."
         }
 
+        // Apple's block screen only takes a colour, one image, text and buttons (no custom
+        // views), so the night look comes from the badge image and the app's night-sky colour.
+        let morning = engine.awaitingMorningScan
         return ShieldConfiguration(
-            backgroundBlurStyle: .systemUltraThinMaterialDark,
-            backgroundColor: UIColor(red: 0.04, green: 0.04, blue: 0.13, alpha: 0.92),
+            backgroundBlurStyle: .dark,
+            backgroundColor: morning
+                ? UIColor(red: 0.16, green: 0.14, blue: 0.32, alpha: 1)
+                : UIColor(red: 0.07, green: 0.08, blue: 0.18, alpha: 1),
             icon: UIImage(named: icon),
-            title: ShieldConfiguration.Label(text: title, color: .white),
+            title: ShieldConfiguration.Label(text: title, color: UIColor(red: 0.97, green: 0.95, blue: 0.86, alpha: 1)),
             subtitle: ShieldConfiguration.Label(text: subtitle, color: UIColor(white: 1, alpha: 0.7)),
             primaryButtonLabel: ShieldConfiguration.Label(text: button, color: .white),
             primaryButtonBackgroundColor: lavender
         )
+    }
+
+    /// " · 7 hr 40 min to go", or "" when it's under a minute away.
+    private static func left(until end: Date) -> String {
+        let minutes = Int(end.timeIntervalSinceNow / 60)
+        guard minutes > 0 else { return "" }
+        let h = minutes / 60
+        let m = minutes % 60
+        let text = h == 0 ? "\(m) min" : (m == 0 ? "\(h) hr" : "\(h) hr \(m) min")
+        return " · \(text) to go"
     }
 }
