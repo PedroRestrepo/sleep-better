@@ -1,63 +1,407 @@
-import SwiftUI
 import FamilyControls
+import SwiftUI
 
-/// A Settings section that other screens can open Settings at.
-enum SettingsSection: String, Identifiable {
-    case earlyUnlock, lockLength, bedtime, windDown
+/// The pages of Settings. Other screens can open Settings straight at one of them.
+enum SettingsPage: String, Identifiable, Hashable {
+    case night, rules, tag, automations, privacy
     var id: String { rawValue }
 }
 
-/// Things you set once. Only reachable while unlocked, so Strict mode can't be
-/// switched off from inside a lock.
+/// Things you set once. Only reachable while unlocked, so Strict mode can't be switched off
+/// from inside a lock. A short main list of five groups, each opening its own page (like the
+/// iPhone's Settings app), so no page has more than a handful of controls.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
-    @State private var showWindDownPicker = false
-    /// Scrolls here when Settings opens (e.g. from a row on the home screen).
-    var scrollTo: SettingsSection?
+    /// The navigation stack's pages; starts with `open` pushed when given.
+    @State private var path: [SettingsPage]
+
+    init(open: SettingsPage? = nil) {
+        _path = State(initialValue: open.map { [$0] } ?? [])
+    }
 
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
-                form
-                    .task {
-                        guard let scrollTo else { return }
-                        try? await Task.sleep(for: .milliseconds(350))  // let the sheet finish presenting
-                        withAnimation { proxy.scrollTo(scrollTo, anchor: .top) }
+        NavigationStack(path: $path) {
+            SettingsHome()
+                .navigationTitle("Settings")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
                     }
+                }
+                .navigationDestination(for: SettingsPage.self) { page in
+                    switch page {
+                    case .night: NightSettings()
+                    case .rules: RulesSettings()
+                    case .tag: TagSettings()
+                    case .automations: AutomationSettings()
+                    case .privacy: PrivacySettings()
+                    }
+                }
+        }
+        // The main page stays alive under pushed pages, so this saves changes made on any page.
+        .modifier(SaveOnChange(model: model))
+    }
+}
+
+/// The main list: one row per group, each showing its current value.
+private struct SettingsHome: View {
+    @EnvironmentObject var model: AppModel
+
+    private var nightSummary: String {
+        let wake = model.wakeTime.formatted(date: .omitted, time: .shortened)
+        guard model.bedtimeEnabled else { return "Wake \(wake)" }
+        return "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(wake)"
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                row(.night, "Your night", "moon.stars.fill", nightSummary)
+                row(.rules, "Locking rules", "lock.fill", model.earlyUnlock == .strict ? "Strict" : "Flexible")
+                row(.tag, "NFC tag", "wave.3.right", model.tagPaired ? "Paired" : "Not paired")
+            }
+            Section {
+                row(.automations, "Automations", "sparkles", "")
+                row(.privacy, "Health & privacy", "hand.raised.fill", "")
+            }
+            Section {
+                LabeledContent(
+                    "Version",
+                    value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
+            } footer: {
+                Text("Guarded by Lupita 🐶").frame(maxWidth: .infinity).padding(.top, 8)
             }
         }
     }
 
-    private var form: some View {
-        Group {
-            Form {
-                lockingSections
-                scheduleSections
-                extrasSections
+    private func row(_ page: SettingsPage, _ title: String, _ icon: String, _ value: String) -> some View {
+        NavigationLink(value: page) {
+            LabeledContent {
+                Text(value)
+            } label: {
+                Label(title, systemImage: icon)
             }
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-            .modifier(SaveOnChange(model: model))
         }
     }
 }
 
-extension SettingsView {
+// MARK: - Your night
+
+/// Wake-up, sleep goal, the nightly schedule, wind-down and the reminder.
+private struct NightSettings: View {
+    @EnvironmentObject var model: AppModel
+    @State private var showWindDownPicker = false
+
+    private var lockBy: String { model.suggestedBedtime.formatted(date: .omitted, time: .shortened) }
+
     private var windDownSummary: String {
         let s = model.windDownSelection
         let n = s.applicationTokens.count + s.categoryTokens.count + s.webDomainTokens.count
         return n == 0 ? "None" : "\(n) selected"
     }
 
-    private func sameTime(_ a: Date, _ b: Date) -> Bool {
-        let cal = Calendar.current
-        return cal.dateComponents([.hour, .minute], from: a) == cal.dateComponents([.hour, .minute], from: b)
+    var body: some View {
+        Form {
+            wakeSection
+            scheduleSection
+            windDownSection
+            reminderSection
+        }
+        .navigationTitle("Your night")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var wakeSection: some View {
+        Section {
+            DatePicker("Wake up at", selection: $model.wakeTime, displayedComponents: .hourAndMinute)
+            Picker("Sleep goal", selection: $model.sleepGoalMinutes) {
+                ForEach([420, 450, 480, 510, 540], id: \.self) { Text(DurationText.label($0)).tag($0) }
+            }
+        } footer: {
+            Text(
+                "To get \(DurationText.label(model.sleepGoalMinutes)) of sleep, lock by \(lockBy) (that includes 15 min to fall asleep). The home screen reminds you."
+            )
+        }
+    }
+
+    private var scheduleSection: some View {
+        Section {
+            Toggle(
+                "Lock every night",
+                isOn: Binding(
+                    get: { model.bedtimeEnabled },
+                    set: { on in
+                        // Start from the sleep goal's suggestion; it can be changed below.
+                        if on { model.bedtime = model.suggestedBedtime }
+                        model.bedtimeEnabled = on
+                    }))
+            if model.bedtimeEnabled {
+                DatePicker("Lock at", selection: $model.bedtime, displayedComponents: .hourAndMinute)
+            }
+        } header: {
+            Text("Every night")
+        } footer: {
+            Text(
+                model.bedtimeEnabled
+                    ? "Apps lock on their own at this time, even if nobody taps the tag, and unlock at your wake-up time."
+                    : "Turn on to lock automatically every night. Otherwise you lock with the tag or the app."
+            )
+        }
+    }
+
+    @ViewBuilder
+    private var windDownSection: some View {
+        if model.bedtimeEnabled {
+            Section {
+                Toggle("Wind down first", isOn: $model.windDownEnabled)
+                if model.windDownEnabled {
+                    Picker("Starts", selection: $model.windDownMinutes) {
+                        Text("30 min before").tag(30)
+                        Text("1 hour before").tag(60)
+                        Text("90 min before").tag(90)
+                    }
+                    Button {
+                        showWindDownPicker = true
+                    } label: {
+                        LabeledContent("Apps that lock early", value: windDownSummary)
+                    }
+                    .familyActivityPicker(isPresented: $showWindDownPicker, selection: $model.windDownSelection)
+                }
+            } header: {
+                Text("Wind-down")
+            } footer: {
+                Text(
+                    "Lock the worst offenders (social, video) earlier. Everything else locks at \(model.bedtime.formatted(date: .omitted, time: .shortened))."
+                )
+            }
+        }
+    }
+
+    private var reminderSection: some View {
+        Section {
+            Toggle(
+                "Remind me to lock",
+                isOn: Binding(
+                    get: { model.bedtimeReminder },
+                    set: { on in Task { await model.setBedtimeReminder(on) } }))
+            if model.bedtimeReminder {
+                Picker(
+                    "When",
+                    selection: Binding(get: { model.bedtimeReminderLead }, set: { model.setBedtimeReminderLead($0) })
+                ) {
+                    ForEach(BedtimeReminder.leadChoices, id: \.self) { minutes in
+                        Text(minutes == 0 ? "At bedtime" : "\(DurationText.label(minutes)) before").tag(minutes)
+                    }
+                }
+            }
+        } header: {
+            Text("Reminder")
+        } footer: {
+            Text("A notification before bedtime. Skipped on nights you've already locked.")
+        }
+    }
+}
+
+// MARK: - Locking rules
+
+/// How strict a lock is: early unlock, how long a tap locks for, mornings, deletion.
+private struct RulesSettings: View {
+    @EnvironmentObject var model: AppModel
+
+    /// Lock lengths offered for "for a set time", plus the saved one if it's something else.
+    private var durations: [Int] {
+        let base = [30, 60, 90, 120, 180, 240, 360, 480]
+        return base.contains(model.durationMinutes) ? base : (base + [model.durationMinutes]).sorted()
+    }
+
+    var body: some View {
+        Form {
+            earlyUnlockSection
+            lengthSection
+            morningSection
+            Section {
+                Toggle("Can't delete apps while locked", isOn: $model.preventDeletion)
+            } footer: {
+                Text(
+                    "Stops anyone deleting Nightlock to get around a lock. iOS applies this to every app until the lock ends."
+                )
+            }
+        }
+        .navigationTitle("Locking rules")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var earlyUnlockSection: some View {
+        Section {
+            Picker("Unlocking early", selection: $model.earlyUnlock) {
+                Text("Strict: only the tag").tag(EarlyUnlockMode.strict)
+                Text("Flexible: hold the button").tag(EarlyUnlockMode.flexible)
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } header: {
+            Text("Unlocking early")
+        } footer: {
+            Text(
+                model.earlyUnlock == .strict
+                    ? "Only scanning your paired tag unlocks before the timer. Locking needs a paired tag."
+                    : "Hold the unlock button for 5 seconds to unlock before the timer. No tag needed."
+            )
+        }
+    }
+
+    private var lengthSection: some View {
+        Section {
+            Picker("A tap locks", selection: $model.unlockMode) {
+                Text("Until wake-up (\(model.wakeTime.formatted(date: .omitted, time: .shortened)))")
+                    .tag(UnlockMode.atTime)
+                Text("For a set time").tag(UnlockMode.afterDuration)
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+            if model.unlockMode == .afterDuration {
+                Picker("Lock for", selection: $model.durationMinutes) {
+                    ForEach(durations, id: \.self) { Text(DurationText.label($0)).tag($0) }
+                }
+            }
+        } header: {
+            Text("When you tap the tag")
+        } footer: {
+            Text("Apps unlock on their own, even if Nightlock is closed. Change wake-up time in Your night.")
+        }
+    }
+
+    private var morningSection: some View {
+        Section {
+            Toggle("Scan tag to start the day", isOn: $model.morningGate)
+                .disabled(!model.tagPaired)
+            if model.morningGate && model.tagPaired {
+                Picker("Unlock anyway after", selection: $model.morningGateMinutes) {
+                    Text("30 min").tag(30)
+                    Text("1 hour").tag(60)
+                    Text("2 hours").tag(120)
+                    Text("3 hours").tag(180)
+                }
+                Toggle("Holding the button also works", isOn: $model.morningHoldUnlock)
+            }
+        } header: {
+            Text("Mornings")
+        } footer: {
+            Text(
+                model.tagPaired
+                    ? "At wake-up time, apps stay locked until you get up and scan your tag. Keep it in the kitchen and the morning scroll in bed is gone."
+                    : "Pair a tag first. Then apps can stay locked in the morning until you get up and scan it."
+            )
+        }
+    }
+}
+
+// MARK: - NFC tag
+
+private struct TagSettings: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Status") {
+                    Text(model.tagPaired ? "Paired ✓" : "Not paired")
+                        .foregroundStyle(model.tagPaired ? Color.green : Color.secondary)
+                }
+                Button(model.tagPaired ? "Pair a different tag" : "Pair tag") {
+                    Task { await model.pairTag() }
+                }
+            } footer: {
+                Text(
+                    "Hold the top of your iPhone near the sticker. Only this tag can lock, unlock early and start the day."
+                )
+            }
+        }
+        .navigationTitle("NFC tag")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Automations
+
+private struct AutomationSettings: View {
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink {
+                    ShortcutGuide()
+                } label: {
+                    Label("Lock by tapping the tag", systemImage: "wave.3.right")
+                }
+                NavigationLink {
+                    FocusGuide()
+                } label: {
+                    Label("Lock with Sleep Focus", systemImage: "bed.double.fill")
+                }
+            } footer: {
+                Text("Lock without opening Nightlock: tap the sticker, or let your Sleep Focus do it.")
+            }
+        }
+        .navigationTitle("Automations")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Health & privacy
+
+private struct PrivacySettings: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        Form {
+            if SleepInsights.isAvailable {
+                Section {
+                    Toggle(
+                        "Sleep insights",
+                        isOn: Binding(
+                            get: { model.healthEnabled },
+                            set: { on in
+                                if on { Task { await model.connectHealth() } } else { model.disconnectHealth() }
+                            }))
+                } header: {
+                    Text("Apple Health")
+                } footer: {
+                    Text(
+                        "Compares your sleep on guarded nights with other nights. Nightlock only reads sleep data, and it never leaves your iPhone. To remove access completely, go to Settings › Health › Data Access & Devices."
+                    )
+                }
+            }
+            Section {
+                Toggle(
+                    "Help improve Nightlock",
+                    isOn: Binding(get: { model.analyticsEnabled }, set: { model.setAnalytics($0) }))
+            } header: {
+                Text("Usage stats")
+            } footer: {
+                Text(
+                    "Off by default. When on, Nightlock sends anonymous usage events (like \"a lock started\" or which features are on) to TelemetryDeck. Never your apps, your sleep data or anything that identifies you."
+                )
+            }
+        }
+        .navigationTitle("Health & privacy")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Helpers
+
+/// "8 hr", "45 min", "1 hr 30 min".
+enum DurationText {
+    nonisolated static func label(_ minutes: Int) -> String {
+        let h = minutes / 60
+        let m = minutes % 60
+        switch (h, m) {
+        case (0, _): return "\(m) min"
+        case (_, 0): return "\(h) hr"
+        default: return "\(h) hr \(m) min"
+        }
     }
 }
 
@@ -136,374 +480,6 @@ private struct ShortcutGuide: View {
         }
         .navigationTitle("Tap to lock")
         .navigationBarTitleDisplayMode(.inline)
-    }
-}
-
-/// Timer-app style hours/minutes wheels with quick presets.
-struct DurationPicker: View {
-    @Binding var minutes: Int
-
-    private let presets = [30, 60, 120, 240, 480]
-    private let minuteSteps = Array(stride(from: 0, to: 60, by: 5))
-
-    private var hours: Binding<Int> {
-        Binding(
-            get: { minutes / 60 },
-            set: { minutes = max(15, $0 * 60 + minutes % 60) })
-    }
-
-    private var mins: Binding<Int> {
-        Binding(
-            get: { (minutes % 60) / 5 * 5 },
-            set: { minutes = max(15, (minutes / 60) * 60 + $0) })
-    }
-
-    var body: some View {
-        VStack(spacing: 14) {
-            VStack(spacing: 2) {
-                Text(Self.label(minutes))
-                    .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .animation(.snappy, value: minutes)
-                Text(
-                    "Unlocks around \(Date().addingTimeInterval(TimeInterval(minutes * 60)).formatted(date: .omitted, time: .shortened))"
-                )
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 6)
-
-            HStack(spacing: 0) {
-                Picker("Hours", selection: hours) {
-                    ForEach(0..<24, id: \.self) { Text("\($0) h").tag($0) }
-                }
-                Picker("Minutes", selection: mins) {
-                    ForEach(minuteSteps, id: \.self) { Text("\($0) min").tag($0) }
-                }
-            }
-            .pickerStyle(.wheel)
-            .frame(height: 130)
-            .labelsHidden()
-
-            HStack(spacing: 8) {
-                ForEach(presets, id: \.self) { preset in
-                    let selected = preset == minutes
-                    Button {
-                        withAnimation(.snappy) { minutes = preset }
-                    } label: {
-                        Text(Self.short(preset))
-                            .font(.subheadline.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                            .background(
-                                selected ? Color.accentColor : Color.secondary.opacity(0.15),
-                                in: Capsule()
-                            )
-                            .foregroundStyle(selected ? Color.white : Color.primary)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.bottom, 6)
-        }
-        .sensoryFeedback(.selection, trigger: minutes)
-    }
-
-    nonisolated static func label(_ minutes: Int) -> String {
-        let h = minutes / 60
-        let m = minutes % 60
-        switch (h, m) {
-        case (0, _): return "\(m) min"
-        case (_, 0): return "\(h) hr"
-        default: return "\(h) hr \(m) min"
-        }
-    }
-
-    static func short(_ minutes: Int) -> String {
-        minutes < 60 ? "\(minutes)m" : "\(minutes / 60)h"
-    }
-}
-
-// Split into groups: one huge Form body is too much for the type checker on slower
-// machines (CI timed out on it).
-extension SettingsView {
-    /// Early unlock, deletion, tag and morning gate.
-    @ViewBuilder
-    fileprivate var lockingSections: some View {
-        // MARK: Early unlock
-        Section {
-            Picker("Early unlock", selection: $model.earlyUnlock) {
-                Text("Strict").tag(EarlyUnlockMode.strict)
-                Text("Flexible").tag(EarlyUnlockMode.flexible)
-            }
-            .pickerStyle(.segmented)
-        } header: {
-            Text("Unlocking early").id(SettingsSection.earlyUnlock)
-        } footer: {
-            Text(
-                model.earlyUnlock == .strict
-                    ? "Strict: only scanning your paired tag unlocks before the timer. Locking needs a paired tag."
-                    : "Flexible: hold the unlock button for 5 seconds to unlock before the timer. No tag needed."
-            )
-        }
-
-        Section {
-            Toggle(isOn: $model.preventDeletion) {
-                Label("Can't delete apps while locked", systemImage: "trash.slash")
-            }
-        } footer: {
-            Text(
-                "Stops anyone deleting Nightlock to get around a lock. iOS applies this to every app, so no app can be deleted until the lock ends."
-            )
-        }
-
-        // MARK: Tag
-        Section {
-            HStack {
-                Label("NFC tag", systemImage: "wave.3.right")
-                Spacer()
-                Text(model.tagPaired ? "Paired ✓" : "Not paired")
-                    .foregroundStyle(model.tagPaired ? Color.green : Color.secondary)
-            }
-            Button(model.tagPaired ? "Re-pair tag" : "Pair tag") {
-                Task { await model.pairTag() }
-            }
-        } header: {
-            Text("Tag")
-        } footer: {
-            Text("Hold the top of your iPhone near the sticker. Only this tag can lock and unlock early.")
-        }
-
-        // MARK: Morning gate
-        Section {
-            Toggle(isOn: $model.morningGate) {
-                Label("Scan tag to start the day", systemImage: "sun.horizon.fill")
-            }
-            .disabled(!model.tagPaired)
-            if model.morningGate && model.tagPaired {
-                Picker("Unlock anyway after", selection: $model.morningGateMinutes) {
-                    Text("30 min").tag(30)
-                    Text("1 hour").tag(60)
-                    Text("2 hours").tag(120)
-                    Text("3 hours").tag(180)
-                }
-                Toggle("Hold to unlock in the morning", isOn: $model.morningHoldUnlock)
-            }
-        } header: {
-            Text("Mornings")
-        } footer: {
-            Text(
-                model.tagPaired
-                    ? "At wake-up time, apps stay locked until you scan your tag. Keep it in the kitchen and the morning scroll in bed is gone. Applies to locks that end at your wake-up time."
-                        + (model.morningGate
-                            ? (model.morningHoldUnlock
-                                ? " Holding the button also works, for when the tag isn't handy."
-                                : " Only the tag works; turn on Hold to unlock as a backup.") : "")
-                    : "Pair a tag first. Then apps can stay locked in the morning until you get up and scan it."
-            )
-        }
-    }
-
-    /// Lock length, bedtime schedule, sleep goal and wind-down.
-    @ViewBuilder
-    fileprivate var scheduleSections: some View {
-        // MARK: Manual lock length
-        Section {
-            Picker("Unlock", selection: $model.unlockMode) {
-                Text("At a time").tag(UnlockMode.atTime)
-                Text("After").tag(UnlockMode.afterDuration)
-            }
-            .pickerStyle(.segmented)
-
-            if model.unlockMode == .atTime {
-                DatePicker("Wake up at", selection: $model.wakeTime, displayedComponents: .hourAndMinute)
-            } else {
-                DurationPicker(minutes: $model.durationMinutes)
-            }
-        } header: {
-            Text("When you lock").id(SettingsSection.lockLength)
-        } footer: {
-            Text(
-                "How long a lock lasts when you tap the tag. Apps unlock on their own, even if Nightlock is closed."
-            )
-        }
-
-        // MARK: Bedtime schedule
-        Section {
-            Toggle("Lock every night", isOn: $model.bedtimeEnabled)
-            if model.bedtimeEnabled {
-                DatePicker("Lock at", selection: $model.bedtime, displayedComponents: .hourAndMinute)
-                DatePicker("Unlock at", selection: $model.wakeTime, displayedComponents: .hourAndMinute)
-            }
-        } header: {
-            Text("Bedtime schedule").id(SettingsSection.bedtime)
-        } footer: {
-            Text("Apps lock on their own at bedtime, even if nobody taps the tag, and unlock at wake-up time.")
-        }
-
-        // MARK: Sleep goal
-        Section {
-            Picker("Sleep goal", selection: $model.sleepGoalMinutes) {
-                ForEach([420, 450, 480, 510, 540], id: \.self) { m in
-                    Text(DurationPicker.label(m)).tag(m)
-                }
-            }
-            let suggested = model.suggestedBedtime
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Lock by \(suggested.formatted(date: .omitted, time: .shortened))")
-                        .font(.headline)
-                    Text(
-                        "for \(DurationPicker.label(model.sleepGoalMinutes)) before \(model.wakeTime.formatted(date: .omitted, time: .shortened)), plus 15 min to fall asleep"
-                    )
-                    .font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("Use") {
-                    model.bedtime = suggested
-                    model.bedtimeEnabled = true
-                }
-                .buttonStyle(.bordered)
-                .disabled(model.bedtimeEnabled && sameTime(model.bedtime, suggested))
-            }
-        } header: {
-            Text("Sleep goal")
-        } footer: {
-            Text("Nightlock works back from your wake-up time. The home screen reminds you when to lock.")
-        }
-
-        // MARK: Bedtime reminder
-        Section {
-            Toggle(
-                isOn: Binding(
-                    get: { model.bedtimeReminder },
-                    set: { on in Task { await model.setBedtimeReminder(on) } })
-            ) {
-                Label("Remind me to lock", systemImage: "bell.badge")
-            }
-            if model.bedtimeReminder {
-                Picker(
-                    "When",
-                    selection: Binding(
-                        get: { model.bedtimeReminderLead }, set: { model.setBedtimeReminderLead($0) })
-                ) {
-                    ForEach(BedtimeReminder.leadChoices, id: \.self) { minutes in
-                        Text(minutes == 0 ? "At bedtime" : "\(DurationPicker.label(minutes)) before").tag(minutes)
-                    }
-                }
-            }
-        } footer: {
-            Text(
-                model.bedtimeEnabled
-                    ? "A notification before your bedtime schedule locks your apps. Skipped on nights you've already locked."
-                    : "A notification before your \"Lock by\" time. Skipped on nights you've already locked."
-            )
-        }
-
-        // MARK: Wind-down
-        Section {
-            Toggle(isOn: $model.windDownEnabled) {
-                Label("Wind down first", systemImage: "sunset.fill")
-            }
-            .disabled(!model.bedtimeEnabled)
-            if model.windDownEnabled && model.bedtimeEnabled {
-                Picker("Starts", selection: $model.windDownMinutes) {
-                    Text("30 min before").tag(30)
-                    Text("1 hour before").tag(60)
-                    Text("90 min before").tag(90)
-                }
-                Button {
-                    showWindDownPicker = true
-                } label: {
-                    HStack {
-                        Text("Apps that sleep early")
-                        Spacer()
-                        Text(windDownSummary).foregroundStyle(.secondary)
-                    }
-                }
-                .familyActivityPicker(isPresented: $showWindDownPicker, selection: $model.windDownSelection)
-            }
-        } header: {
-            Text("Wind-down").id(SettingsSection.windDown)
-        } footer: {
-            Text(
-                model.bedtimeEnabled
-                    ? "Before bedtime, lock the worst offenders first (social, video). Everything else locks at bedtime."
-                    : "Turn on the bedtime schedule to use wind-down.")
-        }
-    }
-
-    /// Apple Health, Shortcuts, privacy and version.
-    @ViewBuilder
-    fileprivate var extrasSections: some View {
-        // MARK: Apple Health
-        if SleepInsights.isAvailable {
-            Section {
-                Toggle(
-                    isOn: Binding(
-                        get: { model.healthEnabled },
-                        set: { on in
-                            if on { Task { await model.connectHealth() } } else { model.disconnectHealth() }
-                        })
-                ) {
-                    Label("Sleep insights", systemImage: "heart.text.square.fill")
-                }
-            } header: {
-                Text("Apple Health")
-            } footer: {
-                Text(
-                    "Compares your sleep on guarded nights with other nights. Nightlock only reads sleep data, and it never leaves your iPhone. To remove access completely, go to Settings › Health › Data Access & Devices."
-                )
-            }
-        }
-
-        // MARK: Shortcuts
-        Section {
-            NavigationLink {
-                ShortcutGuide()
-            } label: {
-                Label("Lock by tapping the tag", systemImage: "sparkles")
-            }
-            NavigationLink {
-                FocusGuide()
-            } label: {
-                Label("Lock with Sleep Focus", systemImage: "bed.double.fill")
-            }
-        } header: {
-            Text("Automations")
-        } footer: {
-            Text("Lock without opening Nightlock: tap the sticker, or let your Sleep Focus do it.")
-        }
-
-        // MARK: Analytics
-        Section {
-            Toggle(
-                isOn: Binding(get: { model.analyticsEnabled }, set: { model.setAnalytics($0) })
-            ) {
-                Label("Help improve Nightlock", systemImage: "chart.bar.fill")
-            }
-        } header: {
-            Text("Privacy")
-        } footer: {
-            Text(
-                "Off by default. When on, Nightlock sends anonymous usage events (like \"a lock started\" or which features are on) to TelemetryDeck. Never your apps, your sleep data or anything that identifies you."
-            )
-        }
-
-        Section {
-            HStack {
-                Text("Version")
-                Spacer()
-                Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
-                    .foregroundStyle(.secondary)
-            }
-        } footer: {
-            Text("Guarded by Lupita 🐶")
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
-        }
     }
 }
 

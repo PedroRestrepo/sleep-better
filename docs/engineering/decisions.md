@@ -138,3 +138,12 @@ reminder needs to fire before them); rolling one-off notifications.
 *Why rolling one-offs:* 14 evenings ahead, rebuilt on every app open, settings change and lock,
 so tonight's can be dropped once locked. Cost: they run out after 14 days without opening
 the app, which is acceptable for an app opened most evenings.
+
+### D22. Settings as five pages instead of one long list
+*Context:* one scroll of 13 sections, wake-up time in two places, three overlapping bedtime
+ideas (sleep goal, a "Use" suggestion button, the schedule) and six kinds of controls.
+*Considered:* reordering the single list with better headers; collapsing sections behind
+disclosure groups; an iOS Settings-style main list that pushes one page per group.
+*Why pages:* each page has a few related controls, the main list shows current values at a
+glance, wake-up is set once, and the home screen can open a page directly. Cost: one more
+tap to reach a setting; the Tonight rows on the home screen cover the common ones.

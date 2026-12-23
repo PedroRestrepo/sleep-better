@@ -278,7 +278,7 @@ final class AppModel: ObservableObject {
         if demoScreen != nil { return }
         let plan = BedtimeReminder.Plan(
             enabled: bedtimeReminder, bedtime: reminderBedtime, lead: bedtimeReminderLead,
-            scheduled: bedtimeEnabled, sleepGoal: DurationPicker.label(sleepGoalMinutes),
+            scheduled: bedtimeEnabled, sleepGoal: DurationText.label(sleepGoalMinutes),
             skipTonight: engine.isLocked)
         Task { await BedtimeReminder.reschedule(plan) }
     }
@@ -339,7 +339,7 @@ final class AppModel: ObservableObject {
 
     /// Evening nudge for the home screen, e.g. "Lock by 10:45 PM for 8h of sleep."
     func sleepPlanText(now: Date = Date()) -> String {
-        let goal = DurationPicker.label(sleepGoalMinutes)
+        let goal = DurationText.label(sleepGoalMinutes)
         let cal = Calendar.current
         let c = cal.dateComponents([.hour, .minute], from: wakeTime)
         let wake =
@@ -351,7 +351,7 @@ final class AppModel: ObservableObject {
             return "Lock by \(latest.formatted(date: .omitted, time: .shortened)) for \(goal) of sleep."
         }
         let left = Int(wake.timeIntervalSince(now) / 60) - LockEngine.minutesToFallAsleep
-        return "Lock now and you can still get \(DurationPicker.label(max(left, 15))) of sleep."
+        return "Lock now and you can still get \(DurationText.label(max(left, 15))) of sleep."
     }
 
     // MARK: Apple Health

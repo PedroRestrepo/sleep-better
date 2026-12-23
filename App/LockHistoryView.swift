@@ -64,7 +64,7 @@ private struct HistoryTotals: View {
 
     private var totalText: String {
         let minutes = Int((records.reduce(0) { $0 + $1.duration } / 60).rounded())
-        return minutes >= 600 ? "\(minutes / 60) hr" : DurationPicker.label(minutes)
+        return minutes >= 600 ? "\(minutes / 60) hr" : DurationText.label(minutes)
     }
 
     private var finishedText: String {
@@ -148,7 +148,7 @@ extension LockRecord {
 
     static func durationText(_ seconds: TimeInterval) -> String {
         let minutes = Int((seconds / 60).rounded())
-        return minutes < 1 ? "<1 min" : DurationPicker.label(minutes)
+        return minutes < 1 ? "<1 min" : DurationText.label(minutes)
     }
 }
 

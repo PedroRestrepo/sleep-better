@@ -112,7 +112,7 @@ Local notifications only (scheduled on the phone, no push server, no extra entit
 Only the app target links it; extensions don't, so `Shared/` can't import it.
 
 - **Off by default.** `Analytics.start()` initialises the SDK only if the user turned on
-  Settings › Privacy › Help improve Nightlock (`analyticsEnabled` in the app's own defaults).
+  Settings › Health & privacy › Help improve Nightlock (`analyticsEnabled` in the app's own defaults).
   Turning it off calls `TelemetryDeck.setAnalyticsDisabled(true)`, which also drops queued events.
 - **Config:** App ID and namespace (`com.nightlock`) are constants in `Analytics` (not secret;
   they ship in the app). Events go to `https://nom.telemetrydeck.com/v3/com.nightlock/`.

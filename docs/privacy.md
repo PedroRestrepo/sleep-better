@@ -36,7 +36,7 @@ It uses it only to show, on your iPhone, how your sleep on guarded nights compar
 
 ## Help improve Nightlock (optional, off by default)
 
-If you turn on **Settings › Privacy › Help improve Nightlock**, Nightlock sends anonymous usage events to
+If you turn on **Settings › Health & privacy › Help improve Nightlock**, Nightlock sends anonymous usage events to
 [TelemetryDeck](https://telemetrydeck.com), a privacy-focused analytics service, so we can see which features
 are used and where people get stuck.
 

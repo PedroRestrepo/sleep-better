@@ -123,8 +123,8 @@ images have different ones than your Mac.
 SwiftUI views are one big nested expression, and Swift infers types for the whole thing at
 once. A very long `body` can make the compiler give up with "unable to type-check this
 expression in reasonable time". It may pass on a fast Mac and fail on CI's slower runner
-(this happened to `SettingsView`'s `Form`). Fix: split the body into smaller computed
-properties (`SettingsView` has `lockingSections`, `scheduleSections`, `extrasSections`).
+(this happened to `SettingsView`'s `Form`). Fix: split the body into smaller views and
+computed properties (Settings is now one small `struct` per page).
 To see what's slow, build with:
 
 ```

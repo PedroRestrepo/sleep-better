@@ -7,7 +7,7 @@ struct ContentView: View {
     @State private var showAllowPicker = false
     @State private var showSettings = false
     /// Settings opened from a Tonight row, scrolled to that row's section.
-    @State private var settingsSection: SettingsSection?
+    @State private var settingsPage: SettingsPage?
     @State private var showInsights = false
     @State private var showHistory = false
     /// How far the home list has scrolled (negative going up, positive when pulled down).
@@ -220,8 +220,8 @@ struct ContentView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView().environmentObject(model)
         }
-        .sheet(item: $settingsSection) { section in
-            SettingsView(scrollTo: section).environmentObject(model)
+        .sheet(item: $settingsPage) { section in
+            SettingsView(open: section).environmentObject(model)
         }
     }
 
@@ -276,21 +276,21 @@ struct ContentView: View {
 
     private var tonightSection: some View {
         Section {
-            summaryRow("Lock lasts", value: lockLengthText, icon: "timer", opens: .lockLength)
+            summaryRow("Lock lasts", value: lockLengthText, icon: "timer", opens: .rules)
             summaryRow(
                 "Early unlock",
                 value: model.earlyUnlock == .strict ? "Strict · tag only" : "Flexible · hold",
                 icon: model.earlyUnlock == .strict ? "lock.fill" : "hand.tap.fill",
-                opens: .earlyUnlock)
+                opens: .rules)
             summaryRow(
                 "Every night",
                 value: model.bedtimeEnabled
                     ? "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
                     : "Off",
                 icon: "bed.double.fill",
-                opens: .bedtime)
+                opens: .night)
             if model.bedtimeEnabled {
-                summaryRow("Wind-down", value: windDownText, icon: "sunset.fill", opens: .windDown)
+                summaryRow("Wind-down", value: windDownText, icon: "sunset.fill", opens: .night)
             }
         } header: {
             Text("Tonight")
@@ -431,7 +431,7 @@ struct ContentView: View {
     private var lockLengthText: String {
         model.unlockMode == .atTime
             ? "Until \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
-            : "For \(DurationPicker.label(model.durationMinutes))"
+            : "For \(DurationText.label(model.durationMinutes))"
     }
 
     /// "From 10:00 PM" when wind-down is on (bedtime minus its lead), otherwise "Off".
@@ -442,11 +442,11 @@ struct ContentView: View {
     }
 
     /// A Tonight row; tapping it opens Settings at the section that changes it.
-    private func summaryRow(_ title: String, value: String, icon: String, opens section: SettingsSection)
+    private func summaryRow(_ title: String, value: String, icon: String, opens section: SettingsPage)
         -> some View
     {
         Button {
-            settingsSection = section
+            settingsPage = section
         } label: {
             HStack {
                 Label(title, systemImage: icon).foregroundStyle(.primary)

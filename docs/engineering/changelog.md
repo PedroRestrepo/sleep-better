@@ -3,6 +3,12 @@
 Newest first. One line per change with the why; link the decision when there is one.
 App Store versions are noted in brackets.
 
+## 2026-12-23
+
+- **Settings redesign** (D22): main list of five groups (Your night, Locking rules, NFC tag,
+  Automations, Health & privacy), each its own page. Wake-up set in one place; one control
+  style; the hours/minutes wheel and the "Use" button are gone. Tonight rows open the right page.
+
 ## 2026-12-22
 
 - **Wind-down row on Tonight**: shows when the early lock starts ("From 10:00 PM") and opens
