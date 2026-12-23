@@ -16,6 +16,8 @@ for target in report["targets"]:
     if target["name"].endswith("Tests.xctest"):
         continue
     for f in target["files"]:
+        if "/build/" in f["path"]:
+            continue  # third-party packages (TelemetryDeck) are checked out under build/
         if f["executableLines"] and (f["path"] not in best or f["coveredLines"] > best[f["path"]][1]):
             best[f["path"]] = (f["name"], f["coveredLines"], f["executableLines"])
 # Screens (files declaring a SwiftUI View) are not unit tested; report logic separately.
