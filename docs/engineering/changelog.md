@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-23
 
+- **Settings wording pass**: shorter labels and one-line notes; "tag" everywhere (no
+  "sticker"); headers read into their options ("Each lock lasts… until you wake up").
 - **Settings redesign** (D22): main list of five groups (Your night, Locking rules, NFC tag,
   Automations, Health & privacy), each its own page. Wake-up set in one place; one control
   style; the hours/minutes wheel and the "Use" button are gone. Tonight rows open the right page.

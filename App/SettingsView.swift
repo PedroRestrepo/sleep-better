@@ -121,7 +121,7 @@ private struct NightSettings: View {
             }
         } footer: {
             Text(
-                "To get \(DurationText.label(model.sleepGoalMinutes)) of sleep, lock by \(lockBy) (that includes 15 min to fall asleep). The home screen reminds you."
+                "Lock by \(lockBy) to get \(DurationText.label(model.sleepGoalMinutes)) of sleep. Includes 15 min to fall asleep."
             )
         }
     }
@@ -145,8 +145,8 @@ private struct NightSettings: View {
         } footer: {
             Text(
                 model.bedtimeEnabled
-                    ? "Apps lock on their own at this time, even if nobody taps the tag, and unlock at your wake-up time."
-                    : "Turn on to lock automatically every night. Otherwise you lock with the tag or the app."
+                    ? "Apps lock at this time and unlock when you wake up. No tag needed."
+                    : "Lock automatically every night, without the tag."
             )
         }
     }
@@ -155,9 +155,9 @@ private struct NightSettings: View {
     private var windDownSection: some View {
         if model.bedtimeEnabled {
             Section {
-                Toggle("Wind down first", isOn: $model.windDownEnabled)
+                Toggle("Lock some apps early", isOn: $model.windDownEnabled)
                 if model.windDownEnabled {
-                    Picker("Starts", selection: $model.windDownMinutes) {
+                    Picker("How early", selection: $model.windDownMinutes) {
                         Text("30 min before").tag(30)
                         Text("1 hour before").tag(60)
                         Text("90 min before").tag(90)
@@ -173,7 +173,7 @@ private struct NightSettings: View {
                 Text("Wind-down")
             } footer: {
                 Text(
-                    "Lock the worst offenders (social, video) earlier. Everything else locks at \(model.bedtime.formatted(date: .omitted, time: .shortened))."
+                    "Social and video apps are good picks. The rest lock at \(model.bedtime.formatted(date: .omitted, time: .shortened))."
                 )
             }
         }
@@ -199,7 +199,7 @@ private struct NightSettings: View {
         } header: {
             Text("Reminder")
         } footer: {
-            Text("A notification before bedtime. Skipped on nights you've already locked.")
+            Text("A notification before bedtime. Skipped if you've already locked.")
         }
     }
 }
@@ -225,7 +225,7 @@ private struct RulesSettings: View {
                 Toggle("Can't delete apps while locked", isOn: $model.preventDeletion)
             } footer: {
                 Text(
-                    "Stops anyone deleting Nightlock to get around a lock. iOS applies this to every app until the lock ends."
+                    "Stops anyone deleting Nightlock to get around a lock. Applies to all apps."
                 )
             }
         }
@@ -246,30 +246,33 @@ private struct RulesSettings: View {
         } footer: {
             Text(
                 model.earlyUnlock == .strict
-                    ? "Only scanning your paired tag unlocks before the timer. Locking needs a paired tag."
-                    : "Hold the unlock button for 5 seconds to unlock before the timer. No tag needed."
+                    ? "Only your tag unlocks early. You also need the tag to lock."
+                    : "Hold the unlock button for 5 seconds to unlock early. No tag needed."
             )
         }
     }
 
     private var lengthSection: some View {
         Section {
-            Picker("A tap locks", selection: $model.unlockMode) {
-                Text("Until wake-up (\(model.wakeTime.formatted(date: .omitted, time: .shortened)))")
+            // Header + option read as one sentence: "Each lock lasts… until you wake up".
+            Picker("Each lock lasts", selection: $model.unlockMode) {
+                Text("Until you wake up (\(model.wakeTime.formatted(date: .omitted, time: .shortened)))")
                     .tag(UnlockMode.atTime)
-                Text("For a set time").tag(UnlockMode.afterDuration)
+                Text("A set amount of time").tag(UnlockMode.afterDuration)
             }
             .pickerStyle(.inline)
             .labelsHidden()
             if model.unlockMode == .afterDuration {
-                Picker("Lock for", selection: $model.durationMinutes) {
+                Picker("How long", selection: $model.durationMinutes) {
                     ForEach(durations, id: \.self) { Text(DurationText.label($0)).tag($0) }
                 }
             }
         } header: {
-            Text("When you tap the tag")
+            Text("Each lock lasts…")
         } footer: {
-            Text("Apps unlock on their own, even if Nightlock is closed. Change wake-up time in Your night.")
+            Text(
+                "For locks you start with the tag or the app. Set your wake-up time in Your night."
+            )
         }
     }
 
@@ -284,15 +287,15 @@ private struct RulesSettings: View {
                     Text("2 hours").tag(120)
                     Text("3 hours").tag(180)
                 }
-                Toggle("Holding the button also works", isOn: $model.morningHoldUnlock)
+                Toggle("Allow hold to unlock", isOn: $model.morningHoldUnlock)
             }
         } header: {
             Text("Mornings")
         } footer: {
             Text(
                 model.tagPaired
-                    ? "At wake-up time, apps stay locked until you get up and scan your tag. Keep it in the kitchen and the morning scroll in bed is gone."
-                    : "Pair a tag first. Then apps can stay locked in the morning until you get up and scan it."
+                    ? "At wake-up time, apps stay locked until you scan your tag. Keep it out of the bedroom."
+                    : "Pair a tag to use this."
             )
         }
     }
@@ -315,7 +318,7 @@ private struct TagSettings: View {
                 }
             } footer: {
                 Text(
-                    "Hold the top of your iPhone near the sticker. Only this tag can lock, unlock early and start the day."
+                    "Hold the top of your iPhone near the tag."
                 )
             }
         }
@@ -333,7 +336,7 @@ private struct AutomationSettings: View {
                 NavigationLink {
                     ShortcutGuide()
                 } label: {
-                    Label("Lock by tapping the tag", systemImage: "wave.3.right")
+                    Label("Tap the tag to lock", systemImage: "wave.3.right")
                 }
                 NavigationLink {
                     FocusGuide()
@@ -341,7 +344,7 @@ private struct AutomationSettings: View {
                     Label("Lock with Sleep Focus", systemImage: "bed.double.fill")
                 }
             } footer: {
-                Text("Lock without opening Nightlock: tap the sticker, or let your Sleep Focus do it.")
+                Text("Lock without opening Nightlock.")
             }
         }
         .navigationTitle("Automations")
@@ -369,7 +372,7 @@ private struct PrivacySettings: View {
                     Text("Apple Health")
                 } footer: {
                     Text(
-                        "Compares your sleep on guarded nights with other nights. Nightlock only reads sleep data, and it never leaves your iPhone. To remove access completely, go to Settings › Health › Data Access & Devices."
+                        "Compares your sleep on locked nights with other nights. Read-only, and it stays on your iPhone."
                     )
                 }
             }
@@ -381,7 +384,7 @@ private struct PrivacySettings: View {
                 Text("Usage stats")
             } footer: {
                 Text(
-                    "Off by default. When on, Nightlock sends anonymous usage events (like \"a lock started\" or which features are on) to TelemetryDeck. Never your apps, your sleep data or anything that identifies you."
+                    "Anonymous stats like \"a lock started\", sent to TelemetryDeck. Never your apps, your sleep data or anything that identifies you."
                 )
             }
         }
