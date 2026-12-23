@@ -107,8 +107,10 @@ Only the app target links it; extensions don't, so `Shared/` can't import it.
 - **Off by default.** `Analytics.start()` initialises the SDK only if the user turned on
   Settings › Privacy › Help improve Nightlock (`analyticsEnabled` in the app's own defaults).
   Turning it off calls `TelemetryDeck.setAnalyticsDisabled(true)`, which also drops queued events.
-- **Config:** App ID and namespace are constants in `Analytics` (not secret; they ship in the app).
-  Until the namespace is filled in, nothing starts even if the switch is on.
+- **Config:** App ID and namespace (`com.nightlock`) are constants in `Analytics` (not secret;
+  they ship in the app). Events go to `https://nom.telemetrydeck.com/v3/com.nightlock/`.
+- **Verified (simulator, Dec 22):** switch on → batches accepted with HTTP 200; switch off → no
+  requests at all.
 - **Events** (all `Analytics.Event`): `Analytics.optedIn`, `Lock.started` (source),
   `Lock.unlockedEarly` (via), `Lock.morningFinished` (via), `Settings.snapshot` (which features
   are on, once a day). Sent from `AppModel` and the App Intents. Locks started by the nightly

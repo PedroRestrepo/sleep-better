@@ -12,8 +12,8 @@ final class Analytics {
     static let shared = Analytics()
 
     static let appID = "227FAE4D-E55E-4D90-AFD7-51253CC361B9"
-    /// From the TelemetryDeck dashboard (Set Up App). Analytics stay off until it's filled in.
-    static let namespace = ""
+    /// From the TelemetryDeck dashboard (Set Up App).
+    static let namespace = "com.nightlock"
 
     enum Event: String {
         case optedIn = "Analytics.optedIn"
