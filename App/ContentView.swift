@@ -6,6 +6,8 @@ struct ContentView: View {
     @State private var showPicker = false
     @State private var showAllowPicker = false
     @State private var showSettings = false
+    /// Settings opened from a Tonight row, scrolled to that row's section.
+    @State private var settingsSection: SettingsSection?
     @State private var showInsights = false
     @State private var showHistory = false
     /// How far the home list has scrolled (negative going up, positive when pulled down).
@@ -218,6 +220,9 @@ struct ContentView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView().environmentObject(model)
         }
+        .sheet(item: $settingsSection) { section in
+            SettingsView(scrollTo: section).environmentObject(model)
+        }
     }
 
     private func hero(width: CGFloat, height: CGFloat, topInset: CGFloat) -> some View {
@@ -271,19 +276,19 @@ struct ContentView: View {
 
     private var tonightSection: some View {
         Section {
-            summaryRow("Lock lasts", value: lockLengthText, icon: "timer")
+            summaryRow("Lock lasts", value: lockLengthText, icon: "timer", opens: .lockLength)
             summaryRow(
                 "Early unlock",
                 value: model.earlyUnlock == .strict ? "Strict · tag only" : "Flexible · hold",
-                icon: model.earlyUnlock == .strict ? "lock.fill" : "hand.tap.fill")
+                icon: model.earlyUnlock == .strict ? "lock.fill" : "hand.tap.fill",
+                opens: .earlyUnlock)
             summaryRow(
                 "Every night",
                 value: model.bedtimeEnabled
                     ? "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(model.wakeTime.formatted(date: .omitted, time: .shortened))"
                     : "Off",
-                icon: "bed.double.fill")
-            Button("Change in Settings") { showSettings = true }
-                .font(.subheadline)
+                icon: "bed.double.fill",
+                opens: .bedtime)
         } header: {
             Text("Tonight")
         }
@@ -426,16 +431,26 @@ struct ContentView: View {
             : "For \(DurationPicker.label(model.durationMinutes))"
     }
 
-    private func summaryRow(_ title: String, value: String, icon: String) -> some View {
-        HStack {
-            Label(title, systemImage: icon)
-            Spacer()
-            Text(value).foregroundStyle(.secondary)
+    /// A Tonight row; tapping it opens Settings at the section that changes it.
+    private func summaryRow(_ title: String, value: String, icon: String, opens section: SettingsSection)
+        -> some View
+    {
+        Button {
+            settingsSection = section
+        } label: {
+            HStack {
+                Label(title, systemImage: icon).foregroundStyle(.primary)
+                Spacer()
+                Text(value).foregroundStyle(.secondary)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
         }
+        .accessibilityHint("Opens Settings")
     }
 }
 
-/// Big streak number plus a 7-night strip.
 /// The slim bar that keeps the status in view once the sky has scrolled away.
 private struct StickyStatusBar: View {
     let title: String
@@ -469,6 +484,7 @@ private struct StickyStatusBar: View {
     }
 }
 
+/// Big streak number plus a 7-night strip.
 private struct StreakCard: View {
     let streak: Int
     let best: Int

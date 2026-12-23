@@ -1,15 +1,36 @@
 import SwiftUI
 import FamilyControls
 
+/// A Settings section that other screens can open Settings at.
+enum SettingsSection: String, Identifiable {
+    case earlyUnlock, lockLength, bedtime
+    var id: String { rawValue }
+}
+
 /// Things you set once. Only reachable while unlocked, so Strict mode can't be
 /// switched off from inside a lock.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
     @State private var showWindDownPicker = false
+    /// Scrolls here when Settings opens (e.g. from a row on the home screen).
+    var scrollTo: SettingsSection?
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
+                form
+                    .task {
+                        guard let scrollTo else { return }
+                        try? await Task.sleep(for: .milliseconds(350))  // let the sheet finish presenting
+                        withAnimation { proxy.scrollTo(scrollTo, anchor: .top) }
+                    }
+            }
+        }
+    }
+
+    private var form: some View {
+        Group {
             Form {
                 // MARK: Early unlock
                 Section {
@@ -19,7 +40,7 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                 } header: {
-                    Text("Unlocking early")
+                    Text("Unlocking early").id(SettingsSection.earlyUnlock)
                 } footer: {
                     Text(
                         model.earlyUnlock == .strict
@@ -98,7 +119,7 @@ struct SettingsView: View {
                         DurationPicker(minutes: $model.durationMinutes)
                     }
                 } header: {
-                    Text("When you lock")
+                    Text("When you lock").id(SettingsSection.lockLength)
                 } footer: {
                     Text(
                         "How long a lock lasts when you tap the tag. Apps unlock on their own, even if Nightlock is closed."
@@ -113,7 +134,7 @@ struct SettingsView: View {
                         DatePicker("Unlock at", selection: $model.wakeTime, displayedComponents: .hourAndMinute)
                     }
                 } header: {
-                    Text("Bedtime schedule")
+                    Text("Bedtime schedule").id(SettingsSection.bedtime)
                 } footer: {
                     Text("Apps lock on their own at bedtime, even if nobody taps the tag, and unlock at wake-up time.")
                 }

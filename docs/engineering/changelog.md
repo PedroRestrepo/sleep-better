@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-22
 
+- **Tonight rows are tappable**: each opens Settings scrolled to the section that changes it
+  (`SettingsSection`, `ScrollViewReader`). Replaces the "Change in Settings" link.
 - **Opt-in analytics** (D20): Settings › Privacy › "Help improve Nightlock", off by default,
   anonymous events to TelemetryDeck. First third-party package. Privacy policy updated.
   Namespace `com.nightlock` set; verified events are accepted, and none are sent when off.
