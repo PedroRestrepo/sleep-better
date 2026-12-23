@@ -45,10 +45,14 @@ final class LockEngine: @unchecked Sendable {
     let center = DeviceActivityCenter()
 
     private let defaults: UserDefaults
+    /// Where "now" comes from. Always the real time in the app; tests pass a fake clock.
+    let clock: @Sendable () -> Date
 
-    /// `defaults` is for tests; the app and extensions use the shared App Group suite.
-    init(defaults: UserDefaults? = nil) {
+    /// `defaults` and `clock` are for tests; the app and extensions use the shared App Group
+    /// suite and the real time.
+    init(defaults: UserDefaults? = nil, clock: @escaping @Sendable () -> Date = { Date() }) {
         self.defaults = defaults ?? Self.appGroupDefaults
+        self.clock = clock
     }
 
     private static var appGroupDefaults: UserDefaults {
@@ -195,7 +199,7 @@ final class LockEngine: @unchecked Sendable {
     /// It's morning and the lock is waiting for a tag scan.
     var awaitingMorningScan: Bool {
         guard isLocked, let opens = gateOpensAt else { return false }
-        return opens <= Date()
+        return opens <= clock()
     }
 
     /// What the countdown counts to: wake-up time for a gated lock, otherwise the unlock time.
@@ -225,7 +229,7 @@ final class LockEngine: @unchecked Sendable {
     func focusChanged(active: Bool) throws {
         if active {
             guard !isLocked, hasSelection else { return }
-            let now = Date()
+            let now = clock()
             let wake = nextWakeDate(after: now)
             try startLock(
                 from: now, opensAt: gateActive ? wake : nil, until: wake.addingTimeInterval(gateExtension),
@@ -235,8 +239,8 @@ final class LockEngine: @unchecked Sendable {
             guard focusLock else { return }
             focusLock = false
             guard isLocked else { return }
-            let wake = gateOpensAt ?? lockedUntil ?? Date()
-            if Date() >= wake.addingTimeInterval(-10 * 60) {
+            let wake = gateOpensAt ?? lockedUntil ?? clock()
+            if clock() >= wake.addingTimeInterval(-10 * 60) {
                 // The Focus ended around wake-up time: a finished night.
                 // With the morning gate on, keep waiting for the tag.
                 if gateOpensAt == nil { finishNight() }
@@ -352,7 +356,7 @@ final class LockEngine: @unchecked Sendable {
     /// Called by the monitor extension when bedtime begins.
     func bedtimeStarted() {
         guard hasSelection else { return }
-        let now = Date()
+        let now = clock()
         let wasLocked = isLocked
         if !wasLocked { lockStartedAt = now }
         let wake = nextWakeDate()
@@ -377,18 +381,20 @@ final class LockEngine: @unchecked Sendable {
 
     var isLocked: Bool {
         guard let until = lockedUntil else { return false }
-        return until > Date()
+        return until > clock()
     }
 
     /// Next occurrence of the wake-up time.
-    func nextWakeDate(after now: Date = Date()) -> Date {
+    func nextWakeDate(after now: Date? = nil) -> Date {
+        let now = now ?? clock()
         let comps = DateComponents(hour: wakeHour, minute: wakeMinute, second: 0)
         return Calendar.current.nextDate(after: now, matching: comps, matchingPolicy: .nextTime)
             ?? now.addingTimeInterval(8 * 3600)
     }
 
     /// When a lock started now would end, given the saved settings.
-    func plannedUnlockDate(from now: Date = Date()) -> Date {
+    func plannedUnlockDate(from now: Date? = nil) -> Date {
+        let now = now ?? clock()
         let end: Date
         switch unlockMode {
         case .atTime:
@@ -417,7 +423,7 @@ final class LockEngine: @unchecked Sendable {
     func lock(source: LockRecord.Source = .app) throws -> Date {
         guard hasSelection else { throw LockError.nothingSelected }
         guard canLockManually else { throw LockError.needsTag }
-        let now = Date()
+        let now = clock()
         let end = plannedUnlockDate(from: now)
         let gated = gateActive && unlockMode == .atTime
         try startLock(
@@ -452,7 +458,7 @@ final class LockEngine: @unchecked Sendable {
 
     /// Unlock before the timer. Doesn't count toward the streak.
     func unlock(via ending: LockRecord.Ending) {
-        closeRecord(ending, at: Date(), countedNight: false)
+        closeRecord(ending, at: clock(), countedNight: false)
         lockStartedAt = nil
         clearLock()
     }
@@ -460,7 +466,7 @@ final class LockEngine: @unchecked Sendable {
     /// Ends a lock that ran its course (or got its morning scan). Counts toward the streak
     /// when it lasted long enough.
     func finishNight(_ ending: LockRecord.Ending = .finished) {
-        let end = min(lockedUntil ?? Date(), Date())
+        let end = min(lockedUntil ?? clock(), clock())
         var counted = false
         if let start = lockStartedAt, end.timeIntervalSince(start) >= Self.minimumNight {
             completedNights.insert(Self.nightKey(for: start))
@@ -588,7 +594,7 @@ extension LockEngine {
     var currentStreak: Int {
         let nights = completedNights
         let cal = Calendar.current
-        var cursor = Date()
+        var cursor = clock()
         if !nights.contains(Self.nightKey(for: cursor)) {
             cursor = cal.date(byAdding: .day, value: -1, to: cursor) ?? cursor
         }
@@ -624,9 +630,9 @@ extension LockEngine {
     var lastSevenNights: [NightDay] {
         let nights = completedNights
         let cal = Calendar.current
-        let tonight = Self.nightKey(for: Date())
+        let tonight = Self.nightKey(for: clock())
         return (0..<7).reversed().map { offset in
-            let date = cal.date(byAdding: .day, value: -offset, to: Date()) ?? Date()
+            let date = cal.date(byAdding: .day, value: -offset, to: clock()) ?? clock()
             let key = Self.nightKey(for: date)
             let evening = date.addingTimeInterval(-12 * 3600)
             let label = String(evening.formatted(.dateTime.weekday(.narrow)))

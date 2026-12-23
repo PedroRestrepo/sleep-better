@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-22
 
+- **Testable clock**: `LockEngine` reads the time through an injected `clock`; 11 new
+  `ClockTests` (morning gate, Focus timing, late/early endings, streak across midnight). 48 tests.
 - **Tonight rows are tappable**: each opens Settings scrolled to the section that changes it
   (`SettingsSection`, `ScrollViewReader`). Replaces the "Change in Settings" link.
 - **Opt-in analytics** (D20): Settings › Privacy › "Help improve Nightlock", off by default,

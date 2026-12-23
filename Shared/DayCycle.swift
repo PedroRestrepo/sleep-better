@@ -85,7 +85,8 @@ struct MoonPhase: Equatable {
 
 extension LockEngine {
     /// The day cycle from the saved settings (used by the block screen).
-    func dayCycle(at now: Date = Date()) -> DayCycle {
+    func dayCycle(at now: Date? = nil) -> DayCycle {
+        let now = now ?? clock()
         let wake = wakeHour * 60 + wakeMinute
         let bed = DayCycle.bedtime(
             wake: wake,

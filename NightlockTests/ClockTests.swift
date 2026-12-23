@@ -1,0 +1,133 @@
+import Foundation
+import Testing
+
+@testable import Nightlock
+
+/// Behaviour that depends on what time it is, using a fake clock (`TestClock`).
+@Suite("LockEngine: time of day")
+struct ClockTests {
+    /// A lock that started at 23:00 on Dec 22 and ends at 07:00 on Dec 23.
+    private func overnightLock(_ engine: LockEngine, source: LockRecord.Source = .tag) {
+        let start = date(2026, 12, 22, 23)
+        let end = date(2026, 12, 23, 7)
+        engine.lockStartedAt = start
+        engine.lockedUntil = end
+        engine.openRecord(source, at: start, until: end)
+    }
+
+    @Test func isLockedEndsExactlyAtTheUnlockTime() {
+        let clock = TestClock(date(2026, 12, 23, 6, 59))
+        let engine = makeEngine(clock: clock)
+        overnightLock(engine)
+        #expect(engine.isLocked)
+        clock.advance(minutes: 1)
+        #expect(!engine.isLocked)
+    }
+
+    @Test func morningGateWaitsUntilWakeUpTime() {
+        let clock = TestClock(date(2026, 12, 23, 6, 30))
+        let engine = makeEngine(clock: clock)
+        overnightLock(engine)
+        engine.gateOpensAt = date(2026, 12, 23, 7)
+        engine.lockedUntil = date(2026, 12, 23, 9)  // gate gives up after 2 hours
+        #expect(!engine.awaitingMorningScan)
+        clock.advance(minutes: 30)
+        #expect(engine.awaitingMorningScan)
+    }
+
+    @Test func aLockFinishedLateIsRecordedAtItsRealEnd() {
+        // The lock ended at 07:00 but the app only noticed at 09:30.
+        let clock = TestClock(date(2026, 12, 23, 9, 30))
+        let engine = makeEngine(clock: clock)
+        overnightLock(engine)
+        engine.finishNight()
+        #expect(engine.history.last?.end == date(2026, 12, 23, 7))
+        #expect(engine.history.last?.countedNight == true)
+        #expect(engine.completedNights == ["2026-12-22"])
+    }
+
+    @Test func unlockingEarlyRecordsTheMomentAndDoesNotCount() {
+        let clock = TestClock(date(2026, 12, 23, 2, 15))
+        let engine = makeEngine(clock: clock)
+        overnightLock(engine)
+        engine.unlock(via: .tag)
+        #expect(engine.history.last?.end == date(2026, 12, 23, 2, 15))
+        #expect(engine.history.last?.ending == .tag)
+        #expect(engine.completedNights.isEmpty)
+    }
+
+    @Test func plannedUnlockGoesToTomorrowsWakeUp() {
+        let clock = TestClock(date(2026, 12, 22, 22))
+        let engine = makeEngine(clock: clock)
+        engine.unlockMode = .atTime
+        engine.wakeHour = 7
+        engine.wakeMinute = 0
+        #expect(engine.plannedUnlockDate() == date(2026, 12, 23, 7))
+    }
+
+    @Test func plannedUnlockNeverShorterThanTheMinimum() {
+        // Locking at 06:55 for a 07:00 wake-up still gets a lock iOS will accept.
+        let clock = TestClock(date(2026, 12, 23, 6, 55))
+        let engine = makeEngine(clock: clock)
+        engine.unlockMode = .atTime
+        engine.wakeHour = 7
+        engine.wakeMinute = 0
+        let end = engine.plannedUnlockDate()
+        #expect(end.timeIntervalSince(clock.now) >= LockEngine.minimumLock)
+    }
+
+    @Test func focusEndingNearWakeUpFinishesTheNight() {
+        let clock = TestClock(date(2026, 12, 23, 6, 52))  // within 10 min of 07:00
+        let engine = makeEngine(clock: clock)
+        overnightLock(engine, source: .focus)
+        engine.focusLock = true
+        try? engine.focusChanged(active: false)
+        #expect(!engine.isLocked)
+        #expect(engine.history.last?.countedNight == true)
+    }
+
+    @Test func focusEndingEarlyInStrictModeKeepsTheLock() {
+        let clock = TestClock(date(2026, 12, 23, 1))
+        let engine = makeEngine(clock: clock)
+        engine.earlyUnlock = .strict
+        overnightLock(engine, source: .focus)
+        engine.focusLock = true
+        try? engine.focusChanged(active: false)
+        #expect(engine.isLocked)
+    }
+
+    @Test func focusEndingEarlyInFlexibleModeUnlocks() {
+        let clock = TestClock(date(2026, 12, 23, 1))
+        let engine = makeEngine(clock: clock)
+        engine.earlyUnlock = .flexible
+        overnightLock(engine, source: .focus)
+        engine.focusLock = true
+        try? engine.focusChanged(active: false)
+        #expect(!engine.isLocked)
+        #expect(engine.history.last?.ending == .focus)
+        #expect(engine.completedNights.isEmpty)
+    }
+
+    @Test func streakSurvivesTheDayBeforeTonightIsDone() {
+        let clock = TestClock(date(2026, 12, 22, 18))
+        let engine = makeEngine(clock: clock)
+        engine.completedNights = ["2026-12-20", "2026-12-21"]
+        #expect(engine.currentStreak == 2)  // tonight not done yet: still 2
+        engine.completedNights.insert("2026-12-22")
+        clock.now = date(2026, 12, 23, 7)
+        #expect(engine.currentStreak == 3)
+        clock.now = date(2026, 12, 24, 20)  // missed the 23rd
+        #expect(engine.currentStreak == 0)
+    }
+
+    @Test func lastSevenNightsEndsWithTonight() {
+        let clock = TestClock(date(2026, 12, 23, 2))  // 2 AM still belongs to the 22nd
+        let engine = makeEngine(clock: clock)
+        engine.completedNights = ["2026-12-21"]
+        let week = engine.lastSevenNights
+        #expect(week.count == 7)
+        #expect(week.last?.id == "2026-12-22")
+        #expect(week.last?.isTonight == true)
+        #expect(week.first(where: { $0.id == "2026-12-21" })?.done == true)
+    }
+}

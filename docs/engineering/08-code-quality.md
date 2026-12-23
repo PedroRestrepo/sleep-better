@@ -74,12 +74,24 @@ sees internal types). It uses Swift Testing:
 
 - `makeEngine()` builds a `LockEngine` on a throwaway `UserDefaults` suite (that's why
   `LockEngine.init(defaults:)` exists), so tests never touch real data.
+- **Fake clock.** `LockEngine` never calls `Date()` itself; it asks `clock()`, a closure
+  passed to `init(defaults:clock:)` that defaults to the real time. Tests build a `TestClock`
+  (a tiny class with a settable `now`) and call `makeEngine(clock:)`, then move time with
+  `clock.advance(minutes:)` or `clock.now = …`. Same idea as injecting `Date.now` or using
+  fake timers in Jest. `ClockTests` covers the unlock moment, the morning gate opening, late
+  and early endings, the minimum lock length, Focus turning off near wake-up vs. early
+  (Strict and Flexible), streaks across midnight, and the 7-night strip.
+- Functions that took `now: Date = Date()` now take `now: Date? = nil` and fall back to
+  `clock()`: Swift default arguments can't read `self`, so the clock can't be the default.
 - Sun tests use UTC instants: time zone rules change (Alberta is UTC−6 year-round in this
   system's tz data), positions shouldn't.
 - Run one suite from the command line:
   `xcodebuild test … -only-testing:NightlockTests/SkyTests`, or click the diamond in Xcode.
 - Not covered yet: anything that needs Screen Time authorization (real shields, schedules)
-  or a device (NFC). `LockEngine` reads `Date()` directly; injecting a clock is on the backlog.
+  or a device (NFC): starting a lock calls `DeviceActivityCenter`, so tests set up locks by
+  writing `lockStartedAt`/`lockedUntil` directly instead of calling `lock()`.
+- Sanity check done when the clock tests landed: deliberately breaking `isLocked` (`>` → `>=`)
+  and the Focus wake-up window (10 → 5 min) made the matching tests fail.
 
 ## Mutation testing (optional)
 

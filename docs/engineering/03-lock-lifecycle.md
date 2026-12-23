@@ -4,6 +4,9 @@ The heart of the app. All of this lives in `Shared/LockEngine.swift`.
 
 ## State
 
+All "what time is it" questions go through `LockEngine.clock()` (the real time in the app, a
+fake one in tests; see [Code quality › Tests](08-code-quality.md#tests)).
+
 A lock is described by a few keys in the shared defaults (full list in
 [Data and storage](04-data-and-storage.md)):
 
