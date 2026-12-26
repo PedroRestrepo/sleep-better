@@ -28,7 +28,11 @@ struct ContentView: View {
                 "LupitaMorning"
             )
         case .day: return ("Lupita's wide awake", plan, "LupitaAwake")
-        case .windDown: return ("Almost bedtime", plan, "LupitaSleepy")
+        case .windDown:
+            // With wind-down on, some apps are already resting: say so on the card.
+            return model.windDownEnabled
+                ? ("Winding down", windDownText(plan), "LupitaSleepy")
+                : ("Almost bedtime", plan, "LupitaSleepy")
         case .night: return ("Past bedtime", plan, "LupitaAsleep")
         }
     }
@@ -352,7 +356,7 @@ struct ContentView: View {
                     Task { await model.lockWithTag(willLock: beginMorph) }
                 }
             } label: {
-                Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
+                Label(lockButtonTitle, systemImage: "moon.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
@@ -504,13 +508,28 @@ struct ContentView: View {
                 if let morph {
                     Capsule().fill(Color.accentColor)
                         .overlay {
-                            Label(model.tagPaired ? "Tap tag to lock" : "Lock now", systemImage: "moon.fill")
+                            Label(lockButtonTitle, systemImage: "moon.fill")
                                 .font(.headline).foregroundStyle(.white)
                         }
                         .opacity(1 - morph.progress)
                 }
             }
             .modifier(MorphFrom(source: morph?.button, progress: morph?.progress ?? 1, uniform: false))
+    }
+
+    private func windDownText(_ plan: String) -> String {
+        guard model.bedtimeEnabled else { return "Some apps are already resting. \(plan)" }
+        let at = model.schedule.nextBedtime(after: model.now).formatted(date: .omitted, time: .shortened)
+        return "Some apps are already resting. The rest lock at \(at)."
+    }
+
+    /// In the evening the Lock button reads as going to bed early, not as "locking".
+    private var lockButtonTitle: String {
+        switch model.dayCycle.phase {
+        case .windDown: return "Go to sleep early"
+        case .night: return "Go to sleep"
+        case .morning, .day: return model.tagPaired ? "Tap tag to lock" : "Lock now"
+        }
     }
 
     private var lockLengthText: String {

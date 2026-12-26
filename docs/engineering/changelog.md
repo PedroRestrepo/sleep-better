@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-25
 
+- Home in the evening: "Winding down" on the sky card when wind-down apps are resting; the
+  Lock button reads "Go to sleep early" / "Go to sleep". Shield: same nap fix as the locked screen.
 - Locked screen (D29): **Extend lock** (15 min / 30 min / 1 hour) is the main button, and the
   Lock button morphs into it. Unlock early is now small and grey. `LockEngine.extend(by:)`,
   3 tests (122). Event `Lock.extended`.

@@ -39,7 +39,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
             subtitle = "Get out of bed and scan your Nightlock tag to start the day."
         } else if let end = engine.countdownEnd {
             let time = end.formatted(date: .omitted, time: .shortened)
-            if engine.dayCycle().isDaytime {
+            if engine.dayCycle().isNap(at: Date()) {
                 // A daytime lock is a nap, not a night.
                 title = "Lupita's napping"
                 subtitle = "\(what) is resting until \(time)."
