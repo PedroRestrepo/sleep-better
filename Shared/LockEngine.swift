@@ -99,6 +99,9 @@ final class LockEngine: @unchecked Sendable {
         static let gateOpensAt = "gateOpensAt"
         static let blockMode = "blockMode"
         static let allowSelection = "allowSelection"
+        static let oneNightEvening = "oneNightEvening"
+        static let oneNightWake = "oneNightWake"
+        static let oneNightSkipAlarm = "oneNightSkipAlarm"
         static let windDownEnabled = "windDownEnabled"
         static let windDownMinutes = "windDownMinutes"
         static let windDownSelection = "windDownSelection"
@@ -365,7 +368,23 @@ final class LockEngine: @unchecked Sendable {
         SleepSchedule(
             weekday: .init(wake: wakeHour * 60 + wakeMinute, bedtime: bedtimeHour * 60 + bedtimeMinute),
             weekend: .init(wake: weekendWake, bedtime: weekendBedtime),
-            weekendDifferent: weekendDifferent, scheduled: bedtimeEnabled, sleepGoal: sleepGoalMinutes)
+            weekendDifferent: weekendDifferent, scheduled: bedtimeEnabled, sleepGoal: sleepGoalMinutes,
+            oneNight: oneNight)
+    }
+
+    /// "Tomorrow only" change (wake-up time and/or no alarm), kept until that night is over.
+    var oneNight: SleepSchedule.OneNight? {
+        get {
+            guard let evening = defaults.object(forKey: Key.oneNightEvening) as? Date else { return nil }
+            return .init(
+                evening: evening, wake: defaults.object(forKey: Key.oneNightWake) as? Int,
+                skipAlarm: defaults.bool(forKey: Key.oneNightSkipAlarm))
+        }
+        set {
+            defaults.set(newValue?.evening, forKey: Key.oneNightEvening)
+            defaults.set(newValue?.wake, forKey: Key.oneNightWake)
+            defaults.set(newValue?.skipAlarm ?? false, forKey: Key.oneNightSkipAlarm)
+        }
     }
 
     enum ScheduleError: LocalizedError {
@@ -458,8 +477,26 @@ final class LockEngine: @unchecked Sendable {
             gateOpensAt = gateActive ? wake : nil
             let shown = gateActive ? wake : end
             if wasLocked { extendRecord(until: shown) } else { openRecord(.bedtime, at: now, until: shown) }
+            // The weekly Screen Time schedule ends at the usual time; with a "tomorrow only"
+            // wake-up, end this night at its own time instead (an earlier end lifts the block,
+            // a later one makes the weekly end a no-op in scheduledUnlock).
+            if sleepSchedule.oneNight(for: sleepSchedule.night(at: now).evening) != nil {
+                armEnd(at: end, from: now)
+            }
         }
         applyShields()
+    }
+
+    /// A one-off Screen Time interval that ends the lock at `end` (Monitor → scheduledUnlock).
+    private func armEnd(at end: Date, from now: Date) {
+        center.stopMonitoring([.nightlock])
+        let cal = Calendar.current
+        let parts: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
+        try? center.startMonitoring(
+            .nightlock,
+            during: DeviceActivitySchedule(
+                intervalStart: cal.dateComponents(parts, from: now), intervalEnd: cal.dateComponents(parts, from: end),
+                repeats: false))
     }
 
     // MARK: State
@@ -543,17 +580,6 @@ final class LockEngine: @unchecked Sendable {
         try center.startMonitoring(.nightlock, during: schedule)
     }
 
-    /// Extend choices on the locked screen, in minutes.
-    static let extendChoices = [15, 30, 60]
-
-    /// The running lock's new end (and morning-gate time) if extended by `minutes`; nil when
-    /// unlocked. Both move by the same amount, so the morning gate stays as long as before.
-    func extendedTimes(by minutes: Int) -> (until: Date, opensAt: Date?)? {
-        guard isLocked, let until = lockedUntil else { return nil }
-        let delta = TimeInterval(minutes * 60)
-        return (until.addingTimeInterval(delta), gateOpensAt?.addingTimeInterval(delta))
-    }
-
     /// Keeps the apps locked longer (the "keep them blocked" action). Same lock, same History
     /// record, later end; the streak still counts it once.
     @discardableResult
@@ -562,33 +588,6 @@ final class LockEngine: @unchecked Sendable {
         let source = history.last(where: { $0.isRunning })?.source ?? .app
         try startLock(from: clock(), opensAt: times.opensAt, until: times.until, source: source)
         return times.opensAt ?? times.until
-    }
-
-    /// Strict mode's way out when the tag is out of reach (lost, at a friend's): a few a month.
-    static let emergencyUnlocksPerMonth = 3
-
-    /// Emergency unlocks left this calendar month, counted from History (no separate counter
-    /// to get out of step).
-    var emergencyUnlocksLeft: Int {
-        let cal = Calendar.current
-        let now = clock()
-        let used = history.filter {
-            $0.ending == .emergency && cal.isDate($0.end ?? $0.start, equalTo: now, toGranularity: .month)
-        }.count
-        return max(0, Self.emergencyUnlocksPerMonth - used)
-    }
-
-    /// Offered only in Strict mode with a paired tag (without a tag a strict lock already
-    /// ends on its own, and Flexible has hold-to-unlock).
-    var offersEmergencyUnlock: Bool { isLocked && earlyUnlock == .strict && tagID != nil }
-
-    /// Ends the lock without the tag. Never counts as a night, even in the morning, so it
-    /// ends the streak. Returns false when it isn't offered or none are left this month.
-    @discardableResult
-    func emergencyUnlock() -> Bool {
-        guard offersEmergencyUnlock, emergencyUnlocksLeft > 0 else { return false }
-        unlock(via: .emergency)
-        return true
     }
 
     /// Unlock before the timer. Doesn't count toward the streak.
@@ -629,14 +628,6 @@ final class LockEngine: @unchecked Sendable {
     }
 
     /// Safety net for when the app comes to the foreground.
-    /// The next moment the screen should change by itself: the morning gate opening, or the
-    /// lock ending. nil when unlocked or both are past.
-    var nextStateChange: Date? {
-        guard let until = lockedUntil else { return nil }
-        let now = clock()
-        return [gateOpensAt, until].compactMap { $0 }.filter { $0 > now }.min()
-    }
-
     func reconcile() {
         if isLocked {
             applyShields()

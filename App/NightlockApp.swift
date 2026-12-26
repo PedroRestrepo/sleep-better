@@ -66,6 +66,8 @@ final class AppModel: ObservableObject {
     @Published var bedtimeReminderLead = BedtimeReminder.lead()
     /// A real alarm at wake-up time (AlarmKit, iOS 26.1+).
     @Published var wakeAlarm = WakeAlarm.isEnabled()
+    /// "Tomorrow only" wake-up change / skipped alarm (see SleepSchedule.OneNight).
+    @Published var oneNight = LockEngine.shared.oneNight
 
     /// Screenshot demo mode (debug builds only): NIGHTLOCK_DEMO=welcome|home|locked|settings
     @Published var demoScreen: String?
@@ -211,7 +213,8 @@ final class AppModel: ObservableObject {
         SleepSchedule(
             weekday: .init(wake: Self.minutes(wakeTime), bedtime: Self.minutes(bedtime)),
             weekend: .init(wake: Self.minutes(weekendWakeTime), bedtime: Self.minutes(weekendBedtime)),
-            weekendDifferent: weekendDifferent, scheduled: bedtimeEnabled, sleepGoal: sleepGoalMinutes)
+            weekendDifferent: weekendDifferent, scheduled: bedtimeEnabled, sleepGoal: sleepGoalMinutes,
+            oneNight: oneNight)
     }
 
     /// When the next lock started now would end ("Until 9:00 AM" on a Friday night).
@@ -606,6 +609,39 @@ final class AppModel: ObservableObject {
 // MARK: - Wake-up alarm, extending and emergency unlock
 
 extension AppModel {
+    /// The night "tomorrow morning" means right now (whose wake-up is next).
+    var tomorrowEvening: Date { schedule.nextNightEvening(after: now) }
+
+    /// Tomorrow's change, if there is one.
+    var tomorrowChange: SleepSchedule.OneNight? { schedule.oneNight(for: tomorrowEvening) }
+
+    /// Tomorrow's wake-up time (changed or usual) and the usual one.
+    var tomorrowWake: Date { schedule.wakeDate(of: schedule.night(evening: tomorrowEvening)) }
+    var usualTomorrowWake: Int {
+        schedule.times(forEveningWeekday: Calendar.current.component(.weekday, from: tomorrowEvening)).wake
+    }
+
+    /// Changes tomorrow only. Back to the usual time with the alarm on clears the change.
+    func setTomorrow(wake: Date, skipAlarm: Bool) {
+        let minutes = Self.minutes(wake)
+        let changedWake = minutes == usualTomorrowWake ? nil : minutes
+        let change: SleepSchedule.OneNight? =
+            changedWake == nil && !skipAlarm
+            ? nil : .init(evening: tomorrowEvening, wake: changedWake, skipAlarm: skipAlarm)
+        oneNight = change
+        engine.oneNight = change
+        rescheduleAlarm()
+        WidgetCenter.shared.reloadAllTimelines()
+        Analytics.shared.send(.tomorrowChanged, ["wake": String(changedWake != nil), "skipAlarm": String(skipAlarm)])
+    }
+
+    func resetTomorrow() {
+        oneNight = nil
+        engine.oneNight = nil
+        rescheduleAlarm()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     /// Locked screen's main action: keep the apps locked a little longer.
     func extendLock(by minutes: Int) {
         do {

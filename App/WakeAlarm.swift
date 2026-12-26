@@ -14,15 +14,38 @@ enum WakeAlarmPlan {
         let mornings: [Int]
     }
 
-    static func entries(for schedule: SleepSchedule) -> [Entry] {
+    static func entries(for schedule: SleepSchedule, now: Date = Date(), calendar: Calendar = .current) -> [Entry] {
+        // A one-night change takes that morning out of the weekly alarms (AlarmKit can't skip
+        // one occurrence); it comes back when the app reschedules after that morning.
+        let changedMorning = changedMorningDate(schedule, now: now, calendar: calendar)
+            .map { calendar.component(.weekday, from: $0) }
         var byTime: [Int: [Int]] = [:]
-        for morning in 1...7 {
+        for morning in 1...7 where morning != changedMorning {
             let evening = (morning + 5) % 7 + 1  // the day before
             byTime[schedule.times(forEveningWeekday: evening).wake, default: []].append(morning)
         }
         return byTime.keys.sorted().map { time in
             Entry(hour: time / 60, minute: time % 60, mornings: (byTime[time] ?? []).sorted())
         }
+    }
+
+    /// The one-off alarm for a changed morning (nil if there's no change, it's skipped, or past).
+    static func oneOff(for schedule: SleepSchedule, now: Date = Date(), calendar: Calendar = .current) -> Date? {
+        guard let morning = changedMorningDate(schedule, now: now, calendar: calendar),
+            let change = schedule.oneNight, !change.skipAlarm
+        else { return nil }
+        let wake = schedule.wakeDate(
+            of: schedule.night(evening: change.evening, calendar: calendar), calendar: calendar)
+        return calendar.isDate(wake, inSameDayAs: morning) && wake > now ? wake : nil
+    }
+
+    /// The morning after the one-night change's evening, if that morning hasn't passed.
+    private static func changedMorningDate(_ schedule: SleepSchedule, now: Date, calendar: Calendar) -> Date? {
+        guard let change = schedule.oneNight,
+            let morning = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: change.evening)),
+            let after = calendar.date(byAdding: .day, value: 1, to: morning), now < after
+        else { return nil }
+        return morning
     }
 }
 
@@ -59,9 +82,13 @@ enum WakeAlarm {
         // Called on every app open: only touch AlarmKit when the plan changed (or the
         // alarms were removed in Settings).
         let entries = enabled ? WakeAlarmPlan.entries(for: schedule) : []
-        let signature = entries.map { "\($0.hour):\($0.minute)@\($0.mornings)" }.joined(separator: ",")
-        if signature == UserDefaults.standard.string(forKey: signatureKey), Kit.count() == entries.count { return }
-        await Kit.reschedule(entries)
+        let oneOff = enabled ? WakeAlarmPlan.oneOff(for: schedule) : nil
+        let signature =
+            entries.map { "\($0.hour):\($0.minute)@\($0.mornings)" }.joined(separator: ",")
+            + (oneOff.map { "+\($0.timeIntervalSince1970)" } ?? "")
+        let count = entries.count + (oneOff == nil ? 0 : 1)
+        if signature == UserDefaults.standard.string(forKey: signatureKey), Kit.count() == count { return }
+        await Kit.reschedule(entries, oneOff: oneOff)
         UserDefaults.standard.set(signature, forKey: signatureKey)
     }
 
@@ -80,10 +107,10 @@ enum WakeAlarm {
         /// How many alarms Nightlock has scheduled (`alarms` lists only this app's).
         static func count() -> Int { ((try? AlarmManager.shared.alarms) ?? []).count }
 
-        static func reschedule(_ entries: [WakeAlarmPlan.Entry]) async {
+        static func reschedule(_ entries: [WakeAlarmPlan.Entry], oneOff: Date?) async {
             let manager = AlarmManager.shared
             for alarm in (try? manager.alarms) ?? [] { try? manager.cancel(id: alarm.id) }
-            guard !entries.isEmpty, manager.authorizationState == .authorized else { return }
+            guard !entries.isEmpty || oneOff != nil, manager.authorizationState == .authorized else { return }
 
             let attributes = AlarmAttributes<WakeAlarmMetadata>(
                 presentation: AlarmPresentation(alert: .init(title: "Good morning. Lupita's up.")),
@@ -93,6 +120,11 @@ enum WakeAlarm {
                 let repeats = Alarm.Schedule.Relative.Recurrence.weekly(entry.mornings.map(weekday))
                 let configuration = AlarmManager.AlarmConfiguration<WakeAlarmMetadata>.alarm(
                     schedule: .relative(.init(time: time, repeats: repeats)), attributes: attributes)
+                _ = try? await manager.schedule(id: UUID(), configuration: configuration)
+            }
+            if let oneOff {  // "tomorrow only"
+                let configuration = AlarmManager.AlarmConfiguration<WakeAlarmMetadata>.alarm(
+                    schedule: .fixed(oneOff), attributes: attributes)
                 _ = try? await manager.schedule(id: UUID(), configuration: configuration)
             }
         }

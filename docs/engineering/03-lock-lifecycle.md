@@ -84,6 +84,27 @@ night is a weekday night. It answers `nextWake(after:)` (lock end, "Until 9:00 A
   `lock(source: .shortcut)`. Toggle can also unlock, which is a known escape hatch (README
   says to use Lock Apps in NFC automations).
 
+## Tomorrow only (one-night change)
+
+Like iOS Clock's "Change next alarm" (D32). `SleepSchedule.OneNight` holds one evening plus
+either a different wake-up time or "no alarm". `LockEngine.oneNight` stores it under the keys
+`oneNightEvening`, `oneNightWake` and `oneNightSkipAlarm`. `night(evening:)` swaps in the changed
+wake-up for that evening only, so everything that asks the schedule follows automatically:
+manual locks (`plannedUnlockDate`), the morning gate, "Until 9:00 AM", the reminder text and
+Lupita's day cycle. "Tomorrow" means the night whose wake-up is next
+(`nextNightEvening(after:)`), so after midnight it's still the night you're in.
+
+The weekly Screen Time schedule (`weeklyIntervals`) isn't changed. On a changed night,
+`bedtimeStarted()` arms its own one-off `.nightlock` end at the changed time (`armEnd`). An
+earlier wake-up lifts the block early. With a later one, the weekly end arrives first and
+`scheduledUnlock()` ignores it, because `lockedUntil` is still ahead. **Verify on a device**:
+this relies on the Monitor extension being allowed to start monitoring.
+
+Alarm: AlarmKit can't skip one repeat of a weekly alarm. So `WakeAlarmPlan.entries` takes that
+morning out of the weekly alarms, and `oneOff` adds a fixed alarm at the changed time, unless the
+alarm is skipped. Once that morning has passed, the plan changes back, and the next app open
+reschedules. Tests: `OneNightTests`.
+
 ## Extending a lock
 
 The locked screen's main button is "Extend lock", with 15 min, 30 min or 1 hour (D29).

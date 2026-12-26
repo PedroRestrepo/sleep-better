@@ -20,6 +20,14 @@ struct SleepSchedule: Equatable, Sendable {
     /// "Lock every night" is on: bedtime is the scheduled time, not the sleep goal's suggestion.
     var scheduled: Bool
     var sleepGoal: Int  // minutes
+    /// A change for one night only, like iOS Clock's "Change next alarm".
+    var oneNight: OneNight?
+
+    struct OneNight: Equatable, Sendable {
+        var evening: Date  // midnight at the start of that night's evening
+        var wake: Int?  // minutes after midnight; nil keeps the usual wake-up
+        var skipAlarm = false
+    }
 
     /// One night's times.
     struct Night: Equatable {
@@ -40,11 +48,24 @@ struct SleepSchedule: Equatable, Sendable {
     func night(evening day: Date, calendar: Calendar = .current) -> Night {
         let start = calendar.startOfDay(for: day)
         let weekday = calendar.component(.weekday, from: start)
-        let t = times(forEveningWeekday: weekday)
+        var t = times(forEveningWeekday: weekday)
+        if let change = oneNight(for: start, calendar: calendar), let wake = change.wake { t.wake = wake }
         let bed = DayCycle.bedtime(wake: t.wake, schedule: scheduled ? t.bedtime : nil, sleepGoal: sleepGoal)
         return Night(
             evening: start, isWeekend: weekendDifferent && Self.weekendEvenings.contains(weekday),
             wake: t.wake, bedtime: bed)
+    }
+
+    /// The one-night change, if it's for the night starting on `evening`'s day.
+    func oneNight(for evening: Date, calendar: Calendar = .current) -> OneNight? {
+        guard let change = oneNight, calendar.isDate(change.evening, inSameDayAs: evening) else { return nil }
+        return change
+    }
+
+    /// The evening of the next night to wake up from (what "tomorrow morning" changes apply to).
+    func nextNightEvening(after now: Date, calendar: Calendar = .current) -> Date {
+        let wake = nextWake(after: now, calendar: calendar)
+        return calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: wake)) ?? wake
     }
 
     /// The night `date` belongs to: before noon, it's the one that started the evening before.

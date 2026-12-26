@@ -10,6 +10,7 @@ struct ContentView: View {
     @State private var settingsPage: SettingsPage?
     @State private var showInsights = false
     @State private var showHistory = false
+    @State private var showTomorrow = false
     /// How far the home list has scrolled (negative going up, positive when pulled down).
     @State private var heroOffset: CGFloat = 0
     @State private var lockButtonFrame: CGRect = .zero
@@ -295,6 +296,13 @@ struct ContentView: View {
         .sheet(item: $settingsPage) { section in
             SettingsView(open: section).environmentObject(model)
         }
+        .sheet(isPresented: $showTomorrow) {
+            TomorrowSheet(model: model) {
+                // Let this sheet finish closing before opening Settings.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { settingsPage = .night }
+            }
+            .environmentObject(model)
+        }
     }
 
     private func hero(width: CGFloat, height: CGFloat, topInset: CGFloat) -> some View {
@@ -409,6 +417,10 @@ struct ContentView: View {
             .listRowBackground(Color.clear)
 
             lockSection
+
+            Section {
+                TomorrowRow { showTomorrow = true }
+            }
 
             Section {
                 Picker("Block", selection: $model.blockMode) {

@@ -233,3 +233,13 @@ allows `if #available`.
 *Why:* it's the smallest change. On iOS 17 the app, locking, notifications and the shield all
 still work, but there are no widgets or Live Activity. iOS 17 is two versions behind iOS 27 and
 nearly unused. Revisit when the app's minimum moves to 18.
+
+### D32. "Tomorrow only" changes the wake-up, not bedtime
+*Context:* the owner liked iOS Clock's sleep schedule: change the next alarm, skip it, or edit
+the schedule, all from one place.
+*Considered:* overriding bedtime too; one-off Screen Time schedules for every changed night;
+moving the alarm into a separate "alarm" concept.
+*Why:* the wake-up is what people change for one morning ("sleep in Saturday"), and it already
+drives the lock's end, the morning gate and the alarm. Bedtime overrides would need a second
+Screen Time schedule each night. Lock and alarm share one wake-up time on purpose, so they can't
+disagree. The skipped alarm comes back on its own the next morning.

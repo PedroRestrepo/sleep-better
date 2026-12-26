@@ -20,6 +20,7 @@ final class Analytics {
         case lockStarted = "Lock.started"  // source: tag, app, shortcut, focus
         case unlockedEarly = "Lock.unlockedEarly"  // via: tag, hold, emergency
         case lockExtended = "Lock.extended"  // minutes
+        case tomorrowChanged = "Schedule.tomorrowChanged"  // wake, skipAlarm (true/false)
         case morningFinished = "Lock.morningFinished"  // via: tag, hold
         case settingsSnapshot = "Settings.snapshot"  // once a day: which features are on
         case settingChanged = "Settings.changed"  // setting: name, value: new value

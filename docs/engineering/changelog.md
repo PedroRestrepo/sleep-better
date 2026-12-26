@@ -5,6 +5,10 @@ App Store versions are noted in brackets.
 
 ## 2026-12-25
 
+- **Tomorrow** row on home (D32): change tomorrow's wake-up or skip its alarm, like iOS Clock.
+  Locks, the morning gate and the alarm follow it; the weekly schedule is untouched.
+  `SleepSchedule.OneNight`, 6 tests (129). LockEngine's unlock helpers moved to
+  `Shared/LockEngine+Unlocks.swift` (lint: file length).
 - Apple Watch: the Live Activity now has a Watch layout (Lupita, countdown, "until 7:00 AM")
   instead of "Open on iPhone". The widget extension targets iOS 18 (D31).
 - Bedtime notification buttons (D30): "Go to sleep now" locks (also from the Apple Watch) and
