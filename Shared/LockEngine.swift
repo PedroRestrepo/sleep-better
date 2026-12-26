@@ -543,6 +543,27 @@ final class LockEngine: @unchecked Sendable {
         try center.startMonitoring(.nightlock, during: schedule)
     }
 
+    /// Extend choices on the locked screen, in minutes.
+    static let extendChoices = [15, 30, 60]
+
+    /// The running lock's new end (and morning-gate time) if extended by `minutes`; nil when
+    /// unlocked. Both move by the same amount, so the morning gate stays as long as before.
+    func extendedTimes(by minutes: Int) -> (until: Date, opensAt: Date?)? {
+        guard isLocked, let until = lockedUntil else { return nil }
+        let delta = TimeInterval(minutes * 60)
+        return (until.addingTimeInterval(delta), gateOpensAt?.addingTimeInterval(delta))
+    }
+
+    /// Keeps the apps locked longer (the "keep them blocked" action). Same lock, same History
+    /// record, later end; the streak still counts it once.
+    @discardableResult
+    func extend(by minutes: Int) throws -> Date? {
+        guard let times = extendedTimes(by: minutes) else { return nil }
+        let source = history.last(where: { $0.isRunning })?.source ?? .app
+        try startLock(from: clock(), opensAt: times.opensAt, until: times.until, source: source)
+        return times.opensAt ?? times.until
+    }
+
     /// Strict mode's way out when the tag is out of reach (lost, at a friend's): a few a month.
     static let emergencyUnlocksPerMonth = 3
 

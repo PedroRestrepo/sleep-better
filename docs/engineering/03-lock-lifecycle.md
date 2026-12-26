@@ -84,6 +84,15 @@ night is a weekday night. It answers `nextWake(after:)` (lock end, "Until 9:00 A
   `lock(source: .shortcut)`. Toggle can also unlock, which is a known escape hatch (README
   says to use Lock Apps in NFC automations).
 
+## Extending a lock
+
+The locked screen's main button is "Extend lock", with 15 min, 30 min or 1 hour (D29).
+`LockEngine.extend(by:)` moves `lockedUntil`, and `gateOpensAt` if there is one, by the same
+amount. It goes through `startLock`, so it re-arms the Screen Time end and updates the
+running History record's planned end. It stays the same lock: `lockStartedAt` doesn't change,
+and the streak counts the night once. The pure part, `extendedTimes(by:)`, is tested in
+`ExtendTests`. Analytics: `Lock.extended` (minutes).
+
 ## Ending a lock
 
 | Path | Function | Streak? | History ending |

@@ -204,3 +204,14 @@ an account and a server); a few per month, each costing the streak.
 *Why:* nothing to set up, and it keeps Strict meaningful: it's limited, it costs the streak,
 and it's logged in History. It's only shown when a tag is paired, because without one a strict
 lock already ends on its own. The limit is counted from History, so it needs no new stored key.
+
+### D29. North Star: keep apps blocked; Extend is the locked screen's main action
+*Context:* the owner's value-proposition exercise: do one thing extremely well. That thing is
+blocking apps, and keeping them blocked through the night.
+*KPI:* nights completed per active user per week (ran to the end or the morning scan).
+Supporting: locking on time, early unlocks per 10 nights, extensions (`Lock.extended`).
+*UI consequence:* the big button on the locked screen extends the lock. Unlock early stays
+possible (Flexible: hold; Strict: tag, emergency) but is small and grey. The shield's main
+button stays "Good night", which closes the blocked app.
+*Considered:* keeping unlock as the big button (it invited unlocking); hiding unlock behind a
+menu (too hidden for Flexible users, who chose an easy way out).

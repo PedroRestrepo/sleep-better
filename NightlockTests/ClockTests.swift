@@ -157,3 +157,29 @@ struct NextStateChangeTests {
         #expect(e.nextStateChange == date(2026, 12, 26, 9))
     }
 }
+
+/// "Extend" on the locked screen.
+@Suite("Extend a lock")
+struct ExtendTests {
+    @Test func unlockedCannotExtend() {
+        let e = makeEngine(clock: TestClock(date(2026, 12, 25, 22)))
+        #expect(e.extendedTimes(by: 30) == nil)
+    }
+
+    @Test func movesTheEnd() {
+        let e = makeEngine(clock: TestClock(date(2026, 12, 25, 22)))
+        e.lockedUntil = date(2026, 12, 25, 22, 34)
+        let t = e.extendedTimes(by: 30)
+        #expect(t?.until == date(2026, 12, 25, 23, 4))
+        #expect(t?.opensAt == nil)
+    }
+
+    @Test func movesTheMorningGateByTheSameAmount() {
+        let e = makeEngine(clock: TestClock(date(2026, 12, 25, 23)))
+        e.gateOpensAt = date(2026, 12, 26, 7)
+        e.lockedUntil = date(2026, 12, 26, 9)
+        let t = e.extendedTimes(by: 60)
+        #expect(t?.opensAt == date(2026, 12, 26, 8))
+        #expect(t?.until == date(2026, 12, 26, 10))
+    }
+}

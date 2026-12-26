@@ -5,6 +5,9 @@ App Store versions are noted in brackets.
 
 ## 2026-12-25
 
+- Locked screen (D29): **Extend lock** (15 min / 30 min / 1 hour) is the main button, and the
+  Lock button morphs into it. Unlock early is now small and grey. `LockEngine.extend(by:)`,
+  3 tests (122). Event `Lock.extended`.
 - Tone: removed emoji from all app text (about 30: home, locked and morning screens, messages,
   notifications, shield, Shortcuts, widgets, alarm). Streaks use a flame SF Symbol instead.
 - Fix: with the app open, the locked screen stayed at 0:00 when the timer ended. The app now

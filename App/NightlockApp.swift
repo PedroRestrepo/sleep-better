@@ -599,9 +599,21 @@ final class AppModel: ObservableObject {
     }
 }
 
-// MARK: - Wake-up alarm and emergency unlock
+// MARK: - Wake-up alarm, extending and emergency unlock
 
 extension AppModel {
+    /// Locked screen's main action: keep the apps locked a little longer.
+    func extendLock(by minutes: Int) {
+        do {
+            guard let end = try engine.extend(by: minutes) else { return }
+            Analytics.shared.send(.lockExtended, ["minutes": String(minutes)])
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            refresh()
+            message = "Locked until \(end.formatted(date: .omitted, time: .shortened))."
+            Task { await LiveActivityController.sync(lockedUntil: engine.countdownEnd) }
+        } catch { message = error.localizedDescription }
+    }
+
     func setWakeAlarm(_ on: Bool) async {
         if on, !(await WakeAlarm.requestPermission()) {
             wakeAlarm = false

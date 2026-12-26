@@ -155,7 +155,7 @@ struct ContentView: View {
             }
             .opacity(detailsOpacity)
             Spacer()
-            earlyUnlockControl
+            lockedActions
         }
         .padding(32)
         .background {
@@ -226,24 +226,49 @@ struct ContentView: View {
     }
 
     @ViewBuilder
+    /// Main action: keep the apps locked longer (the Lock button morphs into it). Unlocking
+    /// early stays available but quiet, underneath.
+    private var lockedActions: some View {
+        VStack(spacing: 16) {
+            morphingButton(extendMenu)
+            earlyUnlockControl.opacity(detailsOpacity)
+        }
+    }
+
+    private var extendMenu: some View {
+        Menu {
+            ForEach(LockEngine.extendChoices, id: \.self) { minutes in
+                Button("\(DurationText.label(minutes)) more") { model.extendLock(by: minutes) }
+            }
+        } label: {
+            Label("Extend lock", systemImage: "moon.zzz.fill")
+                .font(.headline)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 54)
+                .background(Color.accentColor, in: Capsule())
+        }
+        .accessibilityHint("Keeps your apps locked longer")
+    }
+
+    @ViewBuilder
     private var earlyUnlockControl: some View {
         switch model.earlyUnlock {
         case .flexible:
-            morphingButton(HoldToUnlockButton { model.unlockByHolding() })
+            HoldToUnlockButton(compact: true) { model.unlockByHolding() }
         case .strict where model.tagPaired:
-            VStack(spacing: 10) {
-                morphingButton(
-                    Button {
-                        Task { await model.unlockWithTag() }
-                    } label: {
-                        Label("Scan tag to unlock", systemImage: "wave.3.right")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered).controlSize(.large))
+            VStack(spacing: 8) {
+                Button {
+                    Task { await model.unlockWithTag() }
+                } label: {
+                    Label("Scan tag to unlock early", systemImage: "wave.3.right")
+                        .font(.subheadline)
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
                 Text("Strict mode. Unlocking early ends your streak.")
                     .font(.footnote).foregroundStyle(.secondary)
-                    .opacity(detailsOpacity)
-                EmergencyUnlockLink().opacity(detailsOpacity)
+                EmergencyUnlockLink()
             }
         case .strict:
             Text("Strict mode. No tag paired, so apps unlock at the scheduled time.")
@@ -533,6 +558,8 @@ private struct StickyStatusBar: View {
 private struct HoldToUnlockButton: View {
     var title = "Hold to unlock early"
     var caption: String? = "Flexible mode. Unlocking early ends your streak."
+    /// Quieter, smaller version (the locked screen, where Extend is the main action).
+    var compact = false
     let action: () -> Void
     @State private var progress: CGFloat = 0
     @State private var holding = false
@@ -541,16 +568,17 @@ private struct HoldToUnlockButton: View {
     var body: some View {
         VStack(spacing: 10) {
             ZStack {
-                Capsule().fill(Color.secondary.opacity(0.18))
+                Capsule().fill(Color.secondary.opacity(compact ? 0.1 : 0.18))
                 GeometryReader { g in
                     Capsule()
                         .fill(Color.accentColor.opacity(0.55))
                         .frame(width: max(0, g.size.width * progress))
                 }
                 Label(holding ? "Keep holding…" : title, systemImage: "hand.tap.fill")
-                    .font(.headline)
+                    .font(compact ? .subheadline : .headline)
+                    .foregroundStyle(compact && !holding ? .secondary : .primary)
             }
-            .frame(height: 54)
+            .frame(height: compact ? 40 : 54)
             .clipShape(Capsule())
             .contentShape(Capsule())
             .onLongPressGesture(minimumDuration: 5, maximumDistance: 60) {
@@ -575,7 +603,6 @@ private struct HoldToUnlockButton: View {
     }
 }
 
-/// Gentle "sleeping" rise and fall.
 /// "Can't reach your tag?" under the Strict-mode scan button: a confirmed, limited way out.
 private struct EmergencyUnlockLink: View {
     @EnvironmentObject var model: AppModel
@@ -603,6 +630,7 @@ private struct EmergencyUnlockLink: View {
     }
 }
 
+/// Gentle "sleeping" rise and fall.
 private struct Breathing: ViewModifier {
     @State private var inhale = false
     func body(content: Content) -> some View {
