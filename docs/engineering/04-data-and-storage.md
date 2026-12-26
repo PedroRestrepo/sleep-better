@@ -88,3 +88,10 @@ anonymous events listed in [Apple frameworks › TelemetryDeck](05-apple-framewo
 go to TelemetryDeck. The time zone identifier is read locally to estimate the sun's
 position (see [UI](06-ui.md#the-sky)); no location permission is requested. The public
 policy is [docs/privacy.md](../privacy.md); update it whenever what's stored changes.
+
+## On the Apple Watch
+
+The Watch app keeps one value in its own App Group (`group.com.pedrorestrepo.nightlock` on the
+Watch, a separate container from the iPhone's): `watchState`, a JSON-encoded `WatchState` (see
+`Shared/WatchState.swift`). It's replaced on every update from the iPhone. The complications
+read it. Nothing else is stored on the Watch.

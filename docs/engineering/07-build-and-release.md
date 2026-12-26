@@ -48,11 +48,35 @@ SIMCTL_CHILD_NIGHTLOCK_DEMO=home SIMCTL_CHILD_NIGHTLOCK_TIME=23:50 xcrun simctl 
 `SIMCTL_CHILD_` passes the variable into the app's environment. Screenshot with
 `xcrun simctl io <UDID> screenshot out.png`. See [UI › Demo mode](06-ui.md#demo-mode).
 
+### Apple Watch simulator
+
+The Watch app has its own scheme. Needs the watchOS simulator runtime (one-time download:
+`xcodebuild -downloadPlatform watchOS`).
+
+```bash
+xcodebuild -project Nightlock.xcodeproj -scheme NightlockWatch -destination "id=<WATCH_UDID>" -derivedDataPath build/watch build
+```
+
+```bash
+xcrun simctl install <WATCH_UDID> build/watch/Build/Products/Debug-watchsimulator/NightlockWatch.app
+```
+
+```bash
+SIMCTL_CHILD_NIGHTLOCK_DEMO=locked xcrun simctl launch <WATCH_UDID> com.pedrorestrepo.nightlock.watchkitapp
+```
+
+Demo screens: `locked`, `home`, `morning` (fake `WatchState`, Debug builds only). Buttons can't
+reach an iPhone in the simulator.
+
 ## Running on a device
 
 Open the project in Xcode, pick the iPhone, Run. Signing is automatic for team
-`54M26SQ86D`. Each of the four bundle IDs needs the App Group, and the app/monitor/shield need
+`54M26SQ86D`. Each bundle ID (four on iPhone, two on the Watch) needs the App Group, and the app/monitor/shield need
 Family Controls; Xcode registers them on first run. Wi-Fi debugging works after one USB run.
+
+The Watch app is embedded in the iPhone app ("Embed Watch Content"), so installing the iPhone
+app also offers it to the paired Watch. If it doesn't appear, open the iPhone's Watch app ›
+General › scroll to Available Apps › Nightlock › Install.
 
 ## Verifying changes
 

@@ -3,6 +3,14 @@
 Newest first. One line per change with the why; link the decision when there is one.
 App Store versions are noted in brackets.
 
+## 2026-12-26
+
+- **Apple Watch app and complications** (D33): countdown, Extend, "Go to sleep now", morning
+  state; complications for every face size plus the Smart Stack. iPhone sends `WatchState` over
+  WatchConnectivity (`App/WatchSync.swift`); the Watch sends `WatchAction`s back. New lock
+  source "Apple Watch". `LockStatus` text helpers shared by both platforms' widgets.
+  8 tests (137).
+
 ## 2026-12-25
 
 - **Tomorrow** row on home (D32): change tomorrow's wake-up or skip its alarm, like iOS Clock.

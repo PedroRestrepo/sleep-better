@@ -64,6 +64,7 @@ targets:
       - target: NightlockMonitor
       - target: NightlockWidget
       - target: NightlockShield
+      - target: NightlockWatch
   NightlockMonitor:
     type: app-extension
     platform: iOS
@@ -135,6 +136,58 @@ targets:
       base:
         TARGETED_DEVICE_FAMILY: "1"
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).nightlock.shield
+  # Apple Watch app (D33). It can't use Screen Time, so it shows a snapshot the iPhone sends
+  # over WatchConnectivity and sends taps back (Shared/WatchState.swift). Embedded in the iPhone
+  # app; the Watch installs it from there.
+  NightlockWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [Watch, Shared/WatchState.swift, Shared/LockStatus.swift]
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Nightlock
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(BUNDLE_PREFIX).nightlock
+        AppGroupID: $(APP_GROUP)
+    entitlements:
+      path: Watch/NightlockWatch.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.pedrorestrepo.nightlock]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "4"
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).nightlock.watchkitapp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    dependencies:
+      - target: NightlockWatchWidget
+  # Watch face complications + Smart Stack card. Reads the Watch app's saved WatchState.
+  NightlockWatchWidget:
+    type: app-extension
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources: [WatchWidget, Shared/WatchState.swift, Shared/LockStatus.swift]
+    info:
+      path: WatchWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Nightlock
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        AppGroupID: $(APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: WatchWidget/NightlockWatchWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.pedrorestrepo.nightlock]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "4"
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).nightlock.watchkitapp.complications
   NightlockTests:
     type: bundle.unit-test
     platform: iOS

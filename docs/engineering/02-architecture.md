@@ -1,9 +1,10 @@
 # Architecture
 
-## Four processes, one shared brain
+## Four processes, one shared brain (plus the Watch)
 
 Screen Time blocking can't be done by an app alone: iOS only lets specific **extensions**
-react to schedules and draw block screens. So Nightlock is four binaries:
+react to schedules and draw block screens. So Nightlock is four iPhone binaries, plus two on
+the Apple Watch:
 
 | Target | Kind | Runs when | Job | Code |
 |--------|------|-----------|-----|------|
@@ -11,6 +12,9 @@ react to schedules and draw block screens. So Nightlock is four binaries:
 | `NightlockMonitor` | DeviceActivity monitor extension | iOS wakes it at the start/end of a scheduled interval | Apply shields at bedtime, remove them in the morning | `Monitor/`, `Shared/` |
 | `NightlockShield` | Shield configuration extension | Someone opens a blocked app | Return the text/icon/colours of the block screen | `ShieldConfig/`, `Shared/` |
 | `NightlockWidget` | Widget extension | iOS renders the Live Activity and widget timelines | Lock Screen + Dynamic Island + Apple Watch countdown; Lock Screen and Home Screen widgets (reads the App Group). Needs iOS 18 (D31) | `Widget/`, `LiveActivity/`, `Shared/` |
+
+| `NightlockWatch` | watchOS app (embedded in the iPhone app) | You open it on the Watch | Shows the lock, "Go to sleep now", Extend (D33) | `Watch/`, `Shared/WatchState.swift`, `Shared/LockStatus.swift` |
+| `NightlockWatchWidget` | watchOS widget extension | watchOS renders complications and the Smart Stack | Watch face complications, Smart Stack card | `WatchWidget/`, same two `Shared/` files |
 
 `Shared/` is compiled into the app **and** into the Monitor and Shield extensions (see
 `sources:` in `project.yml`). It's source sharing, not a library.
@@ -35,6 +39,40 @@ flowchart LR
   DA -- "intervalDidStart / End" --> Mon
   MS -- "blocked app opened" --> Shield
   App -- "ActivityKit start/end" --> Wid
+```
+
+### The Apple Watch side
+
+The Watch has no Screen Time and can't read the iPhone's App Group (that's a file on the
+iPhone). So it never touches `LockEngine`. Instead:
+
+1. `App/WatchSync.swift` (iPhone) builds a `WatchState` snapshot (lock end, morning gate, next
+   bedtime and when it ends, streak, "can lock") and sends it with WatchConnectivity's
+   *application context*. iOS keeps only the latest one and delivers it when it can. It's sent
+   from `AppModel.syncLockState()`/`loadStreak()`, so after every refresh; unchanged state isn't
+   re-sent. With a complication on the face it also uses `transferCurrentComplicationUserInfo`,
+   which wakes the Watch to redraw (about 50 a day allowed).
+2. `Watch/WatchStore.swift` (Watch) keeps it in memory for the screen and saves it in the
+   Watch's own App Group for the complications.
+3. Buttons on the Watch send a `WatchAction` (`lock` or `extend(minutes:)`) with `sendMessage`.
+   iOS wakes the iPhone app in the background; `WatchSync.run` locks or extends through
+   `LockEngine`, and the reply carries the new state.
+
+The nightly bedtime lock starts in the Monitor extension, when the iPhone app isn't running,
+so nothing is sent then. `WatchState.status(at:)` predicts it instead: a scheduled bedtime that
+has come is shown as a lock until that night's wake-up.
+
+```mermaid
+flowchart LR
+  subgraph iPhone
+    Eng["LockEngine"] --> Sync["WatchSync"]
+  end
+  subgraph Watch
+    Store["WatchStore"] --> Screen["WatchHome"]
+    Store --> AG2[("Watch App Group")] --> Comp["Complications"]
+  end
+  Sync -- "WatchState (application context)" --> Store
+  Screen -- "WatchAction (sendMessage)" --> Sync
 ```
 
 ## LockEngine: stateless façade over shared state

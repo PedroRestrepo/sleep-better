@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         BedtimeReminder.registerCategory()
+        WatchSync.shared.start()
         return true
     }
 

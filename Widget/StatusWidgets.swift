@@ -36,29 +36,11 @@ struct StatusEntry: TimelineEntry {
         }
     }
 
-    /// "Locked until 7:00 AM", "Lock by 10:45 PM", "Locks at 11:00 PM", "Scan your tag".
-    var headline: String {
-        switch state {
-        case .locked(let until): return "Locked until \(Self.time(until))"
-        case .morning: return "Scan your tag"
-        case .lockBy(let at): return "Lock by \(Self.time(at))"
-        case .schedule(let at): return "Locks at \(Self.time(at))"
-        }
-    }
+    var headline: String { state.headline }
+    var shortTime: String { state.shortTime }
+    var streakText: String { streakLine(streak) }
 
-    /// Just the time, for the small round Lock Screen widget.
-    var shortTime: String {
-        switch state {
-        case .locked(let d), .lockBy(let d), .schedule(let d): return Self.time(d, short: true)
-        case .morning: return "Up"
-        }
-    }
-
-    var streakText: String { streak == 0 ? "No streak yet" : "\(streak) night\(streak == 1 ? "" : "s") in a row" }
-
-    static func time(_ date: Date, short: Bool = false) -> String {
-        short ? date.formatted(.dateTime.hour().minute()) : date.formatted(date: .omitted, time: .shortened)
-    }
+    static func time(_ date: Date, short: Bool = false) -> String { LockStatus.time(date, short: short) }
 }
 
 /// Entries every 15 minutes for the next 6 hours, then WidgetKit asks again. The app and the

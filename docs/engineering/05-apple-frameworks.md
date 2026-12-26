@@ -145,6 +145,31 @@ and a widget configuration can't switch on the OS version (`WidgetBundleBuilder`
 `if #available` either), so the widget extension targets iOS 18 (D31). It can't be checked in
 the simulator without a paired Watch, so verify it on the real Watch.
 
+## WatchConnectivity: the Apple Watch app
+
+The Watch app and its complications get everything from the iPhone over WatchConnectivity
+(D33); see [Architecture › The Apple Watch side](02-architecture.md#the-apple-watch-side). Three
+channels are used:
+
+- `updateApplicationContext`: latest-state-wins dictionary, iPhone → Watch. Used for `WatchState`.
+- `transferCurrentComplicationUserInfo`: the same data, but it wakes the Watch app so the
+  complication redraws (a daily budget, so only on real changes).
+- `sendMessage(_:replyHandler:)`: Watch → iPhone for the buttons. Needs the iPhone in reach; iOS
+  launches the iPhone app in the background to answer. That's why `WatchSync.start()` runs in
+  `AppDelegate`'s launch, before any screen exists.
+
+Delegate callbacks arrive on a background queue, so (as with notifications) they're
+`nonisolated`, copy plain values (`Data`, `String`) out of the dictionaries, and hop to the main
+actor with `Task { @MainActor in ... }`.
+
+On the Watch, a SwiftUI `.backgroundTask(.watchConnectivity)` scene modifier handles the
+background wake-up: it waits until pending data is delivered, then the complications reload.
+
+Complications are a watchOS WidgetKit extension (`WatchWidget/`) with the accessory families:
+circular, rectangular, inline and corner. Each timeline entry has a `TimelineEntryRelevance`
+score (high while locked and in the hour before bedtime), which is how the Smart Stack decides
+to bring the card up.
+
 ## WidgetKit: Lock Screen and Home Screen widgets
 
 Timeline-based widgets in the existing `NightlockWidget` extension; see

@@ -804,6 +804,7 @@ struct LockRecord: Codable, Identifiable, Equatable {
         case focus  // a Focus with the Nightlock filter
         case shortcut  // Shortcuts or Siri
         case notification  // "Go to sleep now" on the bedtime notification (iPhone or Watch)
+        case watch  // the Nightlock app on Apple Watch
         case unknown  // started before history was kept
     }
 

@@ -243,3 +243,15 @@ moving the alarm into a separate "alarm" concept.
 drives the lock's end, the morning gate and the alarm. Bedtime overrides would need a second
 Screen Time schedule each night. Lock and alarm share one wake-up time on purpose, so they can't
 disagree. The skipped alarm comes back on its own the next morning.
+
+### D33. Apple Watch app talks to the iPhone; the iPhone does all the locking
+*Context:* the owner wants real Watch support (people sleep with it on). Screen Time doesn't
+exist on watchOS, and the Watch can't read the iPhone's App Group.
+*Considered:* complications only (no app); a Watch app that reads iCloud key-value storage; a
+Watch app over WatchConnectivity.
+*Why:* WatchConnectivity is direct, works offline, and lets the iPhone wake in the background to
+run a lock or extend, so the Watch can act, not just display. iCloud would add a sync delay, an
+account dependency, and still couldn't lock. The Watch gets a small `WatchState` snapshot and
+predicts the nightly bedtime lock itself, because the Monitor extension that starts it can't
+message the Watch. No early unlock on the Watch: unlocking stays on the iPhone (North Star, D29).
+Watch targets need watchOS 10, so we can still test on the older simulator runtime.

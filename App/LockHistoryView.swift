@@ -161,6 +161,7 @@ extension LockRecord.Source {
         case .focus: return "Focus"
         case .shortcut: return "Shortcut"
         case .notification: return "Notification"
+        case .watch: return "Apple Watch"
         case .unknown: return "Lock"
         }
     }
@@ -173,6 +174,7 @@ extension LockRecord.Source {
         case .focus: return "moon.zzz.fill"
         case .shortcut: return "square.2.layers.3d"
         case .notification: return "bell.fill"
+        case .watch: return "applewatch"
         case .unknown: return "lock.fill"
         }
     }

@@ -166,6 +166,7 @@ final class AppModel: ObservableObject {
         bestStreak = engine.bestStreak
         week = engine.lastSevenNights
         history = engine.history
+        WatchSync.shared.push()
     }
 
     // MARK: History
@@ -268,6 +269,7 @@ final class AppModel: ObservableObject {
         lockedUntil = engine.isLocked ? engine.lockedUntil : nil
         gateOpensAt = engine.isLocked ? engine.gateOpensAt : nil
         WidgetCenter.shared.reloadAllTimelines()  // the widgets read the same state
+        WatchSync.shared.push()  // and so does the Apple Watch, from its own copy
         scheduleNextRefresh()
     }
 

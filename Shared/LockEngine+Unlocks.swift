@@ -49,3 +49,15 @@ extension LockEngine {
         return [gateOpensAt, until].compactMap { $0 }.filter { $0 > now }.min()
     }
 }
+
+// The widgets' one-line state. Lives here, not in LockStatus.swift, because that file is also
+// built into the Watch app, which has no LockEngine (no Screen Time on watchOS).
+extension LockEngine {
+    /// The status at the engine's current time (`clock()`).
+    var status: LockStatus {
+        if awaitingMorningScan { return .morning }
+        if isLocked, let end = countdownEnd { return .locked(until: end) }
+        let next = sleepSchedule.nextBedtime(after: clock())
+        return bedtimeEnabled ? .schedule(next) : .lockBy(next)
+    }
+}
