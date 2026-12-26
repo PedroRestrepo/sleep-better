@@ -16,7 +16,7 @@ To work, Nightlock keeps a few settings on your iPhone, in storage only Nightloc
 
 - **The apps, categories and websites you choose to block.** These come from Apple's Screen Time picker as
   opaque tokens. Nightlock cannot see which apps they are, and can't read your app usage.
-- **Your lock settings:** wake-up time (and weekend wake-up time, if you set one), lock length, bedtime schedule, Strict/Flexible mode, and the
+- **Your lock settings:** wake-up time (and weekend wake-up time, or a one-off change for tomorrow, if you set one), lock length, bedtime schedule, Strict/Flexible mode, and the
   "can't delete apps while locked" option.
 - **The ID of the NFC tag you pair** (a short hardware serial number), so only that tag can unlock early.
   Nightlock doesn't write anything to your tag.

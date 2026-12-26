@@ -6,6 +6,9 @@ Everything Nightlock persists lives on the phone in the **App Group `UserDefault
 `group.com.pedrorestrepo.nightlock`, a plist file in the shared App Group container that
 the app and its extensions can all read and write. `LockEngine` opens it here:
 
+One-night change ("Tomorrow"): `oneNightEvening` (Date), `oneNightWake` (minutes, or none) and
+`oneNightSkipAlarm` (Bool). It only affects that evening's night and is ignored afterwards.
+
 ```swift
 private let defaults: UserDefaults = {
     let group = Bundle.main.object(forInfoDictionaryKey: "AppGroupID") as? String ?? ""
