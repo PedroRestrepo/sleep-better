@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-26
 
+- **TestFlight build 5** uploaded (tag `v1.1-build5`): everything since build 4, plus the first
+  Watch app. Installs on the Watch from TestFlight, no developer registration needed.
 - **Apple Watch app and complications** (D33): countdown, Extend, "Go to sleep now", morning
   state; complications for every face size plus the Smart Stack. iPhone sends `WatchState` over
   WatchConnectivity (`App/WatchSync.swift`); the Watch sends `WatchAction`s back. New lock
