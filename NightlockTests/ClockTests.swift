@@ -131,3 +131,29 @@ struct ClockTests {
         #expect(week.first(where: { $0.id == "2026-12-21" })?.done == true)
     }
 }
+
+/// When the open app should re-check the lock by itself.
+@Suite("Next state change")
+struct NextStateChangeTests {
+    @Test func unlockedHasNone() {
+        let clock = TestClock(date(2026, 12, 25, 22))
+        #expect(makeEngine(clock: clock).nextStateChange == nil)
+    }
+
+    @Test func plainLockChangesWhenItEnds() {
+        let clock = TestClock(date(2026, 12, 25, 22))
+        let e = makeEngine(clock: clock)
+        e.lockedUntil = date(2026, 12, 25, 22, 34)
+        #expect(e.nextStateChange == date(2026, 12, 25, 22, 34))
+    }
+
+    @Test func gatedLockChangesAtTheGateThenAtTheEnd() {
+        let clock = TestClock(date(2026, 12, 25, 23))
+        let e = makeEngine(clock: clock)
+        e.gateOpensAt = date(2026, 12, 26, 7)
+        e.lockedUntil = date(2026, 12, 26, 9)
+        #expect(e.nextStateChange == date(2026, 12, 26, 7))
+        clock.now = date(2026, 12, 26, 7, 30)
+        #expect(e.nextStateChange == date(2026, 12, 26, 9))
+    }
+}

@@ -98,6 +98,12 @@ night is a weekday night. It answers `nextWake(after:)` (lock end, "Until 9:00 A
 | Toggle Lock shortcut | `unlock(via: .shortcut)` | no | `shortcut` |
 | Emergency, Strict mode with a tag, no tag at hand (3 a month) | `emergencyUnlock()` | no | `emergency` |
 
+**With the app open**, nothing else re-checks the lock when its time comes: the Monitor ends it
+in the background, but the screen doesn't know about it. `LockEngine.nextStateChange` is the
+next moment the screen should change by itself, either the morning gate opening or the lock
+ending. `AppModel.scheduleNextRefresh()` sleeps until then and calls `refresh()`, which runs
+`reconcile()`. Before this, the locked screen stayed at 0:00 until the app was reopened.
+
 `scheduledUnlock()` ignores an end event if `lockedUntil` is still more than a minute away:
 that happens when you re-lock with a later time and the old schedule's end still fires.
 

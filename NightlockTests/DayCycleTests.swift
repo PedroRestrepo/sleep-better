@@ -43,3 +43,29 @@ struct MoonPhaseTests {
         #expect(moon.illumination > 0.97)
     }
 }
+
+/// "Lupita's napping" vs "asleep" on the locked screen.
+@Suite("Nap or night")
+struct NapTests {
+    private func cycle(_ hour: Int, _ minute: Int = 0, bedtime: Int = 0) -> (DayCycle, Date) {
+        let now = date(2026, 12, 25, hour, minute)
+        return (DayCycle(now: now, wake: 8 * 60, bedtime: bedtime, windDown: 60), now)
+    }
+
+    @Test func tenPMBeforeAMidnightBedtimeIsNight() {
+        // The bug: still "day" phase (wind-down starts at 23:00), so it said "napping".
+        let (c, now) = cycle(22, 4)
+        #expect(c.isDaytime)
+        #expect(!c.isNap(at: now))
+    }
+
+    @Test func afternoonIsANap() {
+        let (c, now) = cycle(14)
+        #expect(c.isNap(at: now))
+    }
+
+    @Test func lateNightIsNotANap() {
+        let (c, now) = cycle(23, 30, bedtime: 23 * 60)
+        #expect(!c.isNap(at: now))
+    }
+}

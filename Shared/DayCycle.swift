@@ -181,3 +181,11 @@ struct Sky {
         return horizontal(rightAscension(l, b), declination(l, b), d, lat, lng, refraction: true)
     }
 }
+
+extension DayCycle {
+    /// Whether a lock now is a daytime nap. Evenings are never naps, even before wind-down
+    /// (a 10 PM lock with a midnight bedtime is still night), so it's "day" phase before 6 PM.
+    func isNap(at date: Date, calendar: Calendar = .current) -> Bool {
+        isDaytime && calendar.component(.hour, from: date) < 18
+    }
+}

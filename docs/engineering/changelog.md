@@ -3,6 +3,14 @@
 Newest first. One line per change with the why; link the decision when there is one.
 App Store versions are noted in brackets.
 
+## 2026-12-25
+
+- Fix: with the app open, the locked screen stayed at 0:00 when the timer ended. The app now
+  refreshes itself at the next change (`nextStateChange`, 3 tests).
+- Fix: a 10 PM lock said "Lupita's napping". Only "day" phase before 6 PM counts as a nap
+  (`DayCycle.isNap`, 3 tests). AppModel's alarm and emergency methods moved to an extension
+  (lint: the class body was over 500 lines).
+
 ## 2026-12-23
 
 - **Emergency unlock** (D28): Strict mode with a paired tag shows "Can't reach your tag?" on the

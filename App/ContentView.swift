@@ -110,7 +110,7 @@ struct ContentView: View {
 
     private var lockedView: some View {
         // A daytime lock is a nap: no "get some sleep", and it can't count as a night.
-        let napping = model.dayCycle.isDaytime
+        let napping = model.dayCycle.isNap(at: model.now)
         return VStack(spacing: 24) {
             Spacer()
             ZStack {

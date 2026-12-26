@@ -261,6 +261,22 @@ final class AppModel: ObservableObject {
         lockedUntil = engine.isLocked ? engine.lockedUntil : nil
         gateOpensAt = engine.isLocked ? engine.gateOpensAt : nil
         WidgetCenter.shared.reloadAllTimelines()  // the widgets read the same state
+        scheduleNextRefresh()
+    }
+
+    private var nextRefresh: Task<Void, Never>?
+
+    /// While the app is open, nothing else re-checks the lock when its time comes (the
+    /// Monitor ends it in the background, but the screen doesn't know). So wake up at the
+    /// next change (morning gate or end) and refresh.
+    private func scheduleNextRefresh() {
+        nextRefresh?.cancel()
+        guard let when = engine.nextStateChange else { return }
+        nextRefresh = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(0, when.timeIntervalSinceNow) + 1))
+            guard !Task.isCancelled else { return }
+            self?.refresh()
+        }
     }
 
     /// Morning and the lock is waiting for the tag.
@@ -285,26 +301,6 @@ final class AppModel: ObservableObject {
         BedtimeReminder.setEnabled(on)
         rescheduleReminders()
         reportSettingsChanges()
-    }
-
-    func setWakeAlarm(_ on: Bool) async {
-        if on, !(await WakeAlarm.requestPermission()) {
-            wakeAlarm = false
-            message = "Alarms are off for Nightlock. Turn them on in Settings › Apps › Nightlock."
-            return
-        }
-        wakeAlarm = on
-        WakeAlarm.setEnabled(on)
-        rescheduleAlarm()
-        reportSettingsChanges()
-    }
-
-    /// Moves the alarm when wake-up times change (no-op if nothing changed).
-    func rescheduleAlarm() {
-        if demoScreen != nil { return }
-        let enabled = wakeAlarm
-        let schedule = schedule
-        Task { await WakeAlarm.reschedule(enabled: enabled, schedule: schedule) }
     }
 
     func setBedtimeReminderLead(_ minutes: Int) {
@@ -597,6 +593,35 @@ final class AppModel: ObservableObject {
         } catch { show(error) }
     }
 
+    private func show(_ error: Error) {
+        if case NFCScanner.ScanError.cancelled = error { return }
+        message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+    }
+}
+
+// MARK: - Wake-up alarm and emergency unlock
+
+extension AppModel {
+    func setWakeAlarm(_ on: Bool) async {
+        if on, !(await WakeAlarm.requestPermission()) {
+            wakeAlarm = false
+            message = "Alarms are off for Nightlock. Turn them on in Settings › Apps › Nightlock."
+            return
+        }
+        wakeAlarm = on
+        WakeAlarm.setEnabled(on)
+        rescheduleAlarm()
+        reportSettingsChanges()
+    }
+
+    /// Moves the alarm when wake-up times change (no-op if nothing changed).
+    func rescheduleAlarm() {
+        if demoScreen != nil { return }
+        let enabled = wakeAlarm
+        let schedule = schedule
+        Task { await WakeAlarm.reschedule(enabled: enabled, schedule: schedule) }
+    }
+
     /// Strict mode, tag out of reach. See LockEngine.emergencyUnlock.
     var offersEmergencyUnlock: Bool { engine.offersEmergencyUnlock }
     var emergencyUnlocksLeft: Int { engine.emergencyUnlocksLeft }
@@ -607,10 +632,5 @@ final class AppModel: ObservableObject {
         let left = engine.emergencyUnlocksLeft
         message = "Unlocked. \(left) emergency unlock\(left == 1 ? "" : "s") left this month."
         refresh()
-    }
-
-    private func show(_ error: Error) {
-        if case NFCScanner.ScanError.cancelled = error { return }
-        message = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
     }
 }

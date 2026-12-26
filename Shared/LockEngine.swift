@@ -608,6 +608,14 @@ final class LockEngine: @unchecked Sendable {
     }
 
     /// Safety net for when the app comes to the foreground.
+    /// The next moment the screen should change by itself: the morning gate opening, or the
+    /// lock ending. nil when unlocked or both are past.
+    var nextStateChange: Date? {
+        guard let until = lockedUntil else { return nil }
+        let now = clock()
+        return [gateOpensAt, until].compactMap { $0 }.filter { $0 > now }.min()
+    }
+
     func reconcile() {
         if isLocked {
             applyShields()
