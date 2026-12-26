@@ -65,7 +65,7 @@ Three frameworks, all needing the **Family Controls** entitlement:
   Widget extension (renders it). `ContentState` is just `unlockAt`.
 - Started on lock, ended on unlock; `LiveActivityController.sync` fixes drift on app open.
 - `staleDate = unlockAt`: when the morning comes and the app hasn't run, the system marks
-  it stale and the widget switches to "Lupita's up! ☀️" on its own. Activities can't be
+  it stale and the widget switches to "Lupita's up" on its own. Activities can't be
   updated by the Monitor extension without push, so stale-date is the trick.
 - Live Activities expire after ~8 hours active (+ up to 4 h on the Lock Screen), which
   roughly matches a night.

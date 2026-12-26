@@ -116,7 +116,7 @@ private struct LockRow: View {
         if record.isRunning {
             tag("Now", color: .accentColor)
         } else if record.countedNight {
-            tag("🔥 Night", color: .orange)
+            tag("Night", color: .orange)
         } else if record.endedEarly {
             tag("Early", color: .secondary)
         } else {

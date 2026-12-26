@@ -10,7 +10,7 @@ final class NightlockMonitor: DeviceActivityMonitor {
         if activity == .nightlock {
             if LockEngine.shared.isLocked { LockEngine.shared.applyShields() }
         } else if activity.isBedtime {
-            LockEngine.shared.bedtimeStarted()  // nightly auto-lock 🌙 (any night's activity)
+            LockEngine.shared.bedtimeStarted()  // nightly auto-lock (any night's activity)
         } else if activity.isWindDown {
             LockEngine.shared.windDownStarted()  // first apps go to sleep
         }
@@ -20,7 +20,7 @@ final class NightlockMonitor: DeviceActivityMonitor {
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
         if activity == .nightlock || activity.isBedtime {
-            LockEngine.shared.scheduledUnlock()  // good morning ☀️
+            LockEngine.shared.scheduledUnlock()  // good morning
         } else if activity.isWindDown {
             LockEngine.shared.windDownEnded()
         }

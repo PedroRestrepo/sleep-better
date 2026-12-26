@@ -86,7 +86,7 @@ enum WakeAlarm {
             guard !entries.isEmpty, manager.authorizationState == .authorized else { return }
 
             let attributes = AlarmAttributes<WakeAlarmMetadata>(
-                presentation: AlarmPresentation(alert: .init(title: "Good morning! Lupita's up ☀️")),
+                presentation: AlarmPresentation(alert: .init(title: "Good morning. Lupita's up.")),
                 tintColor: Color(red: 0.55, green: 0.53, blue: 1.0))
             for entry in entries {
                 let time = Alarm.Schedule.Relative.Time(hour: entry.hour, minute: entry.minute)

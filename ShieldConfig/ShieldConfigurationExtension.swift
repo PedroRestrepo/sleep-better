@@ -33,7 +33,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         var button = "Good night"
         var subtitle = "You should be too.\n\(what) is off for the night."
         if engine.awaitingMorningScan {
-            title = "Lupita's up! ☀️"
+            title = "Lupita's up"
             icon = "LupitaMorning"
             button = "OK"
             subtitle = "Get out of bed and scan your Nightlock tag to start the day."
@@ -54,7 +54,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         }
         let streak = LockEngine.shared.currentStreak
         if streak > 0, title != "Lupita's napping" {
-            subtitle += "\n🔥 Don't break your \(streak)-night streak."
+            subtitle += "\nKeep your \(streak)-night streak going."
         }
 
         // Apple's block screen only takes a colour, one image, text and buttons (no custom

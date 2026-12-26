@@ -23,13 +23,13 @@ struct ContentView: View {
         case .morning:
             let s = model.streak
             return (
-                "Good morning! Lupita's up ☀️",
-                s > 0 ? "Apps are unlocked. 🔥 \(s) night\(s == 1 ? "" : "s") in a row!" : "Your apps are unlocked.",
+                "Good morning",
+                s > 0 ? "Apps are unlocked. \(s) night\(s == 1 ? "" : "s") in a row." : "Your apps are unlocked.",
                 "LupitaMorning"
             )
         case .day: return ("Lupita's wide awake", plan, "LupitaAwake")
-        case .windDown: return ("Almost bedtime 🌙", plan, "LupitaSleepy")
-        case .night: return ("Past bedtime 🌙", plan, "LupitaAsleep")
+        case .windDown: return ("Almost bedtime", plan, "LupitaSleepy")
+        case .night: return ("Past bedtime", plan, "LupitaAsleep")
         }
     }
 
@@ -138,6 +138,7 @@ struct ContentView: View {
                         ProgressPage().environmentObject(model)
                     } label: {
                         HStack(spacing: 4) {
+                            Image(systemName: "flame.fill")
                             Text(lockedStreakText)
                             Image(systemName: "chevron.right").font(.caption.weight(.bold))
                         }
@@ -176,9 +177,9 @@ struct ContentView: View {
     private var lockedStreakText: String {
         if model.lockCountsAsNight {
             return model.streak > 0
-                ? "🔥 Make it \(model.streak + 1) nights in a row" : "🔥 Finish tonight to start a streak"
+                ? "Make it \(model.streak + 1) nights in a row" : "Finish tonight to start a streak"
         }
-        return model.streak > 0 ? "🔥 \(model.streak) night\(model.streak == 1 ? "" : "s") in a row" : "🔥 Your progress"
+        return model.streak > 0 ? "\(model.streak) night\(model.streak == 1 ? "" : "s") in a row" : "Your progress"
     }
 
     // MARK: Morning gate
@@ -189,7 +190,7 @@ struct ContentView: View {
             Image("LupitaMorning")
                 .resizable().scaledToFit()
                 .frame(maxWidth: 260)
-            Text("Good morning! ☀️").font(.largeTitle.bold())
+            Text("Good morning").font(.largeTitle.bold())
             Text("Lupita's up. Get out of bed and scan your tag to start the day.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
@@ -214,8 +215,8 @@ struct ContentView: View {
             }
             Text(
                 model.morningHoldUnlock
-                    ? "🔥 Scanning or holding finishes the night and keeps your streak"
-                    : "🔥 Scanning finishes the night and keeps your streak"
+                    ? "Scanning or holding finishes the night and keeps your streak."
+                    : "Scanning finishes the night and keeps your streak."
             )
             .font(.footnote).foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
@@ -239,13 +240,13 @@ struct ContentView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered).controlSize(.large))
-                Text("🔒 Strict mode · unlocking early ends your streak")
+                Text("Strict mode. Unlocking early ends your streak.")
                     .font(.footnote).foregroundStyle(.secondary)
                     .opacity(detailsOpacity)
                 EmergencyUnlockLink().opacity(detailsOpacity)
             }
         case .strict:
-            Text("🔒 Strict mode: no tag paired, so apps unlock at the scheduled time.")
+            Text("Strict mode. No tag paired, so apps unlock at the scheduled time.")
                 .font(.footnote).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }

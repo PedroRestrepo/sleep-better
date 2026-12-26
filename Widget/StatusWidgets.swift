@@ -50,11 +50,11 @@ struct StatusEntry: TimelineEntry {
     var shortTime: String {
         switch state {
         case .locked(let d), .lockBy(let d), .schedule(let d): return Self.time(d, short: true)
-        case .morning: return "☀️"
+        case .morning: return "Up"
         }
     }
 
-    var streakText: String { streak == 0 ? "No streak yet" : "🔥 \(streak) night\(streak == 1 ? "" : "s")" }
+    var streakText: String { streak == 0 ? "No streak yet" : "\(streak) night\(streak == 1 ? "" : "s") in a row" }
 
     static func time(_ date: Date, short: Bool = false) -> String {
         short ? date.formatted(.dateTime.hour().minute()) : date.formatted(date: .omitted, time: .shortened)

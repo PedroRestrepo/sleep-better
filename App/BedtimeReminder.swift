@@ -46,7 +46,7 @@ enum BedtimeReminder {
             scheduled
             ? "Your apps lock at \(time). Time to wind down."
             : "Lock by \(time) for \(sleepGoal) of sleep."
-        return ("Lupita's getting sleepy 🌙", body)
+        return ("Lupita's getting sleepy", body)
     }
 
     /// Asks for permission to show notifications. Returns whether it was granted.

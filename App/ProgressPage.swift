@@ -52,7 +52,7 @@ struct StreakRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text("🔥")
+            Image(systemName: "flame.fill").foregroundStyle(.orange)
             Text(streak == 0 ? "Start a streak tonight" : "\(streak) night\(streak == 1 ? "" : "s") in a row")
                 .font(.subheadline.weight(.semibold))
             Spacer(minLength: 8)
@@ -98,7 +98,7 @@ struct StreakCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("🔥").font(.title)
+                Image(systemName: "flame.fill").font(.title).foregroundStyle(.orange)
                 Text("\(streak)")
                     .font(.system(size: 44, weight: .bold, design: .rounded))
                     .contentTransition(.numericText())

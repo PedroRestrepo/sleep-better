@@ -67,7 +67,7 @@ private struct LockScreenView: View {
                 .frame(width: 64, height: 64)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(context.isStale ? "Lupita's up! ☀️" : "Lupita's guarding your phone")
+                    Text(context.isStale ? "Lupita's up" : "Lupita's guarding your phone")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(context.isStale ? .yellow : lavender)
                         .lineLimit(1)

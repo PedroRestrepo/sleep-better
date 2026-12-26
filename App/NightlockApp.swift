@@ -558,7 +558,7 @@ final class AppModel: ObservableObject {
     func unlockByHolding() {
         if engine.awaitingMorningScan {
             if engine.finishMorningByHolding() {
-                message = "Good morning ☀️"
+                message = "Good morning."
                 Analytics.shared.send(.morningFinished, ["via": "hold"])
             }
             refresh()
@@ -584,7 +584,7 @@ final class AppModel: ObservableObject {
             if engine.awaitingMorningScan {
                 engine.finishNight(.morningScan)
                 Analytics.shared.send(.morningFinished, ["via": "tag"])
-                message = "Good morning ☀️ Lupita's proud of you."
+                message = "Good morning. Lupita's proud of you."
             } else {
                 engine.unlock(via: .tag)
                 Analytics.shared.send(.unlockedEarly, ["via": "tag"])

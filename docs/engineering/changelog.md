@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-25
 
+- Tone: removed emoji from all app text (about 30: home, locked and morning screens, messages,
+  notifications, shield, Shortcuts, widgets, alarm). Streaks use a flame SF Symbol instead.
 - Fix: with the app open, the locked screen stayed at 0:00 when the timer ended. The app now
   refreshes itself at the next change (`nextStateChange`, 3 tests).
 - Fix: a 10 PM lock said "Lupita's napping". Only "day" phase before 6 PM counts as a nap
