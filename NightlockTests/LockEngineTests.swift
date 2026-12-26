@@ -144,3 +144,16 @@ struct SleepAnalysisTests {
         #expect(merged[0].end == t.addingTimeInterval(5 * 3600))
     }
 }
+
+/// Locks started from the bedtime notification's "Go to sleep now" button.
+@Suite("Notification source")
+struct NotificationSourceTests {
+    @Test func survivesSavingHistory() throws {
+        let (engine, _) = makeEngine()
+        let record = LockRecord(start: Date(), plannedEnd: Date().addingTimeInterval(3600), source: .notification)
+        engine.history = [record]
+        #expect(engine.history.first?.source == .notification)
+        let data = try JSONEncoder().encode(record)
+        #expect(String(data: data, encoding: .utf8)?.contains("\"notification\"") == true)
+    }
+}

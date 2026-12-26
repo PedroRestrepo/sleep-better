@@ -215,3 +215,12 @@ possible (Flexible: hold; Strict: tag, emergency) but is small and grey. The shi
 button stays "Good night", which closes the blocked app.
 *Considered:* keeping unlock as the big button (it invited unlocking); hiding unlock behind a
 menu (too hidden for Flexible users, who chose an easy way out).
+
+### D30. "Go to sleep now" on the notification locks without a tag scan
+*Context:* the bedtime notification had only Dismiss, which is all the Watch showed. The owner
+wanted real options.
+*Considered:* opening the app to scan the tag (the button can't run NFC, and it doesn't work
+from the Watch); locking without a scan.
+*Why:* locking is the safe direction, so making it easier serves the North Star (D29). Strict
+mode still needs a paired tag to lock manually, and unlocking still needs the tag. The snooze is
+one extra notification, not a schedule change.

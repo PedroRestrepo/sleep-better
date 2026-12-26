@@ -15,6 +15,7 @@
 		14259A469FB577379F472927 /* CheckInTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4611358FFD4695DA9AC991CA /* CheckInTests.swift */; };
 		14ACC923D7B2BC5B8F71A295 /* DayCycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58A62FB86B484B09A4C36EAB /* DayCycleTests.swift */; };
 		1662C70F2504E18B938D4593 /* NightlockMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9B5067C15EDCFFFEBBD1B33 /* NightlockMonitor.swift */; };
+		18797D368582D2FFFF8C52C8 /* NotificationActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 762A403CE623284E29554B90 /* NotificationActions.swift */; };
 		1B0572632BC5AE82F503233F /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */; };
 		1B2AEBCBA6F22CA91B035391 /* AnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF7C714AEAAD1E6E2CECF0F /* AnalyticsTests.swift */; };
 		1BCDC9BB47357553E6CEF52A /* LockStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A93FE906E63CEBA49442F8FE /* LockStatusTests.swift */; };
@@ -149,6 +150,7 @@
 		5FF7C714AEAAD1E6E2CECF0F /* AnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTests.swift; sourceTree = "<group>"; };
 		64307309F39175D650CB19DF /* LockEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockEngineTests.swift; sourceTree = "<group>"; };
 		712194EEFE01656449519721 /* MoonDrawingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonDrawingTests.swift; sourceTree = "<group>"; };
+		762A403CE623284E29554B90 /* NotificationActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationActions.swift; sourceTree = "<group>"; };
 		77DA92D1A298D1BFB8E5F01B /* Nightlock.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Nightlock.entitlements; sourceTree = "<group>"; };
 		78241B0CA5F7EBF335A2E536 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
 		7D7684970469A7BBB8C39A36 /* NightlockShield.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -243,6 +245,7 @@
 				9E04DE5B63881D26CD85D14B /* NFCScanner.swift */,
 				77DA92D1A298D1BFB8E5F01B /* Nightlock.entitlements */,
 				2282039867B4AD9DC78383D8 /* NightlockApp.swift */,
+				762A403CE623284E29554B90 /* NotificationActions.swift */,
 				04B22ADB290848D7347BAA21 /* ProgressPage.swift */,
 				5EFAAB42B29ADA3C2329F40D /* SettingsView.swift */,
 				B0DA504B337A57FDFB2811E6 /* SkyView.swift */,
@@ -532,6 +535,7 @@
 				00E85E7E51F9855040D8F520 /* NFCScanner.swift in Sources */,
 				96E733929ECEF12D04340C99 /* NightlockActivityAttributes.swift in Sources */,
 				E6B67AC6C0454128ABEB8CC7 /* NightlockApp.swift in Sources */,
+				18797D368582D2FFFF8C52C8 /* NotificationActions.swift in Sources */,
 				DA1441991C46C23F15F151A4 /* ProgressPage.swift in Sources */,
 				F946BCA806A25A4D54402556 /* SettingsView.swift in Sources */,
 				FBE16E6163C2C407150FD60B /* SkyView.swift in Sources */,

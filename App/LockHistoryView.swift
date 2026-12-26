@@ -160,6 +160,7 @@ extension LockRecord.Source {
         case .bedtime: return "Bedtime"
         case .focus: return "Focus"
         case .shortcut: return "Shortcut"
+        case .notification: return "Notification"
         case .unknown: return "Lock"
         }
     }
@@ -171,6 +172,7 @@ extension LockRecord.Source {
         case .bedtime: return "moon.fill"
         case .focus: return "moon.zzz.fill"
         case .shortcut: return "square.2.layers.3d"
+        case .notification: return "bell.fill"
         case .unknown: return "lock.fill"
         }
     }

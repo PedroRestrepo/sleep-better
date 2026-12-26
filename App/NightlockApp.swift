@@ -4,6 +4,7 @@ import FamilyControls
 
 @main
 struct NightlockApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var model = AppModel()
     @Environment(\.scenePhase) private var scenePhase
 
@@ -12,6 +13,9 @@ struct NightlockApp: App {
             ContentView()
                 .environmentObject(model)
                 .preferredColorScheme(.dark)
+                .onReceive(NotificationCenter.default.publisher(for: .nightlockLockChanged)) { _ in
+                    model.refresh()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { model.refresh() }

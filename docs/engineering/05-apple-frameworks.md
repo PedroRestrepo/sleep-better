@@ -118,6 +118,22 @@ Local notifications only (scheduled on the phone, no push server, no extra entit
 `UNCalendarNotificationTrigger` fires each one at a date. Details in
 [UI › Bedtime reminder](06-ui.md#bedtime-reminder).
 
+
+### Buttons on the reminder (iPhone and Apple Watch)
+
+The reminder has the category `bedtime`, with two actions (`BedtimeReminder.registerCategory()`):
+- **Go to sleep now** locks right away (`LockRecord.Source.notification`, D30).
+- **Remind me in 15 min** schedules the same notification once more, 15 minutes later
+  (`bedtime-snooze`).
+The Watch shows a notification's actions as buttons under it, so they work from the wrist with
+no Watch app. A tap launches the iPhone app **in the background**, which is why the handler lives
+in `App/NotificationActions.swift`. There, `AppDelegate` is hooked into SwiftUI with
+`@UIApplicationDelegateAdaptor`. It becomes the `UNUserNotificationCenterDelegate` at launch,
+before any screen exists. After locking it posts `.nightlockLockChanged`, so an open app
+refreshes. If the lock fails (Strict mode without a tag), it shows a "Couldn't lock"
+notification. The delegate methods use the completion-handler form, because the async form
+can't hand iOS's notification objects to the main actor under Swift 6.
+
 ## WidgetKit: Lock Screen and Home Screen widgets
 
 Timeline-based widgets in the existing `NightlockWidget` extension; see

@@ -65,7 +65,8 @@ Deleting Nightlock deletes everything stored on your device.
 - **Core NFC** to read your tag's ID when you scan it.
 - **HealthKit** (only if you turn on Sleep insights) to read your sleep, as described above.
 - **Live Activities** to show the countdown on your Lock Screen.
-- **Notifications** (only if you turn on "Remind me to lock") for the evening reminder. They're
+- **Notifications** (only if you turn on "Remind me to lock") for the evening reminder, with
+  buttons to lock now or be reminded again in 15 minutes. They're
   scheduled on your iPhone; nothing is sent to a server.
 - **Alarms** (only if you turn on "Wake-up alarm", iOS 26.1 or later) to ring at your wake-up
   time. The alarms are kept by iOS on your iPhone; Nightlock can't see or change your Clock app alarms.

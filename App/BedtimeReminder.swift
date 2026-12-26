@@ -8,6 +8,35 @@ import UserNotifications
 /// the app opens or settings change. Tonight's is skipped while a lock is already running.
 enum BedtimeReminder {
     static let idPrefix = "bedtime-"
+    /// Buttons on the notification (long-press on iPhone, scroll down on the Watch).
+    static let category = "bedtime"
+    static let lockNowAction = "lockNow"
+    static let snoozeAction = "snooze"
+    static let snoozeMinutes = 15
+
+    /// Registers the buttons. Called at launch, before any notification is shown.
+    static func registerCategory() {
+        let lock = UNNotificationAction(
+            identifier: lockNowAction, title: "Go to sleep now", options: [],
+            icon: UNNotificationActionIcon(systemImageName: "moon.fill"))
+        let snooze = UNNotificationAction(
+            identifier: snoozeAction, title: "Remind me in \(snoozeMinutes) min", options: [],
+            icon: UNNotificationActionIcon(systemImageName: "clock"))
+        let category = UNNotificationCategory(identifier: category, actions: [lock, snooze], intentIdentifiers: [])
+        UNUserNotificationCenter.current().setNotificationCategories([category])
+    }
+
+    /// "Remind me in 15 min": the same notification again, once.
+    static func snooze(title: String, body: String) async {
+        let copy = UNMutableNotificationContent()
+        copy.title = title
+        copy.body = body
+        copy.sound = .default
+        copy.categoryIdentifier = category
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(snoozeMinutes * 60), repeats: false)
+        try? await UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: idPrefix + "snooze", content: copy, trigger: trigger))
+    }
     static let days = 14
     /// Minutes before bedtime the user can pick.
     static let leadChoices = [0, 15, 30, 60]
@@ -79,6 +108,7 @@ enum BedtimeReminder {
             content.title = text.title
             content.body = text.body
             content.sound = .default
+            content.categoryIdentifier = category
             let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: fire)
             let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
             let id = idPrefix + LockEngine.nightKey(for: fire)
