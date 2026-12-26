@@ -134,6 +134,17 @@ refreshes. If the lock fails (Strict mode without a tag), it shows a "Couldn't l
 notification. The delegate methods use the completion-handler form, because the async form
 can't hand iOS's notification objects to the main actor under Swift 6.
 
+### On the Apple Watch
+
+The configuration adds `.supplementalActivityFamilies([.small])`, which is the layout the Watch
+Smart Stack (and CarPlay) use. `ActivityFamilyView` reads `@Environment(\.activityFamily)` and
+draws `WatchView` for `.small`: Lupita, "Apps locked", the countdown, and "until 7:00 AM". After
+the unlock time it shows "Lupita's up" and "Good morning". Without this the Watch fell back to
+the Dynamic Island's compact pieces: a moon, "Done", and "Open on iPhone". Both APIs are iOS 18,
+and a widget configuration can't switch on the OS version (`WidgetBundleBuilder` doesn't allow
+`if #available` either), so the widget extension targets iOS 18 (D31). It can't be checked in
+the simulator without a paired Watch, so verify it on the real Watch.
+
 ## WidgetKit: Lock Screen and Home Screen widgets
 
 Timeline-based widgets in the existing `NightlockWidget` extension; see

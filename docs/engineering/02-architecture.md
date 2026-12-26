@@ -10,7 +10,7 @@ react to schedules and draw block screens. So Nightlock is four binaries:
 | `Nightlock` | App | You open it, or a Shortcut/Focus intent runs | UI, NFC, settings, starting locks | `App/`, `Shared/`, `LiveActivity/` |
 | `NightlockMonitor` | DeviceActivity monitor extension | iOS wakes it at the start/end of a scheduled interval | Apply shields at bedtime, remove them in the morning | `Monitor/`, `Shared/` |
 | `NightlockShield` | Shield configuration extension | Someone opens a blocked app | Return the text/icon/colours of the block screen | `ShieldConfig/`, `Shared/` |
-| `NightlockWidget` | Widget extension | iOS renders the Live Activity and widget timelines | Lock Screen + Dynamic Island countdown; Lock Screen and Home Screen widgets (reads the App Group) | `Widget/`, `LiveActivity/`, `Shared/` |
+| `NightlockWidget` | Widget extension | iOS renders the Live Activity and widget timelines | Lock Screen + Dynamic Island + Apple Watch countdown; Lock Screen and Home Screen widgets (reads the App Group). Needs iOS 18 (D31) | `Widget/`, `LiveActivity/`, `Shared/` |
 
 `Shared/` is compiled into the app **and** into the Monitor and Shield extensions (see
 `sources:` in `project.yml`). It's source sharing, not a library.

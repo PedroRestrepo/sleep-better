@@ -645,6 +645,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widget/NightlockWidget.entitlements;
 				INFOPLIST_FILE = Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -864,6 +865,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Widget/NightlockWidget.entitlements;
 				INFOPLIST_FILE = Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

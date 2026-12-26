@@ -14,10 +14,16 @@ struct NightlockWidgetBundle: WidgetBundle {
 private let lavender = Color(red: 0.55, green: 0.53, blue: 1.0)
 
 /// Countdown on the Lock Screen and in the Dynamic Island while apps are locked.
+/// Also offered in the .small family, which is how the Apple Watch Smart Stack (and CarPlay)
+/// show it.
 struct NightlockLiveActivity: Widget {
     var body: some WidgetConfiguration {
+        activity.supplementalActivityFamilies([.small])
+    }
+
+    private var activity: some WidgetConfiguration {
         ActivityConfiguration(for: NightlockActivityAttributes.self) { context in
-            LockScreenView(context: context)
+            ActivityFamilyView(context: context)
                 .activityBackgroundTint(Color(red: 0.06, green: 0.06, blue: 0.16))
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
@@ -54,6 +60,54 @@ struct NightlockLiveActivity: Widget {
             }
             .keylineTint(lavender)
         }
+    }
+}
+
+/// Picks the layout: the full Lock Screen banner, or the small Watch one.
+private struct ActivityFamilyView: View {
+    let context: ActivityViewContext<NightlockActivityAttributes>
+    @Environment(\.activityFamily) private var family
+
+    var body: some View {
+        if family == .small {
+            WatchView(context: context)
+        } else {
+            LockScreenView(context: context)
+        }
+    }
+}
+
+/// Apple Watch Smart Stack: Lupita, the countdown, and when apps unlock. No "Open on iPhone"
+/// needed to know what's going on.
+private struct WatchView: View {
+    let context: ActivityViewContext<NightlockActivityAttributes>
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(context.isStale ? "LupitaMorning" : "LupitaAsleep")
+                .resizable().scaledToFit()
+                .frame(width: 40, height: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(context.isStale ? "Lupita's up" : "Apps locked")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(context.isStale ? .yellow : lavender)
+                Countdown(context: context)
+                    .font(.title3.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.leading)
+                Text(watchLine(context))
+                    .font(.caption2)
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(8)
+    }
+
+    private func watchLine(_ context: ActivityViewContext<NightlockActivityAttributes>) -> String {
+        if context.isStale { return "Good morning" }
+        return "until \(context.state.unlockAt.formatted(date: .omitted, time: .shortened))"
     }
 }
 

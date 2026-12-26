@@ -224,3 +224,12 @@ from the Watch); locking without a scan.
 *Why:* locking is the safe direction, so making it easier serves the North Star (D29). Strict
 mode still needs a paired tag to lock manually, and unlocking still needs the tag. The snooze is
 one extra notification, not a schedule change.
+
+### D31. The widget extension requires iOS 18 (the app still supports 17)
+*Context:* the Live Activity's Watch layout needs `supplementalActivityFamilies` and
+`activityFamily` (iOS 18). Neither the widget configuration builder nor the widget bundle builder
+allows `if #available`.
+*Considered:* raising the whole app to iOS 18; two widget targets; skipping the Watch layout.
+*Why:* it's the smallest change. On iOS 17 the app, locking, notifications and the shield all
+still work, but there are no widgets or Live Activity. iOS 17 is two versions behind iOS 27 and
+nearly unused. Revisit when the app's minimum moves to 18.

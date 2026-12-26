@@ -90,6 +90,9 @@ targets:
   NightlockWidget:
     type: app-extension
     platform: iOS
+    # iOS 18: the Live Activity's Apple Watch layout (.small family) can't be switched on per
+    # OS version inside a widget, so widgets need 18+ (the app itself still runs on 17). D31.
+    deploymentTarget: "18.0"
     sources: [Widget, LiveActivity, Shared]
     info:
       path: Widget/Info.plist

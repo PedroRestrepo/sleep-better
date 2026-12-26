@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-25
 
+- Apple Watch: the Live Activity now has a Watch layout (Lupita, countdown, "until 7:00 AM")
+  instead of "Open on iPhone". The widget extension targets iOS 18 (D31).
 - Bedtime notification buttons (D30): "Go to sleep now" locks (also from the Apple Watch) and
   "Remind me in 15 min". New `AppDelegate` (`App/NotificationActions.swift`), History source
   "Notification", 1 test (123).
