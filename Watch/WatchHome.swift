@@ -38,7 +38,7 @@ struct WatchHome: View {
             locked(state, until: until, now: date)
         case .morning:
             lupita("LupitaMorning")
-            Text("Good morning").font(.headline)
+            Text("Good morning").font(Theme.title(.headline))
             Text("Scan your tag on your iPhone to start the day.")
                 .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         case let status:
@@ -75,7 +75,7 @@ struct WatchHome: View {
     private func awake(_ state: WatchState, status: LockStatus, now: Date) -> some View {
         Group {
             lupita(sleepy(status, now: now) ? "LupitaSleepy" : "LupitaAwake")
-            Text(status.headline).font(.headline).multilineTextAlignment(.center)
+            Text(status.headline).font(Theme.title(.headline)).multilineTextAlignment(.center)
             if state.canLock {
                 Button {
                     Task { await store.send(.lock) }

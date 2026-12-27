@@ -47,7 +47,7 @@ user's chosen text size (Dynamic Type, like rem units). `Theme` only covers the 
 | Name | Used for |
 |---|---|
 | `Theme.display` | the one big line on the locked and morning screens ("Until 6:20 AM", "Good morning"), serif |
-| `Theme.title(.title2)` | screen titles: the sky greeting, "How'd you sleep?", "Meet Lupita" (serif, follows text size) |
+| `Theme.title(.title2)` | screen titles: the sky greeting, "How'd you sleep?", "Meet Lupita"; `.headline` on the Watch (serif, follows text size) |
 | `Theme.number(.title2)` | numbers that are the point of a card, rounded bold |
 | `Theme.number(size: 44)` | the same at a fixed size (Progress hero, Watch countdown) |
 | `Theme.fixed(size: 9)` | tiny widget labels that can't grow |

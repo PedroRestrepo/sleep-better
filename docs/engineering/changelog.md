@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-27
 
+- Watch titles ("Locks at…", "Good morning") use the serif; the `locked` demo starts a Live
+  Activity so the Dynamic Island can be checked in the Simulator.
 - **Design pass** (D37): warm amber accent with navy text on buttons (app, widgets, Live
   Activity, shield, alarm, Watch); serif titles; new dawn-sky morning screen
   (`App/MorningScreen.swift`); "Apps to block" moved from home to Settings; the check-in rates

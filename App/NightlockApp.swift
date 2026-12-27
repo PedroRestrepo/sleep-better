@@ -142,7 +142,10 @@ final class AppModel: ObservableObject {
             morningSummary = MorningSummary(guarded: 4.3, other: 2.9, guardedCount: 9, otherCount: 7)
             history = LockRecord.demo()
             if screen == "locked" {
-                lockedUntil = Date().addingTimeInterval(8 * 3600 + 19 * 60)
+                let until = Date().addingTimeInterval(8 * 3600 + 19 * 60)
+                lockedUntil = until
+                // So the Live Activity and Dynamic Island can be checked in the Simulator.
+                Task { await LiveActivityController.start(until: until) }
             }
             if screen == "morning" {
                 gateOpensAt = Date().addingTimeInterval(-5 * 60)
