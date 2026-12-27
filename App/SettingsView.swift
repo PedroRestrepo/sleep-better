@@ -3,13 +3,14 @@ import SwiftUI
 
 /// The pages of Settings. Other screens can open Settings straight at one of them.
 enum SettingsPage: String, Identifiable, Hashable {
-    case night, rules, tag, automations, privacy
+    case night, windDown, alarm, reminder, rules, tag, automations, privacy
     var id: String { rawValue }
 }
 
 /// Things you set once. Only reachable while unlocked, so Strict mode can't be switched off
-/// from inside a lock. A short main list of five groups, each opening its own page (like the
-/// iPhone's Settings app), so no page has more than a handful of controls.
+/// from inside a lock. A short main list, one row per thing you'd look for (sleep schedule,
+/// wind-down, alarm, reminder, …), each opening its own page like the iPhone's Settings app,
+/// so no page has more than a couple of sections.
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -33,6 +34,9 @@ struct SettingsView: View {
                 .navigationDestination(for: SettingsPage.self) { page in
                     switch page {
                     case .night: NightSettings()
+                    case .windDown: WindDownSettings()
+                    case .alarm: AlarmSettings()
+                    case .reminder: ReminderSettings()
                     case .rules: RulesSettings()
                     case .tag: TagSettings()
                     case .automations: AutomationSettings()
@@ -45,34 +49,49 @@ struct SettingsView: View {
     }
 }
 
-/// The main list: one row per group, each showing its current value.
+/// The main list: one row per page, each showing its current value.
 private struct SettingsHome: View {
     @EnvironmentObject var model: AppModel
 
-    private var nightSummary: String {
-        let wake = model.wakeTime.formatted(date: .omitted, time: .shortened)
-        let weekends = model.weekendDifferent ? " · weekends differ" : ""
-        guard model.bedtimeEnabled else { return "Wake \(wake)\(weekends)" }
-        return "\(model.bedtime.formatted(date: .omitted, time: .shortened)) – \(wake)\(weekends)"
+    private func time(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
+
+    private var scheduleSummary: String {
+        guard model.bedtimeEnabled else { return "Wake \(time(model.wakeTime))" }
+        return "\(time(model.bedtime)) – \(time(model.wakeTime))"
+    }
+
+    private var windDownSummary: String {
+        model.bedtimeEnabled && model.windDownEnabled ? "\(DurationText.label(model.windDownMinutes)) before" : "Off"
+    }
+
+    private var alarmSummary: String { model.wakeAlarm ? time(model.wakeTime) : "Off" }
+
+    private var reminderSummary: String {
+        guard model.bedtimeReminder else { return "Off" }
+        let lead = model.bedtimeReminderLead
+        return lead == 0 ? "At bedtime" : "\(DurationText.label(lead)) before"
     }
 
     var body: some View {
         Form {
             Section {
-                row(.night, "Your night", "moon.stars.fill", nightSummary)
-                row(.rules, "Locking rules", "lock.fill", model.earlyUnlock == .strict ? "Strict" : "Flexible")
+                row(.night, "Sleep schedule", "bed.double.fill", scheduleSummary)
+                row(.windDown, "Wind-down", "moon.haze.fill", windDownSummary)
+                row(.alarm, "Alarm", "alarm.fill", alarmSummary)
+                row(.reminder, "Bedtime reminder", "bell.fill", reminderSummary)
+            }
+            Section {
+                row(.rules, "Unlocking", "lock.fill", model.earlyUnlock == .strict ? "Strict" : "Flexible")
                 row(.tag, "NFC tag", "wave.3.right", model.tagPaired ? "Paired" : "Not paired")
             }
             Section {
-                row(.automations, "Automations", "sparkles", "")
+                row(.automations, "Automations", "gearshape.2.fill", "")
                 row(.privacy, "Health & privacy", "hand.raised.fill", "")
             }
             Section {
                 LabeledContent(
                     "Version",
                     value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
-            } footer: {
-                Text("Guarded by Lupita 🐶").frame(maxWidth: .infinity).padding(.top, 8)
             }
         }
     }
@@ -88,31 +107,21 @@ private struct SettingsHome: View {
     }
 }
 
-// MARK: - Your night
+// MARK: - Sleep schedule
 
-/// Wake-up, sleep goal, the nightly schedule, wind-down and the reminder.
+/// Wake-up, sleep goal, the nightly lock and weekends.
 private struct NightSettings: View {
     @EnvironmentObject var model: AppModel
-    @State private var showWindDownPicker = false
 
     private var lockBy: String { model.suggestedBedtime.formatted(date: .omitted, time: .shortened) }
-
-    private var windDownSummary: String {
-        let s = model.windDownSelection
-        let n = s.applicationTokens.count + s.categoryTokens.count + s.webDomainTokens.count
-        return n == 0 ? "None" : "\(n) selected"
-    }
 
     var body: some View {
         Form {
             wakeSection
             scheduleSection
             weekendSection
-            windDownSection
-            alarmSection
-            reminderSection
         }
-        .navigationTitle("Your night")
+        .navigationTitle("Sleep schedule")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -177,6 +186,37 @@ private struct NightSettings: View {
         return "For Friday and Saturday nights. Lock by \(lockBy) to get \(DurationText.label(model.sleepGoalMinutes))."
     }
 
+}
+
+// MARK: - Wind-down
+
+/// Some apps lock early, before the nightly lock.
+private struct WindDownSettings: View {
+    @EnvironmentObject var model: AppModel
+    @State private var showWindDownPicker = false
+
+    private var windDownSummary: String {
+        let s = model.windDownSelection
+        let n = s.applicationTokens.count + s.categoryTokens.count + s.webDomainTokens.count
+        return n == 0 ? "None" : "\(n) selected"
+    }
+
+    var body: some View {
+        Form {
+            if model.bedtimeEnabled {
+                windDownSection
+            } else {
+                Section {
+                    NavigationLink("Sleep schedule", value: SettingsPage.night)
+                } footer: {
+                    Text("Wind-down locks some apps before your nightly lock. Turn on “Lock every night” first.")
+                }
+            }
+        }
+        .navigationTitle("Wind-down")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
     @ViewBuilder
     private var windDownSection: some View {
         if model.bedtimeEnabled {
@@ -205,6 +245,23 @@ private struct NightSettings: View {
         }
     }
 
+}
+
+// MARK: - Alarm
+
+/// The wake-up alarm, and the morning tag scan that goes with getting up.
+private struct AlarmSettings: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        Form {
+            alarmSection
+            morningSection
+        }
+        .navigationTitle("Alarm")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
     @ViewBuilder
     private var alarmSection: some View {
         if WakeAlarm.isAvailable {
@@ -212,8 +269,6 @@ private struct NightSettings: View {
                 Toggle(
                     "Wake-up alarm",
                     isOn: Binding(get: { model.wakeAlarm }, set: { on in Task { await model.setWakeAlarm(on) } }))
-            } header: {
-                Text("Alarm")
             } footer: {
                 Text(alarmFooter)
             }
@@ -226,6 +281,38 @@ private struct NightSettings: View {
         let when = model.weekendDifferent ? "\(wake) on weekdays, \(weekend) on weekends" : wake
         let tag = model.morningGate ? " Stopping it doesn't unlock your apps; scanning the tag does." : ""
         return "Rings at \(when), even on silent.\(tag)"
+    }
+
+    private var morningSection: some View {
+        Section {
+            Toggle("Scan tag to start the day", isOn: $model.morningGate)
+                .disabled(!model.tagPaired)
+            if model.morningGate && model.tagPaired {
+                Toggle("Allow hold to unlock", isOn: $model.morningHoldUnlock)
+            }
+        } header: {
+            Text("Getting up")
+        } footer: {
+            Text(
+                model.tagPaired
+                    ? "At wake-up time, apps stay locked until you scan your tag (at most 2 hours). Keep it out of the bedroom."
+                    : "Pair a tag to use this."
+            )
+        }
+    }
+}
+
+// MARK: - Reminder
+
+private struct ReminderSettings: View {
+    @EnvironmentObject var model: AppModel
+
+    var body: some View {
+        Form {
+            reminderSection
+        }
+        .navigationTitle("Bedtime reminder")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var reminderSection: some View {
@@ -253,9 +340,9 @@ private struct NightSettings: View {
     }
 }
 
-// MARK: - Locking rules
+// MARK: - Unlocking
 
-/// How strict a lock is: early unlock, how long a tap locks for, mornings, deletion.
+/// How strict a lock is: early unlock, how long a tap locks for, deletion.
 private struct RulesSettings: View {
     @EnvironmentObject var model: AppModel
 
@@ -269,7 +356,6 @@ private struct RulesSettings: View {
         Form {
             earlyUnlockSection
             lengthSection
-            morningSection
             Section {
                 Toggle("Can't delete apps while locked", isOn: $model.preventDeletion)
             } footer: {
@@ -278,7 +364,7 @@ private struct RulesSettings: View {
                 )
             }
         }
-        .navigationTitle("Locking rules")
+        .navigationTitle("Unlocking")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -320,25 +406,7 @@ private struct RulesSettings: View {
             Text("Each lock lasts…")
         } footer: {
             Text(
-                "For locks you start with the tag or the app. Set your wake-up time in Your night."
-            )
-        }
-    }
-
-    private var morningSection: some View {
-        Section {
-            Toggle("Scan tag to start the day", isOn: $model.morningGate)
-                .disabled(!model.tagPaired)
-            if model.morningGate && model.tagPaired {
-                Toggle("Allow hold to unlock", isOn: $model.morningHoldUnlock)
-            }
-        } header: {
-            Text("Mornings")
-        } footer: {
-            Text(
-                model.tagPaired
-                    ? "At wake-up time, apps stay locked until you scan your tag (at most 2 hours). Keep it out of the bedroom."
-                    : "Pair a tag to use this."
+                "For locks you start with the tag or the app. Set your wake-up time in Sleep schedule."
             )
         }
     }

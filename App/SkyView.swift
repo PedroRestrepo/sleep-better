@@ -87,8 +87,7 @@ struct SkyCard: View {
                 .padding(.top, topInset + 2)
                 .padding(.trailing, 16)
             }
-            Image(lupita)
-                .resizable().scaledToFit()
+            LupitaView(pose: lupita)
                 .frame(width: dogSize, height: dogSize)
                 .background { if let lupitaFrame { ScreenFrameReader(frame: lupitaFrame) } }
                 .opacity(hideLupita ? 0 : 1)

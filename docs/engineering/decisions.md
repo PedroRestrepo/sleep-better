@@ -255,3 +255,28 @@ account dependency, and still couldn't lock. The Watch gets a small `WatchState`
 predicts the nightly bedtime lock itself, because the Monitor extension that starts it can't
 message the Watch. No early unlock on the Watch: unlocking stays on the iPhone (North Star, D29).
 Watch targets need watchOS 10, so we can still test on the older simulator runtime.
+
+### D34. Lupita moves as SwiftUI layers; the lie-down is hidden under sleepy dust
+*Context:* the owner felt Lupita was too static and asked about Lottie (used at work).
+*Considered:* Lottie (After Effects / AI-generated JSON), Rive, SwiftUI layers cut from our own
+generator. For locking: morphing sitting into curled-up through drawn in-between poses
+(sphinx, half-rolled) with crossfades and wipes.
+*Why:* Lottie can't reproduce her blurred fur shading, so she'd look flatter, and it adds a
+dependency. Layers from `generate.py` keep her exact look, cost nothing to change, and are
+plain SwiftUI. Blending still poses never looked like movement (owner: "still looks
+horrible"); a real lie-down needs hand-drawn frames from an animator. So the swap happens
+under a puff of sleepy dust, a deliberate effect. An animator-made Rive/Lottie lie-down stays
+an option on the board.
+
+### D35. A near-empty locked screen; one Settings row per thing
+*Context:* the owner felt the locked screen had too much text and the app felt AI-generated
+(centered stacks, explanations everywhere, default lavender), and that Settings was messy
+("alarm should be its own entry").
+*Considered:* trimming the copy only; hiding details behind a "more" button; moving them.
+*Why:* the locked screen is seen in bed: it now shows Lupita and when the apps unlock, with
+Extend and Unlock early as quiet text. The countdown went (stressful at night), the streak and
+sleep stats belong to the morning, and the Strict warning appears only when you try to unlock.
+Navy and moon-cream replace black and lavender there first, to try the warmer look before
+changing the whole app. Settings went from "Your night" (six sections) to one row each for
+Sleep schedule, Wind-down, Alarm and Bedtime reminder; the morning tag scan moved to Alarm,
+and "Locking rules" became "Unlocking".

@@ -52,7 +52,7 @@ struct ContentView: View {
                         }
                         if model.isLocked {
                             TimelineView(.periodic(from: .now, by: 30)) { _ in
-                                if model.awaitingMorningScan { morningView } else { lockedView }
+                                if model.awaitingMorningScan { morningView } else { LockedScreen(morph: morph) }
                             }
                         }
                     }
@@ -96,8 +96,7 @@ struct ContentView: View {
     private var onboarding: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image("LupitaAwake")
-                .resizable().scaledToFit()
+            LupitaView(pose: "LupitaAwake")
                 .frame(width: 220)
             Text("Meet Lupita").font(.title.bold())
             Text(
@@ -111,89 +110,12 @@ struct ContentView: View {
         .padding(32)
     }
 
-    // MARK: Locked
-
-    private var lockedView: some View {
-        // A daytime lock is a nap: no "get some sleep", and it can't count as a night.
-        let napping = model.dayCycle.isNap(at: model.now)
-        return VStack(spacing: 24) {
-            Spacer()
-            ZStack {
-                if let morph { Image(morph.image).resizable().scaledToFit().opacity(1 - morph.progress) }
-                Image("LupitaAsleep").resizable().scaledToFit().opacity(Double(morph?.progress ?? 1))
-            }
-            .frame(maxWidth: 300)
-            .modifier(Breathing())
-            .modifier(MorphFrom(source: morph?.lupita, progress: morph?.progress ?? 1))
-            Group {
-                Text(napping ? "Lupita's napping" : "Lupita's asleep").font(.largeTitle.bold())
-                if let until = model.countdownEnd {
-                    let time = until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)
-                    Text(
-                        napping
-                            ? "She's guarding your phone until \(time)."
-                            : "She's guarding your phone until \(time). You should get some sleep too."
-                    )
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
-                    Text(timerInterval: Date()...max(until, Date()), countsDown: true)
-                        .font(.system(.title, design: .monospaced))
-                    // Tapping the streak opens Progress (view-only, so it can't weaken the lock).
-                    NavigationLink {
-                        ProgressPage().environmentObject(model)
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "flame.fill")
-                            Text(lockedStreakText)
-                            Image(systemName: "chevron.right").font(.caption.weight(.bold))
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.orange)
-                    }
-                    .accessibilityHint("Shows your streak, history and sleep")
-                    if !napping, let gained = model.sleepReport?.minutesGained, gained >= 5 {
-                        Label("Guarded nights give you +\(gained) min of sleep", systemImage: "heart.fill")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-            .opacity(detailsOpacity)
-            Spacer()
-            lockedActions
-        }
-        .padding(32)
-        .background {
-            ZStack {
-                Color.black
-                if !napping { NightSky(moon: MoonPhase(date: model.now)) }
-            }
-            .modifier(SweepMask(progress: morph?.progress ?? 1))
-            .ignoresSafeArea()
-        }
-        // Same title, same place as on the home sky, so it stays put through the morph.
-        .overlay(alignment: .topLeading) {
-            Text("Nightlock").font(.headline).foregroundStyle(.white.opacity(0.9))
-                .padding(.top, 8).padding(.leading, 20)
-        }
-        .toolbar(.hidden, for: .navigationBar)
-    }
-
-    private var lockedStreakText: String {
-        if model.lockCountsAsNight {
-            return model.streak > 0
-                ? "Make it \(model.streak + 1) nights in a row" : "Finish tonight to start a streak"
-        }
-        return model.streak > 0 ? "\(model.streak) night\(model.streak == 1 ? "" : "s") in a row" : "Your progress"
-    }
-
     // MARK: Morning gate
 
     private var morningView: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image("LupitaMorning")
-                .resizable().scaledToFit()
+            LupitaView(pose: "LupitaMorning")
                 .frame(maxWidth: 260)
             Text("Good morning").font(.largeTitle.bold())
             Text("Lupita's up. Get out of bed and scan your tag to start the day.")
@@ -228,58 +150,6 @@ struct ContentView: View {
             if !model.morningHoldUnlock { EmergencyUnlockLink() }
         }
         .padding(32)
-    }
-
-    @ViewBuilder
-    /// Main action: keep the apps locked longer (the Lock button morphs into it). Unlocking
-    /// early stays available but quiet, underneath.
-    private var lockedActions: some View {
-        VStack(spacing: 16) {
-            morphingButton(extendMenu)
-            earlyUnlockControl.opacity(detailsOpacity)
-        }
-    }
-
-    private var extendMenu: some View {
-        Menu {
-            ForEach(LockEngine.extendChoices, id: \.self) { minutes in
-                Button("\(DurationText.label(minutes)) more") { model.extendLock(by: minutes) }
-            }
-        } label: {
-            Label("Extend lock", systemImage: "moon.zzz.fill")
-                .font(.headline)
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 54)
-                .background(Color.accentColor, in: Capsule())
-        }
-        .accessibilityHint("Keeps your apps locked longer")
-    }
-
-    @ViewBuilder
-    private var earlyUnlockControl: some View {
-        switch model.earlyUnlock {
-        case .flexible:
-            HoldToUnlockButton(compact: true) { model.unlockByHolding() }
-        case .strict where model.tagPaired:
-            VStack(spacing: 8) {
-                Button {
-                    Task { await model.unlockWithTag() }
-                } label: {
-                    Label("Scan tag to unlock early", systemImage: "wave.3.right")
-                        .font(.subheadline)
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.secondary)
-                Text("Strict mode. Unlocking early ends your streak.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                EmergencyUnlockLink()
-            }
-        case .strict:
-            Text("Strict mode. No tag paired, so apps unlock at the scheduled time.")
-                .font(.footnote).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
     }
 
     // MARK: Setup
@@ -392,7 +262,7 @@ struct ContentView: View {
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-                .accessibilityHint("Opens Locking rules")
+                .accessibilityHint("Opens Unlocking settings")
             }
         }
     }
@@ -496,10 +366,17 @@ struct ContentView: View {
             }
             morph?.hideHome = true
             withAnimation(.easeInOut(duration: 1.1)) { morph?.progress = 1 }
+            // Lupita lies down on her own, slightly longer clock (she keeps settling after
+            // she has arrived in the middle).
+            withAnimation(.linear(duration: 2.3)) { morph?.lieDown = 1 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                 withAnimation(.easeOut(duration: 0.5)) { morph?.details = true }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) {
+            // A soft bump as she curls up under the sleepy dust (LupitaSettling.swapAt).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.3 * LupitaSettling.swapAt) {
+                UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.7)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.35) {
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 morph = nil
             }
@@ -509,24 +386,6 @@ struct ContentView: View {
     private func playMorph() {
         beginMorph()
         model.demoLock()
-    }
-
-    private var detailsOpacity: Double { morph.map { $0.details ? 1 : 0 } ?? 1 }
-
-    /// The locked screen's button starts as the home Lock button.
-    private func morphingButton(_ button: some View) -> some View {
-        button
-            .overlay {
-                if let morph {
-                    Capsule().fill(Color.accentColor)
-                        .overlay {
-                            Label(lockButtonTitle, systemImage: "moon.fill")
-                                .font(.headline).foregroundStyle(.white)
-                        }
-                        .opacity(1 - morph.progress)
-                }
-            }
-            .modifier(MorphFrom(source: morph?.button, progress: morph?.progress ?? 1, uniform: false))
     }
 
     private func windDownText(_ plan: String) -> String {
@@ -582,93 +441,6 @@ private struct StickyStatusBar: View {
                 .ignoresSafeArea()
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// Press and hold for 5 seconds: unlocks early (Flexible mode), or ends the morning lock.
-private struct HoldToUnlockButton: View {
-    var title = "Hold to unlock early"
-    var caption: String? = "Flexible mode. Unlocking early ends your streak."
-    /// Quieter, smaller version (the locked screen, where Extend is the main action).
-    var compact = false
-    let action: () -> Void
-    @State private var progress: CGFloat = 0
-    @State private var holding = false
-    @State private var done = 0
-
-    var body: some View {
-        VStack(spacing: 10) {
-            ZStack {
-                Capsule().fill(Color.secondary.opacity(compact ? 0.1 : 0.18))
-                GeometryReader { g in
-                    Capsule()
-                        .fill(Color.accentColor.opacity(0.55))
-                        .frame(width: max(0, g.size.width * progress))
-                }
-                Label(holding ? "Keep holding…" : title, systemImage: "hand.tap.fill")
-                    .font(compact ? .subheadline : .headline)
-                    .foregroundStyle(compact && !holding ? .secondary : .primary)
-            }
-            .frame(height: compact ? 40 : 54)
-            .clipShape(Capsule())
-            .contentShape(Capsule())
-            .onLongPressGesture(minimumDuration: 5, maximumDistance: 60) {
-                done += 1
-                progress = 0
-                action()
-            } onPressingChanged: { pressing in
-                holding = pressing
-                if pressing {
-                    withAnimation(.linear(duration: 5)) { progress = 1 }
-                } else {
-                    withAnimation(.easeOut(duration: 0.25)) { progress = 0 }
-                }
-            }
-            .sensoryFeedback(.impact(weight: .light), trigger: holding)
-            .sensoryFeedback(.success, trigger: done)
-
-            if let caption {
-                Text(caption).font(.footnote).foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
-/// "Can't reach your tag?" under the Strict-mode scan button: a confirmed, limited way out.
-private struct EmergencyUnlockLink: View {
-    @EnvironmentObject var model: AppModel
-    @State private var confirming = false
-
-    var body: some View {
-        if model.offersEmergencyUnlock {
-            let left = model.emergencyUnlocksLeft
-            Button("Can't reach your tag?") { confirming = true }
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .confirmationDialog("Emergency unlock", isPresented: $confirming, titleVisibility: .visible) {
-                    if left > 0 {
-                        Button("Unlock without the tag", role: .destructive) { model.emergencyUnlock() }
-                    }
-                    Button(left > 0 ? "Keep locked" : "OK", role: .cancel) {}
-                } message: {
-                    Text(
-                        left > 0
-                            ? "This ends tonight's lock and your streak. You have \(left) of \(LockEngine.emergencyUnlocksPerMonth) left this month."
-                            : "You've used all \(LockEngine.emergencyUnlocksPerMonth) emergency unlocks this month. Apps unlock at the scheduled time."
-                    )
-                }
-        }
-    }
-}
-
-/// Gentle "sleeping" rise and fall.
-private struct Breathing: ViewModifier {
-    @State private var inhale = false
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(inhale ? 1.03 : 1.0, anchor: .bottom)
-            .animation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true), value: inhale)
-            .onAppear { inhale = true }
     }
 }
 

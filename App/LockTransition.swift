@@ -9,6 +9,8 @@ struct LockMorph {
     var button: CGRect  // home Lock button
     var image: String  // home Lupita's pose
     var progress: CGFloat = 0
+    /// Lupita lying down to sleep (`LupitaSettling`), on its own slightly longer clock.
+    var lieDown: CGFloat = 0
     var details = false  // countdown and text faded in
     var hideHome = false  // the home copies are hidden once the locked ones sit on top
 }

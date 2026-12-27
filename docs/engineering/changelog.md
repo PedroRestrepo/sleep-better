@@ -3,6 +3,19 @@
 Newest first. One line per change with the why; link the decision when there is one.
 App Store versions are noted in brackets.
 
+## 2026-12-27
+
+- **Lupita moves** (D34): blinks, ear flicks, tail wags, breathing and floating Zs, from
+  layers cut by `Design/mascot/generate.py` (`App/LupitaView.swift`). Still image with
+  Reduce Motion.
+- **Going to sleep** (D34): when you lock, she nods off, moon dust drifts onto her and a puff
+  of sleepy dust covers her while she curls up.
+- **Locked screen, stripped down** (D35): Lupita, "Until 6:20 AM", and quiet Extend / Unlock
+  early buttons on navy and moon-cream. No countdown, streak or stats; the Strict warning shows
+  only when you try to unlock. New `App/LockedScreen.swift`.
+- **Settings reorganised** (D35): Sleep schedule, Wind-down, Alarm (with the morning tag scan)
+  and Bedtime reminder each get a row; "Locking rules" is now "Unlocking". 7 tests (144).
+
 ## 2026-12-26
 
 - **TestFlight build 5** uploaded (tag `v1.1-build5`): everything since build 4, plus the first

@@ -364,7 +364,16 @@ def mouth(kind):
     raise ValueError(kind)
 
 
-def head(expr="open", mouth_kind="smile", ears=("up", "up"), folds=("up", "up"), blush=True, seed=3):
+def head(expr="open", mouth_kind="smile", ears=("up", "up"), folds=("up", "up"), blush=True, seed=3,
+         only=None):
+    """only: None (whole head), or one animation layer: "ear_l", "ear_r", "face" (no ears or
+    eyes) or "eyes"."""
+    if only == "ear_l":
+        return ear(-1, ears[0], folds[0])
+    if only == "ear_r":
+        return ear(1, ears[1], folds[1])
+    if only == "eyes":
+        return eyes(expr)
     face = fuzz(HEAD, head_fur, seed=seed, spacing=15, cover=0.85, flow=head_flow)
     muzzle = fuzz(MUZZLE, lambda x, y: 7 if y > 74 else 0, seed=seed + 1, spacing=13, cover=0.8,
                   flow=lambda x, y: (0, 1.0))
@@ -386,7 +395,9 @@ def head(expr="open", mouth_kind="smile", ears=("up", "up"), folds=("up", "up"),
     if blush:
         parts.append(f'<ellipse cx="-74" cy="34" rx="17" ry="10" fill="{BLUSH}" opacity="0.32"/>'
                      f'<ellipse cx="74" cy="34" rx="17" ry="10" fill="{BLUSH}" opacity="0.32"/>')
-    parts += [eyes(expr), brows(expr)]
+    parts += [eyes(expr) if only is None else "", brows(expr)]
+    if only == "face":
+        parts = parts[2:]  # no ears
     ny = -6 if mouth_kind == "yawn" else 0
     parts.append(
         f'<g transform="translate(0 {ny})">'
@@ -399,7 +410,8 @@ def head(expr="open", mouth_kind="smile", ears=("up", "up"), folds=("up", "up"),
 
 # ---------------------------------------------------------------- bodies
 
-def sitting_body(tail="rest", seed=7):
+def sitting_body(tail="rest", seed=7, part="all"):
+    """part: "all", or one animation layer: "tail" or "body" (everything but the tail)."""
     torso = ("M200,286 C186,320 170,360 164,400 C158,436 160,470 196,478 L316,478 "
              "C352,470 354,436 348,400 C342,360 326,320 312,286 Z")
     chest = "M212,292 C204,330 206,372 220,404 C232,428 280,428 292,404 C306,372 308,330 300,292 Z"
@@ -443,6 +455,10 @@ def sitting_body(tail="rest", seed=7):
                  (236, 372, 100, 14, 3), (276, 372, 80, 14, -3), (256, 392, 90, 14, 0)],
                 color=WHITE_SH, width=3),
     ]
+    if part == "tail":
+        out = out[1:3]
+    elif part == "body":
+        out = out[:1] + out[3:]
     return "".join(out)
 
 
@@ -572,6 +588,98 @@ POSES = {
     "lupita-proud": pose_proud,
 }
 
+# ---------------------------------------------------------------- animation rig
+# The app animates Lupita (App/LupitaView.swift) by stacking these layers, each a full
+# 512x512 canvas so they line up exactly, and rotating some around pivot points. Pivots are
+# written to App/LupitaRig+Generated.swift as fractions of the canvas.
+
+def to_canvas(p, x, y, s, rot):
+    r = math.radians(rot)
+    px, py = p[0] * s, p[1] * s
+    return (x + px * math.cos(r) - py * math.sin(r), y + px * math.sin(r) + py * math.cos(r))
+
+
+
+def rig_sitting(head_args, at, tail="rest", closed=("closed",), back=None):
+    x, y, sc, rot = at
+    layers = {}
+    if back:
+        layers["Back"] = back
+    layers["Tail"] = lambda: sitting_body(tail=tail, part="tail")
+    layers["Body"] = lambda: sitting_body(tail=tail, part="body")
+    for name, only in (("EarL", "ear_l"), ("EarR", "ear_r"), ("Face", "face"), ("Eyes", "eyes")):
+        layers[name] = (lambda only=only: place(head(**head_args, only=only), x, y, sc, rot))
+    closed_args = dict(head_args, expr=closed[0])
+    layers["EyesClosed"] = lambda: place(head(**closed_args, only="eyes"), x, y, sc, rot)
+    pivots = {
+        "earL": to_canvas((-64, -84), *at), "earR": to_canvas((64, -84), *at),
+        "neck": to_canvas((0, 104), *at), "tail": (342, 454) if tail == "rest" else (340, 448),
+    }
+    return layers, pivots
+
+
+
+def rig_lying(head_args, at):
+    x, y, sc, rot = at
+    layers = {
+        "Body": lambda: curled_body() + chin_shadow(200, 412),
+        "EarL": lambda: place(head(**head_args, only="ear_l"), x, y, sc, rot),
+        "EarR": lambda: place(head(**head_args, only="ear_r"), x, y, sc, rot),
+        "Face": lambda: place(head(**head_args, only="face") + head(**head_args, only="eyes"), x, y, sc, rot),
+    }
+    pivots = {"earL": to_canvas((-64, -84), *at), "earR": to_canvas((64, -84), *at),
+              "neck": to_canvas((0, 104), *at), "zzz": (318, 176)}
+    return layers, pivots
+
+
+def rigs():
+    glow = lambda: (f'<circle cx="256" cy="230" r="230" fill="{radial([(0, SUN, 0.55), (0.5, SUN, 0.18), (1, SUN, 0)])}"/>'
+                    f'<path d="M444,330 Q458,344 452,362 M458,314 Q478,336 470,364" stroke="{SUN}" stroke-width="5" '
+                    f'fill="none" stroke-linecap="round" opacity="0.8"/>')
+    return {
+        "Awake": rig_sitting(dict(expr="open", mouth_kind="smile"), (256, 196, 0.98, -3)),
+        "Sleepy": rig_sitting(dict(expr="sleepy", mouth_kind="yawn", ears=("soft", "soft"), folds=("soft", "soft")),
+                              (256, 200, 0.98, 7)),
+        "Morning": rig_sitting(dict(expr="bright", mouth_kind="open"), (256, 196, 0.98, -4), tail="wag", back=glow),
+        "Asleep": rig_lying(dict(expr="closed", mouth_kind="rest", ears=("down", "down"), folds=("soft", "soft")),
+                            (196, 318, 0.80, -12)),
+    }
+
+
+RIG_PX = 900
+RIG_DIR = os.path.join(OUT, "rig")
+
+
+def write_rig(export):
+    os.makedirs(RIG_DIR, exist_ok=True)
+    swift = ["// Generated by Design/mascot/generate.py (animation rig). Don't edit by hand.",
+             "import CoreGraphics", "", "extension LupitaRig {",
+             "    /// Pose → layers and pivots. Pivots are fractions of the square canvas.",
+             "    static let all: [String: LupitaRig] = ["]
+    root = os.path.join(ROOT, "App/Assets.xcassets")
+    if export:
+        for old in os.listdir(root):
+            if old.startswith("LupitaRig") and old.endswith(".imageset"):
+                shutil.rmtree(os.path.join(root, old))
+    for pose, (layers, pivots) in rigs().items():
+        for layer, fn in layers.items():
+            DEFS.clear()
+            path = os.path.join(RIG_DIR, f"{pose.lower()}-{layer.lower()}.svg")
+            with open(path, "w") as f:
+                f.write(svg(fn()))
+            if export:
+                write_imageset(root, f"LupitaRig{pose}{layer}", path, RIG_PX)
+        names = ", ".join(f'"{n}"' for n in layers)
+        swift.append(f'        "Lupita{pose}": LupitaRig(')
+        swift.append(f'            pose: "{pose}",')
+        swift.append(f"            layers: [{names}],")
+        pts = [f"            {k}: CGPoint(x: {v[0] / 512:.4f}, y: {v[1] / 512:.4f})" for k, v in pivots.items()]
+        swift.append(",\n".join(pts) + "),")
+    swift += ["    ]", "}", ""]
+    with open(os.path.join(ROOT, "App/LupitaRig+Generated.swift"), "w") as f:
+        f.write("\n".join(swift))
+
+
 def badge(body, sky):
     """Lupita in a round sky: clipped circle, gradient, moon or sun, a few stars."""
     top, bottom, moon = SKIES[sky]
@@ -621,7 +729,7 @@ def export_assets():
     for catalog, (px, poses) in ASSETS.items():
         root = os.path.join(ROOT, catalog)
         for old in os.listdir(root):
-            if old.startswith("Lupita") and old.endswith(".imageset"):
+            if old.startswith("Lupita") and not old.startswith("LupitaRig") and old.endswith(".imageset"):
                 shutil.rmtree(os.path.join(root, old))
         for pose in poses:
             name = "Lupita" + pose.capitalize()
@@ -661,6 +769,7 @@ if __name__ == "__main__":
         for name in POSES:
             render(os.path.join(OUT, name + ".svg"), os.path.join(OUT, name + ".png"), 512)
         render(os.path.join(OUT, "sheet.svg"), os.path.join(OUT, "sheet.png"), cols * 512)
+        write_rig("--export" in sys.argv)
         if "--export" in sys.argv:
             export_assets()
     elif "--export" in sys.argv:
