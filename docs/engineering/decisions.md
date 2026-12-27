@@ -292,3 +292,15 @@ the one unavoidable copy (`AccentColor`, used by iOS for system controls) equal 
 `Theme.accent`. Values stayed the same, so this changes nothing visible; the design pass
 changes values in one place.
 
+### D37. Design pass: amber accent, serif titles, fewer words
+*Context:* the owner felt the app looked AI-generated. With the theme in one file (D36), the
+look could change in one place.
+*Considered:* keeping lavender and only cutting copy; a cream accent; amber.
+*Why:* lavender-on-black is the generic default; warm amber reads as a bedside lamp and matches
+the moon-cream night screens. White text is unreadable on amber, so filled buttons use navy
+text (`Theme.onAccent`). Serif titles (the system's New York) give it a voice without a font
+file to license or ship. The morning screen got the locked screen's treatment on a dawn sky.
+What to block is set once, so it moved from home to Settings. The check-in's emoji faces became
+moon phases (the app's own symbol) instead of the last emoji in the app. Insights lost its
+explanation sentences.
+

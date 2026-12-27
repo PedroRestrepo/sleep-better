@@ -5,6 +5,10 @@ App Store versions are noted in brackets.
 
 ## 2026-12-27
 
+- **Design pass** (D37): warm amber accent with navy text on buttons (app, widgets, Live
+  Activity, shield, alarm, Watch); serif titles; new dawn-sky morning screen
+  (`App/MorningScreen.swift`); "Apps to block" moved from home to Settings; the check-in rates
+  nights with moon phases instead of emoji; shorter Insights and onboarding copy.
 - **Theme** (D36): every colour and custom font now comes from `Shared/Theme.swift`, shared by
   the app, widgets, shield and Watch. Lint rules `theme_colors` / `theme_fonts` block raw
   values elsewhere; `ThemeTests` keeps `AccentColor` equal to `Theme.accent`. Watch folders

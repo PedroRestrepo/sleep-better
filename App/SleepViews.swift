@@ -164,10 +164,10 @@ struct SleepInsightsView: View {
 
     private func summary(_ gained: Int) -> String {
         let earlier = report.minutesEarlier ?? 0
-        let bed = earlier >= 5 ? " and you fall asleep about \(earlier) min earlier" : ""
-        if gained >= 5 { return "When Lupita guards your phone, you sleep longer\(bed)." }
-        if gained <= -5 { return "So far, guarded nights aren't giving you more sleep. Try locking a little earlier." }
-        return "So far your sleep is about the same either way\(bed)."
+        let bed = earlier >= 5 ? " · asleep \(earlier) min sooner" : ""
+        if gained >= 5 { return "on guarded nights\(bed)" }
+        if gained <= -5 { return "Guarded nights aren't helping yet. Try locking earlier." }
+        return "About the same either way\(bed)"
     }
 
     private func bar(_ title: String, count: Int, value: TimeInterval, top: TimeInterval, color: Color) -> some View {

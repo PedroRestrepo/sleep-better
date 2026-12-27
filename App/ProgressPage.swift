@@ -76,7 +76,9 @@ struct MorningRow: View {
     let summary: MorningSummary
     var body: some View {
         HStack(spacing: 14) {
-            Text(CheckInView.faces[Int(summary.guarded.rounded()) - 1]).font(.largeTitle)
+            Image(systemName: CheckInView.moons[min(4, max(0, Int(summary.guarded.rounded()) - 1))])
+                .font(.largeTitle)
+                .foregroundStyle(Theme.accent)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Mornings feel better").font(.headline)
                 Text(
@@ -117,7 +119,7 @@ struct StreakCard: View {
                             Circle()
                                 .fill(night.done ? Theme.accent : Color.secondary.opacity(0.18))
                             if night.done {
-                                Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
+                                Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(Theme.onAccent)
                             } else if night.isTonight {
                                 Image(systemName: "moon.fill").font(.caption).foregroundStyle(Theme.accent)
                             }

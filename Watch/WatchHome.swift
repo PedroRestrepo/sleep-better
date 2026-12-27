@@ -56,7 +56,7 @@ struct WatchHome: View {
             Button {
                 Task { await store.send(.extend(minutes: WatchState.extendChoices[0])) }
             } label: {
-                Label("Extend 15 min", systemImage: "moon.zzz.fill")
+                Label("Extend 15 min", systemImage: "moon.zzz.fill").foregroundStyle(Theme.onAccent)
             }
             .buttonStyle(.borderedProminent)
             .padding(.top, 4)
@@ -80,7 +80,7 @@ struct WatchHome: View {
                 Button {
                     Task { await store.send(.lock) }
                 } label: {
-                    Label("Go to sleep now", systemImage: "moon.fill")
+                    Label("Go to sleep now", systemImage: "moon.fill").foregroundStyle(Theme.onAccent)
                 }
                 .buttonStyle(.borderedProminent)
             } else {

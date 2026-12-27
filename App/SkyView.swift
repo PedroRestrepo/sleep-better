@@ -96,7 +96,7 @@ struct SkyCard: View {
                 // paws on the hill
                 .padding(.bottom, max(0, height * 0.14 - dogSize * 0.07 - (hero ? 4 : 10)))
             VStack(alignment: .leading, spacing: hero ? 5 : 3) {
-                Text(title).font(hero ? .title2.bold() : .headline)
+                Text(title).font(hero ? Theme.title(.title2).weight(.semibold) : Theme.title(.headline))
                 Text(subtitle).font(.subheadline).foregroundStyle(.white.opacity(0.85))
             }
             .foregroundStyle(.white)

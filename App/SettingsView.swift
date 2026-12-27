@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The pages of Settings. Other screens can open Settings straight at one of them.
 enum SettingsPage: String, Identifiable, Hashable {
-    case night, windDown, alarm, reminder, rules, tag, automations, privacy
+    case apps, night, windDown, alarm, reminder, rules, tag, automations, privacy
     var id: String { rawValue }
 }
 
@@ -33,6 +33,7 @@ struct SettingsView: View {
                 }
                 .navigationDestination(for: SettingsPage.self) { page in
                     switch page {
+                    case .apps: AppsSettings()
                     case .night: NightSettings()
                     case .windDown: WindDownSettings()
                     case .alarm: AlarmSettings()
@@ -72,8 +73,16 @@ private struct SettingsHome: View {
         return lead == 0 ? "At bedtime" : "\(DurationText.label(lead)) before"
     }
 
+    private var appsSummary: String {
+        model.blockMode == .selected
+            ? model.selectionSummary : "All but \(model.allowSelection.applicationTokens.count)"
+    }
+
     var body: some View {
         Form {
+            Section {
+                row(.apps, "Apps to block", "apps.iphone", appsSummary)
+            }
             Section {
                 row(.night, "Sleep schedule", "bed.double.fill", scheduleSummary)
                 row(.windDown, "Wind-down", "moon.haze.fill", windDownSummary)
@@ -104,6 +113,56 @@ private struct SettingsHome: View {
                 Label(title, systemImage: icon)
             }
         }
+    }
+}
+
+// MARK: - Apps to block
+
+/// What a lock blocks: chosen apps, or everything except a few sleep apps.
+private struct AppsSettings: View {
+    @EnvironmentObject var model: AppModel
+    @State private var showPicker = false
+    @State private var showAllowPicker = false
+
+    var body: some View {
+        Form {
+            Section {
+                Picker("Block", selection: $model.blockMode) {
+                    Text("Chosen apps").tag(BlockMode.selected)
+                    Text("Everything except…").tag(BlockMode.allExcept)
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: model.blockMode) { model.saveSettings() }
+            }
+            Section {
+                if model.blockMode == .selected {
+                    Button {
+                        showPicker = true
+                    } label: {
+                        LabeledContent("Apps to block", value: model.selectionSummary)
+                    }
+                    .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
+                    .onChange(of: model.selection) { model.saveSettings() }
+                } else {
+                    Button {
+                        showAllowPicker = true
+                    } label: {
+                        LabeledContent(
+                            "Sleep apps to allow", value: "\(model.allowSelection.applicationTokens.count) allowed")
+                    }
+                    .familyActivityPicker(isPresented: $showAllowPicker, selection: $model.allowSelection)
+                    .onChange(of: model.allowSelection) { model.saveSettings() }
+                }
+            } footer: {
+                Text(
+                    model.blockMode == .selected
+                        ? "Social, video and games are the usual picks."
+                        : "Allow white noise, audiobooks, Phone and Clock."
+                )
+            }
+        }
+        .navigationTitle("Apps to block")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

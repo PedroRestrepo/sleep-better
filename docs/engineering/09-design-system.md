@@ -14,7 +14,8 @@ converts them: `UIColor(Theme.accent)`.
 
 | Name | Used for |
 |---|---|
-| `Theme.accent` | buttons, links, highlights, charts, the alarm, the shield button |
+| `Theme.accent` | warm lamplight amber: buttons, links, highlights, charts, the alarm, the shield button |
+| `Theme.onAccent` | text and icons on an amber fill (dark navy; white on amber is unreadable) |
 | `Theme.streak` | streak flame, "Night" tag in history |
 | `Theme.success` | "Done" tag, "Paired" |
 | `Theme.stale` | Live Activity showing old data |
@@ -25,6 +26,7 @@ converts them: `UIColor(Theme.accent)`.
 | `Theme.Night.widgetTop` / `.widgetBottom` | widget background |
 | `Theme.Night.liveActivity` | Live Activity background |
 | `Theme.Night.shield` / `.shieldMorning` | block screen background |
+| `Theme.Dawn.top` / `.bottom` | the morning screen: the sky just before sunrise |
 | `Theme.Dust.light` / `.warm` / `.sparkle` | the sleepy dust when locking |
 
 - **AccentColor.** iOS paints system controls (alerts, toggles, back buttons) with the
@@ -44,7 +46,8 @@ user's chosen text size (Dynamic Type, like rem units). `Theme` only covers the 
 
 | Name | Used for |
 |---|---|
-| `Theme.display` | the one big line on the locked screen ("Until 6:20 AM"), serif |
+| `Theme.display` | the one big line on the locked and morning screens ("Until 6:20 AM", "Good morning"), serif |
+| `Theme.title(.title2)` | screen titles: the sky greeting, "How'd you sleep?", "Meet Lupita" (serif, follows text size) |
 | `Theme.number(.title2)` | numbers that are the point of a card, rounded bold |
 | `Theme.number(size: 44)` | the same at a fixed size (Progress hero, Watch countdown) |
 | `Theme.fixed(size: 9)` | tiny widget labels that can't grow |
@@ -69,11 +72,11 @@ purple make the app feel generated. When designing a screen:
   the morning, warnings when you try the risky thing).
 - **No explaining.** No sentence that describes what the screen already shows. Labels, not
   paragraphs.
-- **No emoji in copy** (the check-in faces are the one exception; see UI › Tone).
+- **No emoji in copy,** anywhere (the check-in uses moon phases; see UI › Tone).
 - **Night screens are warm and dim:** navy and moon-cream, quiet text buttons, no bright
   buttons at 11 PM.
 - **A scene, not a form,** where Lupita is on screen: she and the sky carry the screen; text
   sits small around them.
 
-The "Design pass" card on the board applies these to the rest of the app
-(warmer accent, the serif for headlines, home and morning screens).
+Applied in the design pass (D37): amber accent, serif titles, the morning screen, home without
+the block settings, moon-phase check-in, shorter Insights copy.

@@ -3,8 +3,6 @@ import FamilyControls
 
 struct ContentView: View {
     @EnvironmentObject var model: AppModel
-    @State private var showPicker = false
-    @State private var showAllowPicker = false
     @State private var showSettings = false
     /// Settings opened from a Tonight row, scrolled to that row's section.
     @State private var settingsPage: SettingsPage?
@@ -52,7 +50,7 @@ struct ContentView: View {
                         }
                         if model.isLocked {
                             TimelineView(.periodic(from: .now, by: 30)) { _ in
-                                if model.awaitingMorningScan { morningView } else { LockedScreen(morph: morph) }
+                                if model.awaitingMorningScan { MorningScreen() } else { LockedScreen(morph: morph) }
                             }
                         }
                     }
@@ -98,58 +96,19 @@ struct ContentView: View {
             Spacer()
             LupitaView(pose: "LupitaAwake")
                 .frame(width: 220)
-            Text("Meet Lupita").font(.title.bold())
-            Text(
-                "She guards your phone at night. Pick the apps that keep you up, tap your NFC tag at bedtime, and Lupita keeps them asleep until morning."
-            )
-            .multilineTextAlignment(.center).foregroundStyle(.secondary)
-            Spacer()
-            Button("Allow Screen Time access") { Task { await model.requestAuthorization() } }
-                .buttonStyle(.borderedProminent).controlSize(.large)
-        }
-        .padding(32)
-    }
-
-    // MARK: Morning gate
-
-    private var morningView: some View {
-        VStack(spacing: 24) {
-            Spacer()
-            LupitaView(pose: "LupitaMorning")
-                .frame(maxWidth: 260)
-            Text("Good morning").font(.largeTitle.bold())
-            Text("Lupita's up. Get out of bed and scan your tag to start the day.")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-            if let until = model.lockedUntil {
-                Text(
-                    "Apps unlock on their own at \(until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened))."
-                )
-                .font(.footnote).foregroundStyle(.secondary)
-            }
+            Text("Meet Lupita").font(Theme.title(.largeTitle))
+            Text("She keeps the apps that keep you up asleep until morning.")
+                .multilineTextAlignment(.center).foregroundStyle(.secondary)
             Spacer()
             Button {
-                Task { await model.unlockWithTag() }
+                Task { await model.requestAuthorization() }
             } label: {
-                Label("Scan tag to start the day", systemImage: "wave.3.right")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                Text("Allow Screen Time access").foregroundStyle(Theme.onAccent)
             }
             .buttonStyle(.borderedProminent).controlSize(.large)
-            if model.morningHoldUnlock {
-                HoldToUnlockButton(title: "Hold to start the day", caption: nil) { model.unlockByHolding() }
-            }
-            Text(
-                model.morningHoldUnlock
-                    ? "Scanning or holding finishes the night and keeps your streak."
-                    : "Scanning finishes the night and keeps your streak."
-            )
-            .font(.footnote).foregroundStyle(.secondary)
-            .multilineTextAlignment(.center)
-            if !model.morningHoldUnlock { EmergencyUnlockLink() }
         }
         .padding(32)
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     // MARK: Setup
@@ -238,7 +197,7 @@ struct ContentView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(lockDisabled ? Color.secondary : Theme.onAccent)
                     .opacity(morph?.hideHome == true ? 0 : 1)
             }
             .listRowBackground(
@@ -249,7 +208,9 @@ struct ContentView: View {
             .disabled(lockDisabled)
         } footer: {
             if model.selectionSummary == "None selected" {
-                Text("Choose at least one app to block.")
+                Button("Choose apps to block ›") { settingsPage = .apps }
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity)
             } else if !model.canLockManually {
                 Text("Strict mode needs a paired NFC tag. Pair one in Settings, or switch to Flexible.")
             } else {
@@ -290,49 +251,6 @@ struct ContentView: View {
 
             Section {
                 TomorrowRow { showTomorrow = true }
-            }
-
-            Section {
-                Picker("Block", selection: $model.blockMode) {
-                    Text("Chosen apps").tag(BlockMode.selected)
-                    Text("Everything except…").tag(BlockMode.allExcept)
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: model.blockMode) { model.saveSettings() }
-
-                if model.blockMode == .selected {
-                    Button {
-                        showPicker = true
-                    } label: {
-                        HStack {
-                            Label("Apps to block", systemImage: "apps.iphone")
-                            Spacer()
-                            Text(model.selectionSummary).foregroundStyle(.secondary)
-                        }
-                    }
-                    .familyActivityPicker(isPresented: $showPicker, selection: $model.selection)
-                    .onChange(of: model.selection) { model.saveSettings() }
-                } else {
-                    Button {
-                        showAllowPicker = true
-                    } label: {
-                        HStack {
-                            Label("Sleep apps to allow", systemImage: "moon.zzz")
-                            Spacer()
-                            Text("\(model.allowSelection.applicationTokens.count) allowed").foregroundStyle(.secondary)
-                        }
-                    }
-                    .familyActivityPicker(isPresented: $showAllowPicker, selection: $model.allowSelection)
-                    .onChange(of: model.allowSelection) { model.saveSettings() }
-                }
-            } header: {
-                Text("Block")
-            } footer: {
-                if model.blockMode == .allExcept {
-                    Text(
-                        "Every app is locked except the ones you allow: white noise, audiobooks, meditation, your alarm. Allow Phone and Clock too."
-                    )
-                }
             }
 
             Section {
@@ -446,24 +364,28 @@ private struct StickyStatusBar: View {
 
 /// Asked once each morning.
 struct CheckInView: View {
-    static let faces = ["😫", "😕", "😐", "🙂", "😴"]
+    /// A rating is how full the moon is: new moon (awful) to full moon (great).
+    static let moons = [
+        "moonphase.new.moon", "moonphase.waxing.crescent", "moonphase.first.quarter", "moonphase.waxing.gibbous",
+        "moonphase.full.moon",
+    ]
     static let words = ["Awful", "Meh", "OK", "Good", "Great"]
     let rate: (Int) -> Void
 
     var body: some View {
         VStack(spacing: 18) {
-            Image("LupitaAwake").resizable().scaledToFit().frame(height: 110)
-            Text("How'd you sleep?").font(.title2.bold())
-            Text("Lupita keeps track, so you can see which nights work.")
-                .font(.subheadline).foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
+            LupitaView(pose: "LupitaAwake").frame(height: 110)
+            Text("How'd you sleep?").font(Theme.title(.title2))
             HStack(spacing: 6) {
                 ForEach(0..<5) { i in
                     Button {
                         rate(i + 1)
                     } label: {
                         VStack(spacing: 4) {
-                            Text(Self.faces[i]).font(Theme.icon(size: 38))
+                            Image(systemName: Self.moons[i])
+                                .font(Theme.icon(size: 34))
+                                .foregroundStyle(Theme.accent)
+                                .frame(height: 44)
                             Text(Self.words[i]).font(.caption2).foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity)
