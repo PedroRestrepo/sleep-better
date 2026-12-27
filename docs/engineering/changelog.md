@@ -5,6 +5,10 @@ App Store versions are noted in brackets.
 
 ## 2026-12-27
 
+- **Theme** (D36): every colour and custom font now comes from `Shared/Theme.swift`, shared by
+  the app, widgets, shield and Watch. Lint rules `theme_colors` / `theme_fonts` block raw
+  values elsewhere; `ThemeTests` keeps `AccentColor` equal to `Theme.accent`. Watch folders
+  are linted now. New doc [Design system](09-design-system.md). No visible change. 1 test (145).
 - **Lupita moves** (D34): blinks, ear flicks, tail wags, breathing and floating Zs, from
   layers cut by `Design/mascot/generate.py` (`App/LupitaView.swift`). Still image with
   Reduce Motion.

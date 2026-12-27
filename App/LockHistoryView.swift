@@ -56,7 +56,7 @@ private struct HistoryTotals: View {
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(.system(.title2, design: .rounded).bold()).monospacedDigit()
+            Text(value).font(Theme.number(.title2)).monospacedDigit()
             Text(label).font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity)
@@ -82,7 +82,7 @@ private struct LockRow: View {
         HStack(spacing: 12) {
             Image(systemName: record.source.icon)
                 .font(.body)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Theme.accent)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
                 Text(timeRange).font(.subheadline.weight(.semibold))
@@ -114,13 +114,13 @@ private struct LockRow: View {
 
     @ViewBuilder private var badge: some View {
         if record.isRunning {
-            tag("Now", color: .accentColor)
+            tag("Now", color: Theme.accent)
         } else if record.countedNight {
-            tag("Night", color: .orange)
+            tag("Night", color: Theme.streak)
         } else if record.endedEarly {
             tag("Early", color: .secondary)
         } else {
-            tag("Done", color: .green)
+            tag("Done", color: Theme.success)
         }
     }
 

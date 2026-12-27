@@ -7,6 +7,8 @@ included:
   - ShieldConfig
   - Widget
   - LiveActivity
+  - Watch
+  - WatchWidget
   - NightlockTests
 excluded:
   - Shared/TimeZoneLocations.swift   # generated table
@@ -59,3 +61,19 @@ cyclomatic_complexity:
   error: 25
 large_tuple:
   warning: 4
+
+# Colours and fonts come from Shared/Theme.swift (D36, docs/engineering/09-design-system.md).
+# SkyView.swift is the one exception: its sky palette blends by the sun's height.
+custom_rules:
+  theme_colors:
+    name: "Theme colours"
+    regex: '(UI)?Color\((red|white|hue):|Color\.(orange|purple|pink|yellow|green|blue|red|indigo|mint|teal|cyan|brown)\b|[(:,?]\s*\.(orange|purple|pink|yellow|green|blue|red|indigo|mint|teal|cyan|brown)\b|\.accentColor\b'
+    excluded: 'Shared/Theme\.swift|App/SkyView\.swift|NightlockTests/'
+    message: "Use a colour from Theme (Shared/Theme.swift); see docs/engineering/09-design-system.md"
+    severity: error
+  theme_fonts:
+    name: "Theme fonts"
+    regex: '\.system\(|Font\.custom\(|\.custom\("'
+    excluded: 'Shared/Theme\.swift|NightlockTests/'
+    message: "Use a text style (.headline, .footnote…) or a Theme font; see docs/engineering/09-design-system.md"
+    severity: error

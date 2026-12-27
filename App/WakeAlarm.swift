@@ -114,7 +114,7 @@ enum WakeAlarm {
 
             let attributes = AlarmAttributes<WakeAlarmMetadata>(
                 presentation: AlarmPresentation(alert: .init(title: "Good morning. Lupita's up.")),
-                tintColor: Color(red: 0.55, green: 0.53, blue: 1.0))
+                tintColor: Theme.accent)
             for entry in entries {
                 let time = Alarm.Schedule.Relative.Time(hour: entry.hour, minute: entry.minute)
                 let repeats = Alarm.Schedule.Relative.Recurrence.weekly(entry.mornings.map(weekday))

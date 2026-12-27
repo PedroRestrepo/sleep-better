@@ -11,8 +11,6 @@ struct NightlockWidgetBundle: WidgetBundle {
     }
 }
 
-private let lavender = Color(red: 0.55, green: 0.53, blue: 1.0)
-
 /// Countdown on the Lock Screen and in the Dynamic Island while apps are locked.
 /// Also offered in the .small family, which is how the Apple Watch Smart Stack (and CarPlay)
 /// show it.
@@ -24,14 +22,14 @@ struct NightlockLiveActivity: Widget {
     private var activity: some WidgetConfiguration {
         ActivityConfiguration(for: NightlockActivityAttributes.self) { context in
             ActivityFamilyView(context: context)
-                .activityBackgroundTint(Color(red: 0.06, green: 0.06, blue: 0.16))
+                .activityBackgroundTint(Theme.Night.liveActivity)
                 .activitySystemActionForegroundColor(.white)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 6) {
                         Image("LupitaAsleep").resizable().scaledToFit().frame(width: 36, height: 36)
-                        Text("Lupita").font(.headline).foregroundStyle(lavender)
+                        Text("Lupita").font(.headline).foregroundStyle(Theme.accent)
                     }
                     .padding(.leading, 4)
                 }
@@ -50,15 +48,15 @@ struct NightlockLiveActivity: Widget {
                     .padding(.horizontal, 4)
                 }
             } compactLeading: {
-                Image(systemName: "moon.fill").foregroundStyle(lavender)
+                Image(systemName: "moon.fill").foregroundStyle(Theme.accent)
             } compactTrailing: {
                 Countdown(context: context)
                     .font(.caption.monospacedDigit())
                     .frame(maxWidth: 56)
             } minimal: {
-                Image(systemName: "moon.fill").foregroundStyle(lavender)
+                Image(systemName: "moon.fill").foregroundStyle(Theme.accent)
             }
-            .keylineTint(lavender)
+            .keylineTint(Theme.accent)
         }
     }
 }
@@ -90,7 +88,7 @@ private struct WatchView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(context.isStale ? "Lupita's up" : "Apps locked")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(context.isStale ? .yellow : lavender)
+                    .foregroundStyle(context.isStale ? Theme.stale : Theme.accent)
                 Countdown(context: context)
                     .font(.title3.monospacedDigit().weight(.semibold))
                     .foregroundStyle(.white)
@@ -123,7 +121,7 @@ private struct LockScreenView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(context.isStale ? "Lupita's up" : "Lupita's guarding your phone")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(context.isStale ? .yellow : lavender)
+                        .foregroundStyle(context.isStale ? Theme.stale : Theme.accent)
                         .lineLimit(1)
                     Spacer(minLength: 4)
                     Countdown(context: context)
@@ -164,7 +162,7 @@ private struct Bar: View {
         } currentValueLabel: {
             EmptyView()
         }
-        .tint(lavender)
+        .tint(Theme.accent)
     }
 }
 

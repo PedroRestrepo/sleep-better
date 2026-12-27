@@ -280,3 +280,15 @@ Navy and moon-cream replace black and lavender there first, to try the warmer lo
 changing the whole app. Settings went from "Your night" (six sections) to one row each for
 Sleep schedule, Wind-down, Alarm and Bedtime reminder; the morning tag scan moved to Alarm,
 and "Locking rules" became "Unlocking".
+
+### D36. One theme file for colours and fonts, enforced by lint
+*Context:* before a design pass, the owner asked how the theme is tracked. It wasn't: 21 raw
+colours in 7 files, the accent purple defined four times, fonts picked per screen.
+*Considered:* colour sets in each asset catalog (one per target: App, Widget, Shield, Watch,
+Watch widget); a Swift file with the values; a doc page only.
+*Why:* one Swift file in `Shared/` is compiled into every target, so there's a single copy;
+asset catalogs would need five copies kept in sync. Lint rules make it stick, and a test keeps
+the one unavoidable copy (`AccentColor`, used by iOS for system controls) equal to
+`Theme.accent`. Values stayed the same, so this changes nothing visible; the design pass
+changes values in one place.
+

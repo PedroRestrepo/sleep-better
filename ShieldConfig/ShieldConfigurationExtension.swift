@@ -24,7 +24,7 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
     }
 
     private func make(for name: String?) -> ShieldConfiguration {
-        let lavender = UIColor(red: 0.55, green: 0.53, blue: 1.0, alpha: 1)
+
         let what = name ?? "This app"
 
         let engine = LockEngine.shared
@@ -63,13 +63,13 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         return ShieldConfiguration(
             backgroundBlurStyle: .dark,
             backgroundColor: morning
-                ? UIColor(red: 0.16, green: 0.14, blue: 0.32, alpha: 1)
-                : UIColor(red: 0.07, green: 0.08, blue: 0.18, alpha: 1),
+                ? UIColor(Theme.Night.shieldMorning)
+                : UIColor(Theme.Night.shield),
             icon: UIImage(named: icon),
-            title: ShieldConfiguration.Label(text: title, color: UIColor(red: 0.97, green: 0.95, blue: 0.86, alpha: 1)),
-            subtitle: ShieldConfiguration.Label(text: subtitle, color: UIColor(white: 1, alpha: 0.7)),
+            title: ShieldConfiguration.Label(text: title, color: UIColor(Theme.Night.moonlight)),
+            subtitle: ShieldConfiguration.Label(text: subtitle, color: UIColor.white.withAlphaComponent(0.7)),
             primaryButtonLabel: ShieldConfiguration.Label(text: button, color: .white),
-            primaryButtonBackgroundColor: lavender
+            primaryButtonBackgroundColor: UIColor(Theme.accent)
         )
     }
 

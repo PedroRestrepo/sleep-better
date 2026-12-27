@@ -42,6 +42,9 @@ Rules that overlap with the formatter are disabled. Opt-ins worth knowing:
 - `force_unwrapping`, `force_try`, `force_cast` are **errors**: no `!` crashes.
 - Size limits: function body 110 lines (SwiftUI views run long), file 700, type 500.
 - `Shared/TimeZoneLocations.swift` is excluded (generated).
+- Custom rules `theme_colors` and `theme_fonts`: colours and fonts must come from
+  `Shared/Theme.swift` (see [Design system](09-design-system.md)).
+- `Watch/` and `WatchWidget/` are linted too.
 
 To silence one line, with a reason:
 ```swift

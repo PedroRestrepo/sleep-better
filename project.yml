@@ -143,7 +143,7 @@ targets:
     type: application
     platform: watchOS
     deploymentTarget: "10.0"
-    sources: [Watch, Shared/WatchState.swift, Shared/LockStatus.swift]
+    sources: [Watch, Shared/WatchState.swift, Shared/LockStatus.swift, Shared/Theme.swift]
     info:
       path: Watch/Info.plist
       properties:
@@ -170,7 +170,7 @@ targets:
     type: app-extension
     platform: watchOS
     deploymentTarget: "10.0"
-    sources: [WatchWidget, Shared/WatchState.swift, Shared/LockStatus.swift]
+    sources: [WatchWidget, Shared/WatchState.swift, Shared/LockStatus.swift, Shared/Theme.swift]
     info:
       path: WatchWidget/Info.plist
       properties:

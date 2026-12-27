@@ -1,13 +1,5 @@
 import SwiftUI
 
-/// Colours for the screens you see in bed: deep navy instead of black, moon-cream text instead
-/// of white, so nothing glares at 11 PM.
-enum NightPalette {
-    static let top = Color(red: 0.03, green: 0.04, blue: 0.11)
-    static let bottom = Color(red: 0.08, green: 0.08, blue: 0.17)
-    static let cream = Color(red: 1, green: 0.94, blue: 0.82)
-}
-
 /// The screen while apps are locked. Deliberately almost empty (D35): Lupita asleep under the
 /// moon and when the apps unlock. Extending and unlocking early are quiet text buttons at the
 /// bottom; streak and sleep stats wait for the morning.
@@ -51,7 +43,7 @@ struct LockedScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             ZStack {
-                LinearGradient(colors: [NightPalette.top, NightPalette.bottom], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [Theme.Night.top, Theme.Night.bottom], startPoint: .top, endPoint: .bottom)
                 if !napping { NightSky(moon: MoonPhase(date: model.now)) }
             }
             .modifier(SweepMask(progress: morph?.progress ?? 1))
@@ -74,8 +66,8 @@ struct LockedScreen: View {
         if let until = model.countdownEnd {
             let time = until.addingTimeInterval(model.clockOffset).formatted(date: .omitted, time: .shortened)
             Text(napping ? "Napping until \(time)" : "Until \(time)")
-                .font(.system(size: 30, weight: .regular, design: .serif))
-                .foregroundStyle(NightPalette.cream)
+                .font(Theme.display)
+                .foregroundStyle(Theme.Night.cream)
         }
     }
 
@@ -94,8 +86,8 @@ struct LockedScreen: View {
             earlyUnlock
         }
         .font(.subheadline)
-        .foregroundStyle(NightPalette.cream.opacity(0.55))
-        .tint(NightPalette.cream.opacity(0.55))
+        .foregroundStyle(Theme.Night.cream.opacity(0.55))
+        .tint(Theme.Night.cream.opacity(0.55))
         .frame(height: 44)
     }
 
@@ -170,9 +162,9 @@ struct MoonDust: View, @preconcurrency Animatable {
                     guard let speck = Self.speck(n, lie: lie, moon: moon, target: target) else { continue }
                     let r = 1.2 + 2.3 * LupitaMotion.noise(n + 0.3)
                     let glow = CGRect(x: speck.point.x - r * 3, y: speck.point.y - r * 3, width: r * 6, height: r * 6)
-                    ctx.fill(Path(ellipseIn: glow), with: .color(NightPalette.cream.opacity(0.18 * speck.alpha)))
+                    ctx.fill(Path(ellipseIn: glow), with: .color(Theme.Night.cream.opacity(0.18 * speck.alpha)))
                     let core = CGRect(x: speck.point.x - r, y: speck.point.y - r, width: r * 2, height: r * 2)
-                    ctx.fill(Path(ellipseIn: core), with: .color(NightPalette.cream.opacity(speck.alpha)))
+                    ctx.fill(Path(ellipseIn: core), with: .color(Theme.Night.cream.opacity(speck.alpha)))
                 }
             }
         }
@@ -238,7 +230,7 @@ struct HoldToUnlockButton: View {
             Capsule().fill(Color.secondary.opacity(0.18))
             GeometryReader { g in
                 Capsule()
-                    .fill(Color.accentColor.opacity(0.55))
+                    .fill(Theme.accent.opacity(0.55))
                     .frame(width: max(0, g.size.width * progress))
             }
             Label(holding ? "Keep holding…" : title, systemImage: "hand.tap.fill")
@@ -253,7 +245,7 @@ struct HoldToUnlockButton: View {
         Text(holding ? "Keep holding…" : title)
             .overlay(alignment: .bottomLeading) {
                 GeometryReader { g in
-                    Capsule().fill(NightPalette.cream.opacity(0.8))
+                    Capsule().fill(Theme.Night.cream.opacity(0.8))
                         .frame(width: g.size.width * progress, height: 2)
                         .offset(y: g.size.height + 4)
                 }

@@ -97,9 +97,9 @@ struct ComplicationView: View {
         ZStack {
             AccessoryWidgetBackground()
             VStack(spacing: 0) {
-                Image(systemName: icon).font(.system(size: 14, weight: .semibold))
+                Image(systemName: icon).font(Theme.icon(size: 14, weight: .semibold))
                 Text(entry.status?.shortTime ?? "--")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                    .font(Theme.number(size: 12, weight: .semibold))
                     .minimumScaleFactor(0.6)
             }
         }
@@ -113,7 +113,7 @@ struct ComplicationView: View {
             case .locked(let until):
                 Label("Apps locked", systemImage: icon).font(.headline).widgetAccentable()
                 Text(timerInterval: entry.date...max(entry.date, until), countsDown: true)
-                    .font(.system(.title3, design: .rounded).monospacedDigit())
+                    .font(Theme.number(.title3, weight: .regular).monospacedDigit())
                 Text("until \(LockStatus.time(until))").font(.caption).foregroundStyle(.secondary)
             case .morning:
                 Label("Good morning", systemImage: icon).font(.headline).widgetAccentable()

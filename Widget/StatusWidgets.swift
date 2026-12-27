@@ -66,9 +66,8 @@ struct StatusProvider: TimelineProvider {
     }
 }
 
-private let lavender = Color(red: 0.55, green: 0.53, blue: 1.0)
 private let night = LinearGradient(
-    colors: [Color(red: 0.13, green: 0.12, blue: 0.32), Color(red: 0.05, green: 0.05, blue: 0.15)],
+    colors: [Theme.Night.widgetTop, Theme.Night.widgetBottom],
     startPoint: .top, endPoint: .bottom)
 
 /// Lock Screen: round (time), rectangular (status + streak) and inline (status).
@@ -102,7 +101,7 @@ struct LockScreenStatusView: View {
                 AccessoryWidgetBackground()
                 VStack(spacing: 1) {
                     Image(systemName: icon).font(.caption)
-                    Text(entry.shortTime).font(.system(.caption, design: .rounded).weight(.semibold))
+                    Text(entry.shortTime).font(Theme.number(.caption, weight: .semibold))
                         .minimumScaleFactor(0.6)
                 }
             }
@@ -171,10 +170,10 @@ private struct WeekDots: View {
             ForEach(week) { night in
                 VStack(spacing: 3) {
                     Circle()
-                        .fill(night.done ? lavender : Color.white.opacity(0.18))
-                        .overlay(Circle().strokeBorder(night.isTonight ? lavender : .clear, lineWidth: 1.5))
+                        .fill(night.done ? Theme.accent : Color.white.opacity(0.18))
+                        .overlay(Circle().strokeBorder(night.isTonight ? Theme.accent : .clear, lineWidth: 1.5))
                         .frame(width: 14, height: 14)
-                    Text(night.label).font(.system(size: 9)).foregroundStyle(.white.opacity(0.6))
+                    Text(night.label).font(Theme.fixed(size: 9)).foregroundStyle(.white.opacity(0.6))
                 }
             }
         }

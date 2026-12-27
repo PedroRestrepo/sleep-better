@@ -206,7 +206,7 @@ struct SleepyDust: View {
                 Circle()
                     .fill(
                         i.isMultiple(of: 3)
-                            ? Color(red: 1, green: 0.97, blue: 0.9) : Color(red: 0.96, green: 0.87, blue: 0.72)
+                            ? Theme.Dust.light : Theme.Dust.warm
                     )
                     .frame(width: 2 * p.r * size, height: 2 * p.r * size)
                     .scaleEffect(grow * (1 - pop))
@@ -223,8 +223,8 @@ struct SleepyDust: View {
                 let d = sp.distance * (1 + 0.6 * clear)
                 let a = sp.angle * .pi / 180
                 Image(systemName: "sparkle")
-                    .font(.system(size: size * 0.06))
-                    .foregroundStyle(Color(red: 1, green: 0.93, blue: 0.7))
+                    .font(Theme.icon(size: size * 0.06))
+                    .foregroundStyle(Theme.Dust.sparkle)
                     .scaleEffect(0.6 + 0.4 * abs(sin(progress * 14 + Double(i))))
                     .position(
                         x: (Self.center.x + d * cos(a)) * size, y: (Self.center.y + d * sin(a) - 0.1 * clear) * size
@@ -264,8 +264,8 @@ struct LupitaRigView: View {
                 if let zzz = rig.zzz {
                     ForEach(Array(motion.zs.enumerated()), id: \.offset) { _, p in
                         Text("z")
-                            .font(.system(size: size * (0.07 + 0.06 * p), weight: .heavy, design: .rounded))
-                            .foregroundStyle(NightPalette.cream.opacity(0.75))
+                            .font(Theme.number(size: size * (0.07 + 0.06 * p), weight: .heavy))
+                            .foregroundStyle(Theme.Night.cream.opacity(0.75))
                             .opacity(sin(.pi * p))
                             .position(x: (zzz.x + 0.12 * p) * size, y: (zzz.y - 0.2 * p) * size)
                     }

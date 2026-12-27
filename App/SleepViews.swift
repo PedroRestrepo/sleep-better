@@ -32,7 +32,7 @@ struct SleepCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Does Lupita help you sleep?", systemImage: "heart.text.square.fill")
                 .font(.headline)
-                .foregroundStyle(.primary, .pink)
+                .foregroundStyle(.primary, Theme.health)
             Text(
                 "Connect Apple Health to compare the sleep you get on guarded nights with every other night. Your data stays on your iPhone."
             )
@@ -82,8 +82,8 @@ struct SleepCard: View {
     private func result(_ report: SleepReport, gained: Int) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(SleepReport.headline(gained))
-                .font(.system(.title2, design: .rounded).bold())
-                .foregroundStyle(gained >= 5 ? Color.accentColor : .primary)
+                .font(Theme.number(.title2))
+                .foregroundStyle(gained >= 5 ? Theme.accent : .primary)
             Text("on guarded nights vs. other nights")
                 .font(.subheadline).foregroundStyle(.secondary)
             if let g = report.guardedBedtime, let o = report.otherBedtime {
@@ -111,7 +111,7 @@ struct SleepInsightsView: View {
                         .resizable().scaledToFit().frame(width: 140)
                     if let gained = report.minutesGained {
                         Text(SleepReport.headline(gained))
-                            .font(.system(.largeTitle, design: .rounded).bold())
+                            .font(Theme.number(.largeTitle))
                         Text(summary(gained))
                             .multilineTextAlignment(.center)
                             .foregroundStyle(.secondary)
@@ -125,7 +125,7 @@ struct SleepInsightsView: View {
             Section("Average time asleep") {
                 if let g = report.guardedSleep, let o = report.otherSleep {
                     let top = max(g, o)
-                    bar("Guarded", count: report.guarded.count, value: g, top: top, color: .accentColor)
+                    bar("Guarded", count: report.guarded.count, value: g, top: top, color: Theme.accent)
                     bar("Other nights", count: report.other.count, value: o, top: top, color: .secondary)
                 }
             }
@@ -146,7 +146,7 @@ struct SleepInsightsView: View {
                     .foregroundStyle(by: .value("Night", night.guarded ? "Guarded" : "Other"))
                     .cornerRadius(4)
                 }
-                .chartForegroundStyleScale(["Guarded": Color.accentColor, "Other": Color.secondary.opacity(0.5)])
+                .chartForegroundStyleScale(["Guarded": Theme.accent, "Other": Color.secondary.opacity(0.5)])
                 .chartYAxisLabel("hours")
                 .frame(height: 180)
                 .padding(.vertical, 6)

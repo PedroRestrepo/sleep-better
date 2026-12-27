@@ -21,7 +21,7 @@ struct ProgressPage: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "clock.arrow.circlepath")
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Theme.accent)
                             .frame(width: 28)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("All locks")
@@ -52,15 +52,15 @@ struct StreakRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "flame.fill").foregroundStyle(.orange)
+            Image(systemName: "flame.fill").foregroundStyle(Theme.streak)
             Text(streak == 0 ? "Start a streak tonight" : "\(streak) night\(streak == 1 ? "" : "s") in a row")
                 .font(.subheadline.weight(.semibold))
             Spacer(minLength: 8)
             HStack(spacing: 5) {
                 ForEach(week) { night in
                     Circle()
-                        .fill(night.done ? Color.accentColor : Color.secondary.opacity(0.25))
-                        .overlay(Circle().strokeBorder(night.isTonight ? Color.accentColor : .clear, lineWidth: 1.5))
+                        .fill(night.done ? Theme.accent : Color.secondary.opacity(0.25))
+                        .overlay(Circle().strokeBorder(night.isTonight ? Theme.accent : .clear, lineWidth: 1.5))
                         .frame(width: 10, height: 10)
                 }
             }
@@ -98,9 +98,9 @@ struct StreakCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: "flame.fill").font(.title).foregroundStyle(.orange)
+                Image(systemName: "flame.fill").font(.title).foregroundStyle(Theme.streak)
                 Text("\(streak)")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
+                    .font(Theme.number(size: 44))
                     .contentTransition(.numericText())
                 Text(streak == 0 ? "Start tonight" : streak == 1 ? "night in a row" : "nights in a row")
                     .foregroundStyle(.secondary)
@@ -115,15 +115,15 @@ struct StreakCard: View {
                     VStack(spacing: 6) {
                         ZStack {
                             Circle()
-                                .fill(night.done ? Color.accentColor : Color.secondary.opacity(0.18))
+                                .fill(night.done ? Theme.accent : Color.secondary.opacity(0.18))
                             if night.done {
                                 Image(systemName: "checkmark").font(.caption.bold()).foregroundStyle(.white)
                             } else if night.isTonight {
-                                Image(systemName: "moon.fill").font(.caption).foregroundStyle(Color.accentColor)
+                                Image(systemName: "moon.fill").font(.caption).foregroundStyle(Theme.accent)
                             }
                         }
                         .frame(width: 32, height: 32)
-                        .overlay(Circle().strokeBorder(night.isTonight ? Color.accentColor : .clear, lineWidth: 2))
+                        .overlay(Circle().strokeBorder(night.isTonight ? Theme.accent : .clear, lineWidth: 2))
                         Text(night.label)
                             .font(.caption2.weight(night.isTonight ? .bold : .regular))
                             .foregroundStyle(night.isTonight ? .primary : .secondary)

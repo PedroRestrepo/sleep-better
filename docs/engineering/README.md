@@ -19,6 +19,7 @@ the App Store listing, not engineering docs.
 | 6 | [UI](06-ui.md) | SwiftUI screens, the app model, the sky (sun, moon, palette), the mascot pipeline, demo mode |
 | 7 | [Build and release](07-build-and-release.md) | XcodeGen, signing, building from the command line, the simulator, TestFlight, App Store |
 | 8 | [Code quality](08-code-quality.md) | Formatter, linter, Swift 6 strictness, tests, mutation testing, CI, pre-commit hook |
+| 9 | [Design system](09-design-system.md) | `Theme.swift`: every colour and font in one place, the lint rules that enforce it, the look-and-voice rules |
 | — | [Decisions](decisions.md) | A log of design decisions and the alternatives that were turned down |
 | — | [Changelog](changelog.md) | What changed, newest first, with the reason |
 

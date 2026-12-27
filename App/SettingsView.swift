@@ -422,7 +422,7 @@ private struct TagSettings: View {
             Section {
                 LabeledContent("Status") {
                     Text(model.tagPaired ? "Paired ✓" : "Not paired")
-                        .foregroundStyle(model.tagPaired ? Color.green : Color.secondary)
+                        .foregroundStyle(model.tagPaired ? Theme.success : Color.secondary)
                 }
                 Button(model.tagPaired ? "Pair a different tag" : "Pair tag") {
                     Task { await model.pairTag() }
@@ -536,7 +536,7 @@ private struct FocusGuide: View {
                     Label {
                         Text("\(i + 1). \(step.0)")
                     } icon: {
-                        Image(systemName: step.1).foregroundStyle(Color.accentColor)
+                        Image(systemName: step.1).foregroundStyle(Theme.accent)
                     }
                 }
             } footer: {
@@ -575,7 +575,7 @@ private struct ShortcutGuide: View {
                         Text("\(index + 1)")
                             .font(.headline.monospacedDigit())
                             .frame(width: 28, height: 28)
-                            .background(Color.accentColor.opacity(0.25), in: Circle())
+                            .background(Theme.accent.opacity(0.25), in: Circle())
                         Label(step.0, systemImage: step.1)
                     }
                     .padding(.vertical, 2)

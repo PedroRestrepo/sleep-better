@@ -208,7 +208,7 @@ private struct SkyCanvas: View {
                 // The front hill is the page itself.
                 ctx.fill(front, with: .color(.black))
             } else {
-                ctx.fill(front, with: .color(Color(red: 0.03, green: 0.035, blue: 0.09).opacity(0.92)))
+                ctx.fill(front, with: .color(Theme.Night.top.opacity(0.92)))
                 ctx.fill(front, with: .color(palette.top.opacity(0.12)))
             }
         }
@@ -235,7 +235,7 @@ enum Stars {
 }
 
 enum MoonDrawing {
-    static let lit = Color(red: 0.97, green: 0.95, blue: 0.86)
+    static let lit = Theme.Night.moonlight
 
     /// The lit part of the disc. From the northern hemisphere waxing moons are lit on the
     /// right and waning ones on the left; from the southern hemisphere you're upside down

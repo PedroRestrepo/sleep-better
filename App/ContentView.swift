@@ -242,7 +242,7 @@ struct ContentView: View {
                     .opacity(morph?.hideHome == true ? 0 : 1)
             }
             .listRowBackground(
-                (lockDisabled ? Color.secondary.opacity(0.3) : Color.accentColor)
+                (lockDisabled ? Color.secondary.opacity(0.3) : Theme.accent)
                     .opacity(morph?.hideHome == true ? 0 : 1)
                     .background(ScreenFrameReader(frame: $lockButtonFrame))
             )
@@ -463,7 +463,7 @@ struct CheckInView: View {
                         rate(i + 1)
                     } label: {
                         VStack(spacing: 4) {
-                            Text(Self.faces[i]).font(.system(size: 38))
+                            Text(Self.faces[i]).font(Theme.icon(size: 38))
                             Text(Self.words[i]).font(.caption2).foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity)

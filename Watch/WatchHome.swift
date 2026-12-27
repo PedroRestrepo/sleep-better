@@ -50,7 +50,7 @@ struct WatchHome: View {
         Group {
             lupita("LupitaAsleep")
             Text(timerInterval: now...max(now, until), countsDown: true)
-                .font(.system(size: 30, weight: .semibold, design: .rounded).monospacedDigit())
+                .font(Theme.number(size: 30, weight: .semibold).monospacedDigit())
                 .multilineTextAlignment(.center)
             Text("until \(LockStatus.time(until))").font(.footnote).foregroundStyle(.secondary)
             Button {
@@ -115,7 +115,7 @@ struct WatchHome: View {
         Label {
             Text(text)
         } icon: {
-            Image(systemName: "flame.fill").foregroundStyle(.orange)
+            Image(systemName: "flame.fill").foregroundStyle(Theme.streak)
         }
         .font(.footnote)
         .foregroundStyle(.secondary)
