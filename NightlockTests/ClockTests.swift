@@ -182,4 +182,23 @@ struct ExtendTests {
         #expect(t?.opensAt == date(2026, 12, 26, 8))
         #expect(t?.until == date(2026, 12, 26, 10))
     }
+
+    @Test func stopsTwentyFourHoursFromNow() {
+        let e = makeEngine(clock: TestClock(date(2026, 12, 25, 22)))
+        e.lockedUntil = date(2026, 12, 26, 21, 50)
+        // Only 10 of the 15 minutes fit before the cap.
+        #expect(e.extendedTimes(by: 15)?.until == date(2026, 12, 26, 22))
+        e.lockedUntil = date(2026, 12, 26, 22)
+        #expect(e.extendedTimes(by: 15) == nil)
+        #expect(!e.canExtend)
+    }
+
+    @Test func theCapShiftsTheMorningGateByTheSameAmount() {
+        let e = makeEngine(clock: TestClock(date(2026, 12, 25, 22)))
+        e.gateOpensAt = date(2026, 12, 26, 19, 50)
+        e.lockedUntil = date(2026, 12, 26, 21, 50)
+        let t = e.extendedTimes(by: 60)
+        #expect(t?.until == date(2026, 12, 26, 22))
+        #expect(t?.opensAt == date(2026, 12, 26, 20))
+    }
 }

@@ -3,16 +3,26 @@ import Foundation
 /// Extending, the emergency unlock, and when the screen should next change by itself. Kept
 /// apart from LockEngine.swift only to keep that file a readable size; same type.
 extension LockEngine {
-    /// Extend choices on the locked screen, in minutes.
+    /// Extend choices on the Watch, in minutes. The phone's locked screen uses the first one
+    /// as its "+15 min" button, tapped as often as you like.
     static let extendChoices = [15, 30, 60]
 
+    /// A lock never runs past this far from now, however often "+15 min" is tapped.
+    static let maxLockAhead: TimeInterval = 24 * 3600
+
     /// The running lock's new end (and morning-gate time) if extended by `minutes`; nil when
-    /// unlocked. Both move by the same amount, so the morning gate stays as long as before.
+    /// unlocked or already at the 24-hour cap. Both move by the same amount, so the morning
+    /// gate stays as long as before; near the cap the step shrinks to fit.
     func extendedTimes(by minutes: Int) -> (until: Date, opensAt: Date?)? {
         guard isLocked, let until = lockedUntil else { return nil }
-        let delta = TimeInterval(minutes * 60)
+        let room = clock().addingTimeInterval(Self.maxLockAhead).timeIntervalSince(until)
+        let delta = min(TimeInterval(minutes * 60), room)
+        guard delta >= 60 else { return nil }
         return (until.addingTimeInterval(delta), gateOpensAt?.addingTimeInterval(delta))
     }
+
+    /// Whether "+15 min" can still add time (false at the 24-hour cap).
+    var canExtend: Bool { extendedTimes(by: 1) != nil }
 
     /// Strict mode's way out when the tag is out of reach (lost, at a friend's): a few a month.
     static let emergencyUnlocksPerMonth = 3

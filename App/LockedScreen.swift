@@ -10,6 +10,12 @@ struct LockedScreen: View {
     /// Where Lupita ends up, on screen (the moon dust aims for it).
     @State private var lupitaFrame: CGRect = .zero
     @State private var confirmingUnlock = false
+    /// "+15 min": minutes added since this screen appeared, the "+30 min" labels floating up,
+    /// and a counter that triggers the bounce, the haptic and Lupita's snuggle.
+    @State private var added = 0
+    @State private var floats: [FloatingLabel.Item] = []
+    @State private var taps = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var detailsOpacity: Double { morph.map { $0.details ? 1 : 0 } ?? 1 }
 
@@ -27,6 +33,19 @@ struct LockedScreen: View {
                     }
                 }
                 .modifier(MorphFrom(source: morph?.lupita, progress: morph?.progress ?? 1))
+            }
+            // Each "+15 min" she sinks a little deeper into sleep.
+            .keyframeAnimator(initialValue: CGSize(width: 1, height: 1), trigger: taps) { view, scale in
+                view.scaleEffect(x: scale.width, y: scale.height, anchor: .bottom)
+            } keyframes: { _ in
+                KeyframeTrack(\.width) {
+                    SpringKeyframe(1.03, duration: 0.14)
+                    SpringKeyframe(1, duration: 0.5, spring: .bouncy)
+                }
+                KeyframeTrack(\.height) {
+                    SpringKeyframe(0.95, duration: 0.14)
+                    SpringKeyframe(1, duration: 0.5, spring: .bouncy)
+                }
             }
             .frame(maxWidth: 320)
             .aspectRatio(1, contentMode: .fit)
@@ -68,6 +87,7 @@ struct LockedScreen: View {
             Text(napping ? "Napping until \(time)" : "Until \(time)")
                 .font(Theme.display)
                 .foregroundStyle(Theme.Night.cream)
+                .contentTransition(.numericText())  // the digits roll on "+15 min"
         }
     }
 
@@ -75,20 +95,51 @@ struct LockedScreen: View {
 
     private var controls: some View {
         HStack(spacing: 36) {
-            Menu {
-                ForEach(LockEngine.extendChoices, id: \.self) { minutes in
-                    Button("\(DurationText.label(minutes)) more") { model.extendLock(by: minutes) }
-                }
-            } label: {
-                Text("Extend")
-            }
-            .accessibilityHint("Keeps your apps locked longer")
+            extendButton
             earlyUnlock
         }
         .font(.subheadline)
         .foregroundStyle(Theme.Night.cream.opacity(0.55))
         .tint(Theme.Night.cream.opacity(0.55))
         .frame(height: 44)
+    }
+
+    /// One tap, 15 more minutes; tap again for more (D39). Fun on purpose: keeping the apps
+    /// locked is the action we want people to repeat.
+    private var extendButton: some View {
+        Button {
+            let step = LockEngine.extendChoices[0]
+            let changed = withAnimation(.snappy) { model.extendLock(by: step) }
+            guard changed else { return }
+            added += step
+            taps += 1
+            guard !reduceMotion else { return }
+            let item = FloatingLabel.Item(text: "+\(DurationText.label(added))")
+            floats.append(item)
+            Task {
+                try? await Task.sleep(for: .seconds(1.2))
+                floats.removeAll { $0.id == item.id }
+            }
+        } label: {
+            Text("+15 min")
+        }
+        .disabled(!model.canExtend)
+        .keyframeAnimator(initialValue: 1.0, trigger: taps) { view, scale in
+            view.scaleEffect(scale)
+        } keyframes: { _ in
+            SpringKeyframe(1.2, duration: 0.1)
+            SpringKeyframe(1, duration: 0.4, spring: .bouncy)
+        }
+        .overlay(alignment: .top) {
+            ZStack {
+                ForEach(floats) { FloatingLabel(text: $0.text) }
+            }
+            .fixedSize()
+            .allowsHitTesting(false)
+        }
+        .sensoryFeedback(.increase, trigger: taps)
+        .accessibilityLabel("Add 15 minutes")
+        .accessibilityHint("Keeps your apps locked longer")
     }
 
     @ViewBuilder
@@ -122,6 +173,42 @@ struct LockedScreen: View {
             text += " Without the tag: \(left) of \(LockEngine.emergencyUnlocksPerMonth) left this month."
         }
         return text
+    }
+}
+
+/// The amber "+30 min" that rises from the "+15 min" button and fades, like a coin in a game.
+struct FloatingLabel: View {
+    struct Item: Identifiable {
+        let id = UUID()
+        let text: String
+    }
+    struct Values {
+        var y: CGFloat = 0
+        var opacity: Double = 0
+        var scale: CGFloat = 0.7
+    }
+    let text: String
+    @State private var go = false
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.accent)
+            .keyframeAnimator(initialValue: Values(), trigger: go) { view, v in
+                view.scaleEffect(v.scale).opacity(v.opacity).offset(y: v.y)
+            } keyframes: { _ in
+                KeyframeTrack(\.y) { CubicKeyframe(-64, duration: 1.1) }
+                KeyframeTrack(\.opacity) {
+                    LinearKeyframe(1, duration: 0.12)
+                    LinearKeyframe(1, duration: 0.5)
+                    LinearKeyframe(0, duration: 0.48)
+                }
+                KeyframeTrack(\.scale) {
+                    SpringKeyframe(1.15, duration: 0.18)
+                    SpringKeyframe(1, duration: 0.4)
+                }
+            }
+            .onAppear { go = true }
     }
 }
 

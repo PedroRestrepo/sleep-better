@@ -5,6 +5,10 @@ App Store versions are noted in brackets.
 
 ## 2026-12-27
 
+- **"+15 min" replaces Extend** on the locked screen (D39): one tap per 15 minutes with a rolling
+  time, a floating running total, a haptic and Lupita snuggling down; no more OK alert. Locks
+  are capped at 24 hours from now. The Live Activity now moves its end time after an extend.
+- Fixed: the Watch Smart Stack countdown sat to the right of the other lines.
 - **New app icon** (D38): the crescent and keyhole in cream-to-amber on night navy, for iPhone and
   Watch.
 - Watch titles ("Locks at…", "Good morning") use the serif; the `locked` demo starts a Live

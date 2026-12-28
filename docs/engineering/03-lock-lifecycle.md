@@ -107,12 +107,16 @@ reschedules. Tests: `OneNightTests`.
 
 ## Extending a lock
 
-The locked screen's main button is "Extend lock", with 15 min, 30 min or 1 hour (D29).
-`LockEngine.extend(by:)` moves `lockedUntil`, and `gateOpensAt` if there is one, by the same
+The locked screen's "+15 min" button adds 15 minutes per tap, as often as you like (D39); the
+Watch offers 15 min, 30 min or 1 hour. A lock never ends more than 24 hours from now
+(`LockEngine.maxLockAhead`): near the cap the last step shrinks to fit, and at the cap
+`canExtend` is false and the button greys out. `LockEngine.extend(by:)` moves `lockedUntil`, and `gateOpensAt` if there is one, by the same
 amount. It goes through `startLock`, so it re-arms the Screen Time end and updates the
 running History record's planned end. It stays the same lock: `lockStartedAt` doesn't change,
 and the streak counts the night once. The pure part, `extendedTimes(by:)`, is tested in
-`ExtendTests`. Analytics: `Lock.extended` (minutes).
+`ExtendTests` (including the cap). Analytics: `Lock.extended` (minutes). After each extend,
+`LiveActivityController.sync` moves the Live Activity's end too (before D39 it kept the old
+time until the next app launch).
 
 ## Ending a lock
 

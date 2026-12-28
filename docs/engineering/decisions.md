@@ -311,3 +311,13 @@ Lupita asleep under the moon; C, a navy crescent on an amber background.
 *Why:* the owner picked A. It keeps the shape people already know, matches the locked screen's
 navy and moon-cream, and stays readable at Home Screen size, where Lupita (B) gets too small.
 
+### D39. Extend is one "+15 min" button, tapped as often as you like
+*Context:* the locked screen's "Extend" was a `Menu` (15 min / 30 min / 1 hour); iOS draws it
+next to the button, off centre, covering the bottom row. Each extend also showed an OK alert.
+*Considered:* inline pills (+15 / +30 / +1 hr) that replace the bottom row; one "+15 min"
+button tapped repeatedly; a small bottom sheet; tapping the time itself.
+*Why:* the owner picked "+15 min": the fastest action, and it can be made satisfying to repeat
+(rolling time, floating running total, haptic, Lupita snuggling down), which suits the North
+Star of keeping apps blocked. The alert went: the time line is the confirmation. Endless
+tapping is capped at 24 hours from now. The Watch keeps its three choices.
+

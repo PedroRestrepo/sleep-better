@@ -36,6 +36,7 @@ struct NightlockLiveActivity: Widget {
                 DynamicIslandExpandedRegion(.trailing) {
                     Countdown(context: context)
                         .font(.title3.monospacedDigit().weight(.semibold))
+                        .multilineTextAlignment(.trailing)
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -52,6 +53,7 @@ struct NightlockLiveActivity: Widget {
             } compactTrailing: {
                 Countdown(context: context)
                     .font(.caption.monospacedDigit())
+                    .multilineTextAlignment(.trailing)
                     .frame(maxWidth: 56)
             } minimal: {
                 Image(systemName: "moon.fill").foregroundStyle(Theme.accent)
@@ -93,6 +95,7 @@ private struct WatchView: View {
                     .font(.title3.monospacedDigit().weight(.semibold))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(watchLine(context))
                     .font(.caption2)
                     .foregroundStyle(.white.opacity(0.6))
@@ -127,6 +130,7 @@ private struct LockScreenView: View {
                     Countdown(context: context)
                         .font(.title3.monospacedDigit().weight(.semibold))
                         .foregroundStyle(.white)
+                        .multilineTextAlignment(.trailing)
                 }
                 Bar(context: context)
                 Text(unlockLine(context))
@@ -145,8 +149,9 @@ private struct Countdown: View {
         if context.isStale || context.state.unlockAt <= Date() {
             Text("Done")
         } else {
+            // Alignment is set by each caller: a timer reserves room for its widest value, so
+            // it must be told which edge to hug (here it would override the caller's choice).
             Text(timerInterval: Date()...context.state.unlockAt, countsDown: true)
-                .multilineTextAlignment(.trailing)
         }
     }
 }

@@ -647,17 +647,28 @@ extension AppModel {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
-    /// Locked screen's main action: keep the apps locked a little longer.
-    func extendLock(by minutes: Int) {
+    /// Locked screen's main action: keep the apps locked a little longer. No alert on success:
+    /// the screen's big time line rolls to the new end (the button can be tapped repeatedly).
+    /// Returns false when nothing changed (at the 24-hour cap, or an error).
+    @discardableResult
+    func extendLock(by minutes: Int) -> Bool {
+        if demoScreen != nil, let until = lockedUntil {  // demo: no real lock to extend
+            lockedUntil = until.addingTimeInterval(TimeInterval(minutes * 60))
+            return true
+        }
         do {
-            guard let end = try engine.extend(by: minutes) else { return }
+            guard try engine.extend(by: minutes) != nil else { return false }
             Analytics.shared.send(.lockExtended, ["minutes": String(minutes)])
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
             refresh()
-            message = "Locked until \(end.formatted(date: .omitted, time: .shortened))."
             Task { await LiveActivityController.sync(lockedUntil: engine.countdownEnd) }
-        } catch { message = error.localizedDescription }
+            return true
+        } catch {
+            message = error.localizedDescription
+            return false
+        }
     }
+
+    var canExtend: Bool { demoScreen != nil || engine.canExtend }
 
     func setWakeAlarm(_ on: Bool) async {
         if on, !(await WakeAlarm.requestPermission()) {

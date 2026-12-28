@@ -23,11 +23,17 @@ enum LiveActivityController {
         }
     }
 
-    /// Keeps the activity in sync with the real lock state (e.g. after the morning auto-unlock).
+    /// Keeps the activity in sync with the real lock state: starts it, moves its end after an
+    /// extend, ends it after the morning auto-unlock.
     static func sync(lockedUntil: Date?) async {
         let running = Activity<NightlockActivityAttributes>.activities
         if let until = lockedUntil, until > Date() {
             if running.isEmpty { await start(until: until) }
+            // Extended: move the countdown instead of leaving the old end on the Lock Screen.
+            for activity in running where activity.content.state.unlockAt != until {
+                let state = NightlockActivityAttributes.ContentState(unlockAt: until)
+                await activity.update(ActivityContent(state: state, staleDate: until))
+            }
         } else if !running.isEmpty {
             await endAll()
         }
