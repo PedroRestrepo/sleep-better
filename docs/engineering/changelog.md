@@ -5,6 +5,7 @@ App Store versions are noted in brackets.
 
 ## 2026-12-28
 
+- Build 1.1 (6) uploaded to TestFlight.
 - No more "Tag paired ✓" alert after scanning: the iOS scan sheet already confirms it ("Paired ✓",
   "Focus sticker ready ✓").
 - Onboarding: after allowing Screen Time access, new users land on Apps to block with Apple's
