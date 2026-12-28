@@ -556,6 +556,22 @@ final class LockEngine: @unchecked Sendable {
         return end
     }
 
+    /// A fixed-length lock from a focus sticker (D41): no morning gate. Does nothing while
+    /// already locked, so a desk sticker can't shorten a night's lock. Returns the end, or nil.
+    @discardableResult
+    func lock(forMinutes minutes: Int, source: LockRecord.Source) throws -> Date? {
+        guard let end = focusLockEnd(minutes: minutes) else { return nil }
+        guard hasSelection else { throw LockError.nothingSelected }
+        guard canLockManually else { throw LockError.needsTag }
+        try startLock(from: clock(), opensAt: nil, until: end, source: source)
+        return lockedUntil
+    }
+
+    /// When a focus lock started now would end; nil while already locked.
+    func focusLockEnd(minutes: Int) -> Date? {
+        isLocked ? nil : clock().addingTimeInterval(TimeInterval(minutes * 60))
+    }
+
     private func startLock(
         from now: Date, opensAt: Date?, until requested: Date,
         source: LockRecord.Source

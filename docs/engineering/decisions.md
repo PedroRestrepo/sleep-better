@@ -335,3 +335,16 @@ own, and the Shortcuts NFC automation already covers "tap the sticker to lock". 
 needs nothing and stops the banner, because iOS only offers to open links. It overwrites the
 sticker, which the owner accepted.
 
+### D41. Sticker links: tapping a sticker opens Nightlock and starts a lock
+*Context:* the owner expected tapping the paired sticker (or one at their work desk) to start
+a lock without going into the app. D40 had written a silent text label instead.
+*Considered:* the Shortcuts NFC automation (the app never opens, but every user builds it by
+hand); a universal link on the sticker (zero setup, iOS shows "Open in Nightlock", the app
+opens briefly); a custom URL scheme (iOS doesn't open those from stickers).
+*Why:* zero setup reaches every user, and the banner is the confirmation the owner wanted.
+The website it needs is free: GitHub Pages at pedrorestrepo.github.io holds Apple's
+association file and a fallback page. The link says what the sticker does, so a desk sticker
+can lock for a set time ("focus sticker"). Links only start locks, never end them. This
+replaces D40's text label; one-tap locking from D40 stays. Shortcuts stays documented for
+people who want no app at all.
+

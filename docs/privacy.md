@@ -19,9 +19,12 @@ To work, Nightlock keeps a few settings on your iPhone, in storage only Nightloc
 - **Your lock settings:** wake-up time (and weekend wake-up time, or a one-off change for tomorrow, if you set one), lock length, bedtime schedule, Strict/Flexible mode, and the
   "can't delete apps while locked" option.
 - **The ID of the NFC tag you pair** (a short hardware serial number), so only that tag can unlock early.
-  When you pair it, Nightlock replaces whatever was on the sticker (for example a web link) with
-  the word "Nightlock", so tapping it by accident doesn't open a website. Nothing about you is
-  written to it.
+  When you pair a sticker (or write a focus sticker), Nightlock replaces whatever was on it with
+  a Nightlock link, `https://pedrorestrepo.github.io/nightlock/tag?…`, that says only what
+  the sticker does ("bedtime" or "lock for 2 hours"). Nothing about you is written to it. Tapping
+  it opens Nightlock; the link is never sent anywhere. Without the app installed, it opens a
+  plain page on GitHub Pages explaining the sticker (GitHub may log that visit like any
+  website).
 - **Your streak:** the dates of nights you completed. Only dates are stored.
 - **Your lock history:** when each lock started and ended, what started it (button, tag, bedtime, Focus,
   Shortcut, notification or Apple Watch) and how it ended. It never includes which apps were blocked.

@@ -82,6 +82,13 @@ struct ContentView: View {
             CheckInView { model.rateLastNight($0) }
                 .presentationDetents([.medium])
         }
+        // A Nightlock sticker was tapped and the user chose "Open in Nightlock" (D41).
+        .onOpenURL { url in
+            guard let link = StickerLink(url: url) else { return }
+            if model.demoScreen != nil { return playMorph() }
+            // On a cold launch the home screen may not be measured yet: skip the transition.
+            model.openSticker(link, willLock: lupitaFrame == .zero ? {} : beginMorph)
+        }
         .alert(
             model.message ?? "",
             isPresented: Binding(

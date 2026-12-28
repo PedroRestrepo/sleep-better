@@ -5,6 +5,10 @@ App Store versions are noted in brackets.
 
 ## 2026-12-27
 
+- **Sticker links** (D41): pairing writes a Nightlock link on the sticker; with the app closed,
+  tapping the sticker shows "Open in Nightlock" and starts the lock. New **focus sticker**
+  (Settings › NFC tag): any sticker can start a 30 min–4 hr lock, e.g. at a desk. Apple's
+  association file is hosted free at pedrorestrepo.github.io.
 - **Lock with one tap** (D40): the lock button no longer asks for the sticker; the sticker is for
   unlocking early and the morning. Pairing writes a plain "Nightlock" label over whatever the
   sticker held, so stray taps no longer offer to open a website.

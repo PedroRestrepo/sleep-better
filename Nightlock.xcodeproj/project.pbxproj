@@ -22,16 +22,17 @@
 		1B2AEBCBA6F22CA91B035391 /* AnalyticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF7C714AEAAD1E6E2CECF0F /* AnalyticsTests.swift */; };
 		1BCDC9BB47357553E6CEF52A /* LockStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A93FE906E63CEBA49442F8FE /* LockStatusTests.swift */; };
 		1F1D07943FDB1AB35CBF3B01 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8191E4875DF9D79A5C843807 /* Theme.swift */; };
+		1F25AC13B7BED296E3E29E50 /* StickerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E71739D8C7C0C46823A19C6B /* StickerLink.swift */; };
 		201F64669925ED6FEDEC5A82 /* DayCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */; };
 		20C9552445C9E0963F55C470 /* DayCycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0E0FA183B6CEF30755D00A2 /* DayCycle.swift */; };
 		2368535198EB09656B1D32DC /* LupitaAnimationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C57B4EF7DD3F7D9D2EB9170F /* LupitaAnimationTests.swift */; };
 		26D241A13A4C8ABA1B0FFD8A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 51FB6DFC2D3032F2B17DE217 /* Assets.xcassets */; };
+		272D013B520025B38A3A398C /* StickerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E71739D8C7C0C46823A19C6B /* StickerLink.swift */; };
 		282726440684C03F3F026155 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B55A8BD23D124A4587A5B04 /* Intents.swift */; };
 		2B6D2B284CFD9361683D99FB /* WatchState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A1E6346161C03CE39980C0 /* WatchState.swift */; };
 		2EBCC97ACCC76EFACD69588C /* LockEngine+Unlocks.swift in Sources */ = {isa = PBXBuildFile; fileRef = A170AD561CC9F5E3B1D001A2 /* LockEngine+Unlocks.swift */; };
 		2F485952B4C3DF059D7DA563 /* WatchState.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A1E6346161C03CE39980C0 /* WatchState.swift */; };
 		3240E0E7D5827F28853AF098 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F5E780D8334A991D2CF0136 /* Analytics.swift */; };
-		32BFF89E52E3F0A98F013BA8 /* NFCLabelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E18903EF8C01EA0EE8F42BC1 /* NFCLabelTests.swift */; };
 		33F5B3A8A83AE39267411F6F /* BedtimeReminder.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE7ABCB3AAB021D82F0FB30F /* BedtimeReminder.swift */; };
 		421571A712D720EF3EAD6723 /* SleepInsights.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A2DB80472683327BEE9F057 /* SleepInsights.swift */; };
 		456634052A2E8F28D1EFB770 /* NightlockMonitor.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2119A11E307283FF80A807CC /* NightlockMonitor.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -55,6 +56,7 @@
 		70F276CD7C444120629F9918 /* LockEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93F9C839D16E27FBCC2D713E /* LockEngine.swift */; };
 		730BA1A1C61D38F6D398F2BB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 520D08AB46EC17EEF03F80D0 /* Assets.xcassets */; };
 		73AFF427C0C5C0DED88F3B86 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8191E4875DF9D79A5C843807 /* Theme.swift */; };
+		76267E1DCC9642546D64CA5E /* StickerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E71739D8C7C0C46823A19C6B /* StickerLink.swift */; };
 		773473C2850BDCE1A7DDB784 /* LockEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64307309F39175D650CB19DF /* LockEngineTests.swift */; };
 		797F57A4D2611BE654BDCF15 /* ShieldConfigurationExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94E6A73A6A495EABBB5E3F8F /* ShieldConfigurationExtension.swift */; };
 		7E3DE174C9FC6F4EFFEDF80E /* WatchSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3F5FC00DC15D5DA8DA9E9E /* WatchSync.swift */; };
@@ -84,8 +86,10 @@
 		D043B01415021CAF3F0241B7 /* SleepSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD4B404EFB270F67717C7B31 /* SleepSchedule.swift */; };
 		D1661A8C0F4FF6C196A07F10 /* LupitaRig+Generated.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF6176CA9C57A1571149136 /* LupitaRig+Generated.swift */; };
 		D2C6F2ACADE6C742179BE7A5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 983106716474122C65E4152B /* ContentView.swift */; };
+		D4D52C85A1E66C396F4FFE3C /* StickerLinkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FF7F115641A272A7EE172A7 /* StickerLinkTests.swift */; };
 		DA1441991C46C23F15F151A4 /* ProgressPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B22ADB290848D7347BAA21 /* ProgressPage.swift */; };
 		DA53D6872B70C845CEEFF692 /* LockStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA26985945769E1568A499D9 /* LockStatus.swift */; };
+		DBE8D26A3495F584E12859C7 /* NFCStickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80DF9C682FB18EC6E37452D7 /* NFCStickerTests.swift */; };
 		DD388DD468295E7A28EBD653 /* MorningScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48EC088BFAB7DFFE4E73F82B /* MorningScreen.swift */; };
 		E3CF7F291FF53EB53FFFB7A1 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8191E4875DF9D79A5C843807 /* Theme.swift */; };
 		E4107A9A58F2D125F6251B19 /* EmergencyUnlockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBFE973CBC6E11D807E08F9B /* EmergencyUnlockTests.swift */; };
@@ -98,6 +102,7 @@
 		F0229287E8A32DEEF9626CD2 /* SleepScheduleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F47D237F0638C5A24AA3F01 /* SleepScheduleTests.swift */; };
 		F11B774B8CA30668CDF0111D /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = F426DBB2D1C2A6E764E8C0B0 /* TelemetryDeck */; };
 		F3F4131E4C7E153FC4D8CD2A /* ThemeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E46A83B33BFF13891A0B4E63 /* ThemeTests.swift */; };
+		F4402700466D471C48DCFC0F /* StickerLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = E71739D8C7C0C46823A19C6B /* StickerLink.swift */; };
 		F67209B7335CCB2525E91E7F /* SleepInsightsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5FD6C3D59693964FFB96CDC /* SleepInsightsTests.swift */; };
 		F725CFD73830BCCD606EB4BA /* NightlockWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2D9702E0697874E8C06D9F08 /* NightlockWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F81EA5C712AFA875B1C2BC09 /* SkyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28737C841A72B6C650D66559 /* SkyTests.swift */; };
@@ -227,6 +232,7 @@
 		5EFAAB42B29ADA3C2329F40D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		5F47D237F0638C5A24AA3F01 /* SleepScheduleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepScheduleTests.swift; sourceTree = "<group>"; };
 		5FF7C714AEAAD1E6E2CECF0F /* AnalyticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsTests.swift; sourceTree = "<group>"; };
+		5FF7F115641A272A7EE172A7 /* StickerLinkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerLinkTests.swift; sourceTree = "<group>"; };
 		64307309F39175D650CB19DF /* LockEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockEngineTests.swift; sourceTree = "<group>"; };
 		6FA64F2FF1C0AB692DF4ADDF /* WatchStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchStateTests.swift; sourceTree = "<group>"; };
 		712194EEFE01656449519721 /* MoonDrawingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonDrawingTests.swift; sourceTree = "<group>"; };
@@ -237,6 +243,7 @@
 		7BF6176CA9C57A1571149136 /* LupitaRig+Generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LupitaRig+Generated.swift"; sourceTree = "<group>"; };
 		7D7684970469A7BBB8C39A36 /* NightlockShield.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockShield.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		7E017404BC98073A17206981 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		80DF9C682FB18EC6E37452D7 /* NFCStickerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFCStickerTests.swift; sourceTree = "<group>"; };
 		8191E4875DF9D79A5C843807 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		84D857297FF6A75A71A7BCFB /* LockedScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockedScreen.swift; sourceTree = "<group>"; };
 		8B05E5F631474588D28289E8 /* WakeAlarmTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WakeAlarmTests.swift; sourceTree = "<group>"; };
@@ -265,10 +272,10 @@
 		D3827DF6B9B7692359397CCD /* StatusWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWidgets.swift; sourceTree = "<group>"; };
 		DD4B404EFB270F67717C7B31 /* SleepSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepSchedule.swift; sourceTree = "<group>"; };
 		DE7ABCB3AAB021D82F0FB30F /* BedtimeReminder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedtimeReminder.swift; sourceTree = "<group>"; };
-		E18903EF8C01EA0EE8F42BC1 /* NFCLabelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFCLabelTests.swift; sourceTree = "<group>"; };
 		E199ED2818E16E55A97122BB /* WatchHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchHome.swift; sourceTree = "<group>"; };
 		E2A2A9AAEAF62738AD6604B6 /* NightlockWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NightlockWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E46A83B33BFF13891A0B4E63 /* ThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeTests.swift; sourceTree = "<group>"; };
+		E71739D8C7C0C46823A19C6B /* StickerLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerLink.swift; sourceTree = "<group>"; };
 		E77E00198373C7A6089A96BE /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E9B5067C15EDCFFFEBBD1B33 /* NightlockMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightlockMonitor.swift; sourceTree = "<group>"; };
 		EA26985945769E1568A499D9 /* LockStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockStatus.swift; sourceTree = "<group>"; };
@@ -299,6 +306,7 @@
 				A170AD561CC9F5E3B1D001A2 /* LockEngine+Unlocks.swift */,
 				EA26985945769E1568A499D9 /* LockStatus.swift */,
 				DD4B404EFB270F67717C7B31 /* SleepSchedule.swift */,
+				E71739D8C7C0C46823A19C6B /* StickerLink.swift */,
 				8191E4875DF9D79A5C843807 /* Theme.swift */,
 				3EB2735C2593E50FCD0A824F /* TimeZoneLocations.swift */,
 				F1A1E6346161C03CE39980C0 /* WatchState.swift */,
@@ -402,12 +410,13 @@
 				C57B4EF7DD3F7D9D2EB9170F /* LupitaAnimationTests.swift */,
 				712194EEFE01656449519721 /* MoonDrawingTests.swift */,
 				094AB2D3297D61D14898E615 /* MorningGateTests.swift */,
-				E18903EF8C01EA0EE8F42BC1 /* NFCLabelTests.swift */,
+				80DF9C682FB18EC6E37452D7 /* NFCStickerTests.swift */,
 				12574534A09A77AD09B55F01 /* OneNightTests.swift */,
 				C06E0AC8CA99B08ADB199CF4 /* ProgressTests.swift */,
 				28737C841A72B6C650D66559 /* SkyTests.swift */,
 				B5FD6C3D59693964FFB96CDC /* SleepInsightsTests.swift */,
 				5F47D237F0638C5A24AA3F01 /* SleepScheduleTests.swift */,
+				5FF7F115641A272A7EE172A7 /* StickerLinkTests.swift */,
 				00EA07F613C1DB62ECFD1C2E /* TestSupport.swift */,
 				E46A83B33BFF13891A0B4E63 /* ThemeTests.swift */,
 				8B05E5F631474588D28289E8 /* WakeAlarmTests.swift */,
@@ -710,6 +719,7 @@
 				4B1106F8275B34F87E54430C /* LockStatus.swift in Sources */,
 				797F57A4D2611BE654BDCF15 /* ShieldConfigurationExtension.swift in Sources */,
 				032F9C743E89A2455ECD6C36 /* SleepSchedule.swift in Sources */,
+				76267E1DCC9642546D64CA5E /* StickerLink.swift in Sources */,
 				1F1D07943FDB1AB35CBF3B01 /* Theme.swift in Sources */,
 				49B1D40E96E3882A3AE89762 /* TimeZoneLocations.swift in Sources */,
 				CC49BAC7EBE8A961E2ABE9EA /* WatchState.swift in Sources */,
@@ -758,6 +768,7 @@
 				421571A712D720EF3EAD6723 /* SleepInsights.swift in Sources */,
 				677FF81FE9C055F99D1344ED /* SleepSchedule.swift in Sources */,
 				9CFC5D29DAA374F2AA4ED9D4 /* SleepViews.swift in Sources */,
+				1F25AC13B7BED296E3E29E50 /* StickerLink.swift in Sources */,
 				A0F2E795A1A97428E36B78D1 /* Theme.swift in Sources */,
 				9A6A5662A131BCB6FB0797B5 /* TimeZoneLocations.swift in Sources */,
 				FE0DA72A7DF4404A16C1ED5D /* TomorrowSheet.swift in Sources */,
@@ -782,12 +793,13 @@
 				2368535198EB09656B1D32DC /* LupitaAnimationTests.swift in Sources */,
 				FA6DD675CBBE30327E7F07E7 /* MoonDrawingTests.swift in Sources */,
 				A085A00DF31B27B14C7E02BA /* MorningGateTests.swift in Sources */,
-				32BFF89E52E3F0A98F013BA8 /* NFCLabelTests.swift in Sources */,
+				DBE8D26A3495F584E12859C7 /* NFCStickerTests.swift in Sources */,
 				1A2D55F430A3397520F46DF9 /* OneNightTests.swift in Sources */,
 				8109ECBC88CD14B4418A361D /* ProgressTests.swift in Sources */,
 				F81EA5C712AFA875B1C2BC09 /* SkyTests.swift in Sources */,
 				F67209B7335CCB2525E91E7F /* SleepInsightsTests.swift in Sources */,
 				F0229287E8A32DEEF9626CD2 /* SleepScheduleTests.swift in Sources */,
+				D4D52C85A1E66C396F4FFE3C /* StickerLinkTests.swift in Sources */,
 				1B0572632BC5AE82F503233F /* TestSupport.swift in Sources */,
 				F3F4131E4C7E153FC4D8CD2A /* ThemeTests.swift in Sources */,
 				BFA735978765BA0A8DB4B917 /* WakeAlarmTests.swift in Sources */,
@@ -805,6 +817,7 @@
 				6A2058A3F8A86F06F555D61F /* LockStatus.swift in Sources */,
 				1662C70F2504E18B938D4593 /* NightlockMonitor.swift in Sources */,
 				D043B01415021CAF3F0241B7 /* SleepSchedule.swift in Sources */,
+				F4402700466D471C48DCFC0F /* StickerLink.swift in Sources */,
 				E7D66AC52C106110FCE552AF /* Theme.swift in Sources */,
 				F86F10A4B7874B9669B0B789 /* TimeZoneLocations.swift in Sources */,
 				2F485952B4C3DF059D7DA563 /* WatchState.swift in Sources */,
@@ -834,6 +847,7 @@
 				9E03158E0C1B0FA1020D7A48 /* NightlockWidget.swift in Sources */,
 				608B0AFFDAA08651478A3370 /* SleepSchedule.swift in Sources */,
 				AFAAC37396447BC051751F0E /* StatusWidgets.swift in Sources */,
+				272D013B520025B38A3A398C /* StickerLink.swift in Sources */,
 				73AFF427C0C5C0DED88F3B86 /* Theme.swift in Sources */,
 				55A123E76D25BD4DCA26D71F /* TimeZoneLocations.swift in Sources */,
 				611C792784ADD6C9512F907A /* WatchState.swift in Sources */,

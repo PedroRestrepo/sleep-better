@@ -202,3 +202,20 @@ struct ExtendTests {
         #expect(t?.opensAt == date(2026, 12, 26, 20))
     }
 }
+
+/// Focus stickers (D41): a fixed-length lock that never touches a running one.
+@Suite("Focus lock")
+struct FocusLockTests {
+    @Test func endsAfterTheChosenLength() {
+        let e = makeEngine(clock: TestClock(date(2026, 12, 28, 9)))
+        #expect(e.focusLockEnd(minutes: 120) == date(2026, 12, 28, 11))
+    }
+
+    @Test func leavesARunningLockAlone() throws {
+        let e = makeEngine(clock: TestClock(date(2026, 12, 28, 6)))
+        e.lockedUntil = date(2026, 12, 28, 7)
+        #expect(e.focusLockEnd(minutes: 30) == nil)
+        #expect(try e.lock(forMinutes: 30, source: .tag) == nil)
+        #expect(e.lockedUntil == date(2026, 12, 28, 7))
+    }
+}

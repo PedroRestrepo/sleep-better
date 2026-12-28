@@ -65,7 +65,13 @@ TestFlight builds expire after 90 days: run `scripts/testflight.sh` again to ref
 4. **Pair NFC tag**: hold the phone near the sticker.
 5. At bedtime: **Go to sleep** (one tap). The sticker is for unlocking early and for the morning.
 
-### Lock by tapping the tag, without opening the app (recommended)
+### Tap the sticker to lock
+
+Pairing writes a Nightlock link onto the sticker. With Nightlock closed, touch the phone to
+the sticker and tap **Open in Nightlock**: the lock starts. For a desk, **Settings › NFC tag ›
+Write focus sticker** makes one that locks for a set time (e.g. 2 hours).
+
+### Lock by tapping the tag, without opening the app at all
 
 Shortcuts app → **Automation** → **+** → **NFC** → Scan the sticker → **Run Immediately** →
 add the action **Nightlock › Toggle Lock** (or **Lock Apps** if you only want the tag to lock).

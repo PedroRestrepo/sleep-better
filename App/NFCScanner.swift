@@ -1,9 +1,9 @@
 @preconcurrency import CoreNFC
 
 /// Reads the hardware UID of an NFC sticker (NTAG213/215/216, MIFARE, ISO15693…); the UID is
-/// unique per sticker, so that's what identifies it. When pairing it also writes a plain-text
-/// "Nightlock" label over whatever the sticker held (D40): iOS reads stickers by itself when
-/// no app is scanning, and a leftover web link made it offer to open a website.
+/// unique per sticker, so that's what identifies it. It can also write a `StickerLink` onto the
+/// sticker (D41), replacing whatever it held: iOS reads stickers by itself when no app is
+/// scanning, and offers "Open in Nightlock" for our link.
 /// Main-actor isolated: the app calls it from the UI; Core NFC calls the delegate methods on its
 /// own queue, so those are `nonisolated` and hop back to the main actor to finish.
 @MainActor
@@ -19,17 +19,27 @@ final class NFCScanner: NSObject, NFCTagReaderSessionDelegate {
         }
     }
 
-    private var session: NFCTagReaderSession?
-    private var continuation: CheckedContinuation<String, Error>?
-    /// Set per scan, read on Core NFC's queue (only while a scan runs, so no race).
-    nonisolated(unsafe) private var writesLabel = false
+    /// A scan's result: the sticker's UID, and whether the requested link was written.
+    struct Scan: Sendable {
+        let uid: String
+        let wrote: Bool
+    }
 
-    /// Shows the system scan sheet and returns the tag UID as a hex string. With `writeLabel`
-    /// it also replaces the sticker's contents with the Nightlock label (skipped, without an
-    /// error, if the sticker is read-only).
-    func scan(message: String, writeLabel: Bool = false) async throws -> String {
+    private var session: NFCTagReaderSession?
+    private var continuation: CheckedContinuation<Scan, Error>?
+    /// Set per scan, read on Core NFC's queue (only while a scan runs, so no race).
+    nonisolated(unsafe) private var linkToWrite: StickerLink?
+
+    /// Shows the system scan sheet and returns the tag UID as a hex string.
+    func scan(message: String) async throws -> String {
+        try await scan(message: message, writing: nil).uid
+    }
+
+    /// Reads the UID and, with `link`, writes it onto the sticker. A read-only or too-small
+    /// sticker still reads fine; `wrote` is then false.
+    func scan(message: String, writing link: StickerLink?) async throws -> Scan {
         guard NFCTagReaderSession.readingAvailable else { throw ScanError.unavailable }
-        writesLabel = writeLabel
+        linkToWrite = link
         return try await withCheckedThrowingContinuation { cont in
             continuation = cont
             session = NFCTagReaderSession(pollingOption: [.iso14443, .iso15693], delegate: self, queue: nil)
@@ -41,7 +51,7 @@ final class NFCScanner: NSObject, NFCTagReaderSessionDelegate {
     /// Delivers the first result and closes the scan sheet. Later calls are ignored (closing the
     /// session triggers the invalidation callback, which reports again).
     /// - Parameter close: the message to close the sheet with; nil when it's already closed.
-    private func finish(_ result: Result<String, Error>, close: String? = nil) {
+    private func finish(_ result: Result<Scan, Error>, close: String? = nil) {
         guard let continuation else { return }
         self.continuation = nil
         continuation.resume(with: result)
@@ -64,49 +74,47 @@ final class NFCScanner: NSObject, NFCTagReaderSessionDelegate {
         let code = (error as? NFCReaderError)?.code
         let cancelled =
             code == .readerSessionInvalidationErrorUserCanceled || code == .readerSessionInvalidationErrorSessionTimeout
-        let result: Result<String, Error> = .failure(cancelled ? ScanError.cancelled : error)
+        let result: Result<Scan, Error> = .failure(cancelled ? ScanError.cancelled : error)
         Task { @MainActor in self.finish(result) }
     }
 
     nonisolated func tagReaderSession(_ session: NFCTagReaderSession, didDetect tags: [NFCTag]) {
         guard let tag = tags.first else { return }
         let read = Self.uid(of: tag)  // the UID is known on detection; connecting confirms the tag
-        let write = writesLabel
+        let link = linkToWrite
         let box = NFCBox(tag)
         session.connect(to: tag) { error in
             let tag = box.value
-            let report: @Sendable (Result<String, Error>, String) -> Void = { result, message in
+            let report: @Sendable (Result<Scan, Error>, String) -> Void = { result, message in
                 Task { @MainActor in self.finish(result, close: message) }
             }
             if let error {
                 report(.failure(error), "Couldn't read the tag. Try again.")
                 return
             }
-            guard write, case .success = read.0, let ndef = Self.ndefTag(tag) else {
-                report(read.0, read.1)
-                return
+            guard case .success(let uid) = read.0 else { return report(.failure(ScanError.unsupportedTag), read.1) }
+            guard let link, let ndef = Self.ndefTag(tag), let message = Self.message(for: link) else {
+                return report(.success(Scan(uid: uid, wrote: false)), read.1)
             }
-            Self.writeLabel(to: ndef) { report(read.0, read.1) }
+            Self.write(message, to: ndef) { wrote in report(.success(Scan(uid: uid, wrote: wrote)), read.1) }
         }
     }
 
-    /// The plain-text record written when pairing. Text, not a URL: iOS only shows its
-    /// "open this link" banner for links, so a text label makes stray taps silent.
-    nonisolated static func labelMessage() -> NFCNDEFMessage? {
-        guard
-            let record = NFCNDEFPayload.wellKnownTypeTextPayload(string: "Nightlock", locale: Locale(identifier: "en"))
-        else { return nil }
+    /// The NDEF message for a sticker link: one URI record.
+    nonisolated static func message(for link: StickerLink) -> NFCNDEFMessage? {
+        guard let record = NFCNDEFPayload.wellKnownTypeURIPayload(url: link.url) else { return nil }
         return NFCNDEFMessage(records: [record])
     }
 
-    /// Writes `labelMessage()` if the sticker is writable and big enough; calls `done` either way.
-    private nonisolated static func writeLabel(to tag: any NFCNDEFTag, then done: @escaping @Sendable () -> Void) {
-        guard let message = labelMessage() else { return done() }
+    /// Writes `message` if the sticker is writable and big enough; reports whether it did.
+    private nonisolated static func write(
+        _ message: NFCNDEFMessage, to tag: any NFCNDEFTag, then done: @escaping @Sendable (Bool) -> Void
+    ) {
         let box = NFCBox((tag, message))
         tag.queryNDEFStatus { status, capacity, error in
             let (tag, message) = box.value
-            guard error == nil, status == .readWrite, capacity >= message.length else { return done() }
-            tag.writeNDEF(message) { _ in done() }
+            guard error == nil, status == .readWrite, capacity >= message.length else { return done(false) }
+            tag.writeNDEF(message) { error in done(error == nil) }
         }
     }
 

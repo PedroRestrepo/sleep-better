@@ -51,22 +51,50 @@ Three frameworks, all needing the **Family Controls** entitlement:
   NDEF message. Any cheap NTAG works, and a copied NDEF record can't fake it (the UID would
   differ). UIDs of cheap tags can be cloned with special hardware; that's an acceptable risk
   for a sleep app.
-- **Pairing writes a label** (D40). NDEF is the standard "what's on this tag" format; a URL
-  record is what makes iOS show "Open example.com" when an idle iPhone touches the sticker.
-  Many stickers ship with (or were given) a link, so `pairTag` calls
-  `scan(writeLabel: true)`, which, after reading the UID, checks `queryNDEFStatus` and, if the
-  sticker is writable, writes one plain-text record, "Nightlock" (`labelMessage()`, tested in
-  `NFCLabelTests`). iOS ignores text records, so stray taps are silent. Read-only stickers
-  are left alone without an error. The UID, not the label, still identifies the sticker.
+- **Stickers carry a Nightlock link** (D41). NDEF is the standard "what's on this tag"
+  format. `scan(message:writing:)` reads the UID and then, if the sticker is writable
+  (`queryNDEFStatus`), writes one URI record with a `StickerLink` URL
+  (`NFCScanner.message(for:)`, tested in `NFCStickerTests`). Pairing writes the bedtime link;
+  Settings › NFC tag › "Write focus sticker" writes a fixed-length one onto any sticker
+  without pairing it. Read-only stickers still pair; `Scan.wrote` is then false. The UID,
+  not the link, still identifies the paired sticker.
 - The delegate API is wrapped in an `async` function with a checked continuation.
 - User cancel and timeout map to `ScanError.cancelled`, which the UI ignores silently.
 - iPhone background tag reading (tap the sticker without opening the app) isn't available
   to our UID read; that's what the **Shortcuts NFC automation** + `LockAppsIntent` path is for.
-  Opening Nightlock from a stray tap would need a universal link (a website domain hosting
-  Apple's `apple-app-site-association` file); not done, see the board.
+  The sticker link is the other path: it opens the app (next section).
 - `Info.plist` needs `NFCReaderUsageDescription`, and the entitlement lists `TAG`. The
   `iso7816.select-identifiers` entry is required by iOS for that tag family even though we
   don't select any application.
+
+## Universal links: tapping a sticker opens Nightlock
+
+When no app is scanning, an iPhone reads NFC stickers by itself. For a link to a website
+that has "claimed" an app, iOS shows a banner, **Open in Nightlock**; one tap opens the app
+with that URL. That's a *universal link*: a normal https link that iOS sends to an app
+instead of Safari. (A custom `nightlock://` scheme doesn't work from stickers.)
+
+- **The claim:** `https://pedrorestrepo.github.io/.well-known/apple-app-site-association`, a
+  JSON file saying the app `54M26SQ86D.com.pedrorestrepo.nightlock` (team ID + bundle ID)
+  handles paths `/nightlock/tag*`. It lives in its own repo,
+  [PedroRestrepo.github.io](https://github.com/PedroRestrepo/PedroRestrepo.github.io), which
+  GitHub Pages serves for free. `.nojekyll` stops GitHub from skipping the dot folder. Apple
+  fetches the file through its own CDN (check with
+  `curl https://app-site-association.cdn-apple.com/a/v1/pedrorestrepo.github.io`), so a
+  change can take a while to reach phones.
+- **The app's side:** the Associated Domains entitlement in `project.yml`:
+  `applinks:pedrorestrepo.github.io`, plus a `?mode=developer` entry that lets Debug builds
+  fetch the file directly (with Settings › Developer › Associated Domains Development on).
+- **The link:** `StickerLink` (`Shared/StickerLink.swift`, tested in `StickerLinkTests`):
+  `…/nightlock/tag?do=bed` locks like the lock button; `…?do=focus&min=120` locks for 2 hours
+  with no morning gate (`LockEngine.lock(forMinutes:)`, which does nothing while already
+  locked). Links only *start* locks: anyone can type a URL, so ending one still needs the
+  paired sticker's UID.
+- **Opening it:** `ContentView` has `.onOpenURL`, which SwiftUI calls for universal links;
+  it hands the parsed link to `AppModel.openSticker`, which plays the lock transition when
+  the home screen is ready. History records these locks with source `tag`.
+- **Without the app,** Safari opens the URL and shows `nightlock/tag/index.html`, a page
+  explaining the sticker.
 
 ## ActivityKit: Live Activity
 

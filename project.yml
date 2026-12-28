@@ -51,6 +51,11 @@ targets:
         com.apple.developer.nfc.readersession.formats: [TAG]
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        # Sticker links (D41). "?mode=developer" lets Debug builds skip Apple's CDN cache
+        # (Settings › Developer › Associated Domains Development); other builds ignore it.
+        com.apple.developer.associated-domains:
+          - applinks:pedrorestrepo.github.io
+          - applinks:pedrorestrepo.github.io?mode=developer
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"

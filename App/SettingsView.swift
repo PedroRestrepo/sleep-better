@@ -475,6 +475,7 @@ private struct RulesSettings: View {
 
 private struct TagSettings: View {
     @EnvironmentObject var model: AppModel
+    @State private var focusMinutes = StickerLink.focusChoices[2]
 
     var body: some View {
         Form {
@@ -487,9 +488,19 @@ private struct TagSettings: View {
                     Task { await model.pairTag() }
                 }
             } footer: {
-                Text(
-                    "Hold the top of your iPhone near the tag."
-                )
+                Text("Unlocks early in Strict mode. Tap it with Nightlock closed to start a lock.")
+            }
+            Section {
+                Picker("Lock for", selection: $focusMinutes) {
+                    ForEach(StickerLink.focusChoices, id: \.self) { Text(DurationText.label($0)).tag($0) }
+                }
+                Button("Write focus sticker") {
+                    Task { await model.writeFocusSticker(minutes: focusMinutes) }
+                }
+            } header: {
+                Text("Focus sticker")
+            } footer: {
+                Text("For a desk: tapping it locks your apps for this long. Any sticker works.")
             }
         }
         .navigationTitle("NFC tag")

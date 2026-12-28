@@ -512,10 +512,11 @@ final class AppModel: ObservableObject {
 
     func pairTag() async {
         do {
-            // Also replaces whatever the sticker held (e.g. a web link) with a plain "Nightlock"
-            // label, so a stray tap doesn't make iOS offer to open someone's website (D40).
+            // Also writes the bedtime sticker link over whatever the sticker held, so tapping it
+            // with Nightlock closed offers to start tonight's lock (D41).
             let uid = try await scanner.scan(
-                message: "Hold the top of your iPhone near the sticker.", writeLabel: true)
+                message: "Hold the top of your iPhone near the sticker.", writing: .bedtime
+            ).uid
             let firstTag = engine.tagID == nil
             engine.tagID = uid
             tagPaired = true
@@ -531,6 +532,19 @@ final class AppModel: ObservableObject {
         } catch { show(error) }
     }
 
+    /// Writes a focus sticker (e.g. for a desk): tapping it starts a lock of `minutes` (D41).
+    /// Any sticker works; it isn't paired, so it doesn't unlock anything.
+    func writeFocusSticker(minutes: Int) async {
+        do {
+            let scan = try await scanner.scan(
+                message: "Hold the top of your iPhone near the sticker.", writing: .focus(minutes: minutes))
+            message =
+                scan.wrote
+                ? "Done. Tapping this sticker starts a \(DurationText.label(minutes)) lock."
+                : "Couldn't write to that sticker. It may be locked; try another one."
+        } catch { show(error) }
+    }
+
     /// The home screen's lock button: one tap, no tag needed (D40). The tag is for getting out
     /// of a lock (Strict early unlock, the morning scan), not into one.
     /// `willLock` runs just before the lock starts (the home screen starts the transition).
@@ -539,10 +553,29 @@ final class AppModel: ObservableObject {
         lockNow(source: .app)
     }
 
-    func lockNow(source: LockRecord.Source = .app) {
+    /// A sticker link opened the app (D41): start the lock it asks for. Ignored while locked:
+    /// links only start locks. `willLock` starts the home screen's transition.
+    func openSticker(_ link: StickerLink, willLock: () -> Void = {}) {
+        refresh()
+        guard !isLocked else { return }
+        willLock()
+        switch link {
+        case .bedtime: lockNow(source: .tag)
+        case .focus(let minutes): lockNow(source: .tag, minutes: minutes)
+        }
+    }
+
+    /// Starts a lock: by the usual rules, or for `minutes` (a focus sticker).
+    func lockNow(source: LockRecord.Source = .app, minutes: Int? = nil) {
         saveSettings()
         do {
-            let countdown = try engine.lock(source: source)
+            let countdown: Date
+            if let minutes {
+                guard let end = try engine.lock(forMinutes: minutes, source: source) else { return }
+                countdown = end
+            } else {
+                countdown = try engine.lock(source: source)
+            }
             Analytics.shared.send(.lockStarted, ["source": source.rawValue])
             syncLockState()
             history = engine.history
