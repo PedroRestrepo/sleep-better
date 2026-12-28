@@ -533,11 +533,9 @@ final class AppModel: ObservableObject {
                 // New users start in Flexible (no tag needed). Once they have a tag, go Strict.
                 earlyUnlock = .strict
                 saveSettings()
-                message =
-                    "Tag paired ✓ Strict mode is on: only this tag unlocks early. You can change this in Settings."
-            } else {
-                message = "Tag paired ✓"
+                message = "Strict mode is on: only this tag unlocks early. You can change this in Settings."
             }
+            // Otherwise no alert: the scan sheet already closed with "Paired ✓".
         } catch { show(error) }
     }
 
@@ -547,10 +545,8 @@ final class AppModel: ObservableObject {
         do {
             let scan = try await scanner.scan(
                 message: "Hold the top of your iPhone near the sticker.", writing: .focus(minutes: minutes))
-            message =
-                scan.wrote
-                ? "Done. Tapping this sticker starts a \(DurationText.label(minutes)) lock."
-                : "Couldn't write to that sticker. It may be locked; try another one."
+            // Success is confirmed by the scan sheet ("Focus sticker ready ✓"); only failure needs an alert.
+            if !scan.wrote { message = "Couldn't write to that sticker. It may be locked; try another one." }
         } catch { show(error) }
     }
 

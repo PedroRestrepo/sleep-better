@@ -96,7 +96,17 @@ final class NFCScanner: NSObject, NFCTagReaderSessionDelegate {
             guard let link, let ndef = Self.ndefTag(tag), let message = Self.message(for: link) else {
                 return report(.success(Scan(uid: uid, wrote: false)), read.1)
             }
-            Self.write(message, to: ndef) { wrote in report(.success(Scan(uid: uid, wrote: wrote)), read.1) }
+            Self.write(message, to: ndef) { wrote in
+                report(.success(Scan(uid: uid, wrote: wrote)), wrote ? Self.doneMessage(for: link) : read.1)
+            }
+        }
+    }
+
+    /// What the scan sheet says as it closes after writing `link` (the only confirmation shown).
+    nonisolated static func doneMessage(for link: StickerLink) -> String {
+        switch link {
+        case .bedtime: "Paired ✓"
+        case .focus: "Focus sticker ready ✓"
         }
     }
 

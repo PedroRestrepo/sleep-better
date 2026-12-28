@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-28
 
+- No more "Tag paired ✓" alert after scanning: the iOS scan sheet already confirms it ("Paired ✓",
+  "Focus sticker ready ✓").
 - Onboarding: after allowing Screen Time access, new users land on Apps to block with Apple's
   picker already open. Refusing access now shows a plain message instead of the system error.
 - Fixed: the welcome screen flashed on every cold launch (D42); the launch screen is now dark on

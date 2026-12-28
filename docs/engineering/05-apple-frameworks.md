@@ -56,7 +56,10 @@ Three frameworks, all needing the **Family Controls** entitlement:
   (`queryNDEFStatus`), writes one URI record with a `StickerLink` URL
   (`NFCScanner.message(for:)`, tested in `NFCStickerTests`). Pairing writes the bedtime link;
   Settings › NFC tag › "Write focus sticker" writes a fixed-length one onto any sticker
-  without pairing it. Read-only stickers still pair; `Scan.wrote` is then false. The UID,
+  without pairing it. Read-only stickers still pair; `Scan.wrote` is then false. The scan
+  sheet's closing line is the confirmation ("Paired ✓", "Focus sticker ready ✓",
+  `doneMessage(for:)`); no alert follows, except the one-time "Strict mode is on" after the
+  first pairing and "Couldn't write to that sticker". The UID,
   not the link, still identifies the paired sticker.
 - The delegate API is wrapped in an `async` function with a checked continuation.
 - User cancel and timeout map to `ScanError.cancelled`, which the UI ignores silently.
