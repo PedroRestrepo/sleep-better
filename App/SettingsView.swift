@@ -134,6 +134,12 @@ private struct AppsSettings: View {
                 .pickerStyle(.segmented)
                 .onChange(of: model.blockMode) { model.saveSettings() }
             }
+            .task {
+                // Nothing chosen yet (e.g. straight after onboarding): open Apple's picker.
+                guard model.blockMode == .selected, model.selectionSummary == "None selected" else { return }
+                try? await Task.sleep(for: .seconds(0.5))
+                showPicker = true
+            }
             Section {
                 if model.blockMode == .selected {
                     Button {

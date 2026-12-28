@@ -468,7 +468,8 @@ final class AppModel: ObservableObject {
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
         } catch {
-            message = "Screen Time access is required: \(error.localizedDescription)"
+            // The system error ("Family Controls authorization canceled") means nothing to people.
+            message = "Nightlock can't put apps to sleep without Screen Time access. Tap the button to try again."
         }
         refresh()
     }

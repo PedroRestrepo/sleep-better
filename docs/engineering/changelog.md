@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-28
 
+- Onboarding: after allowing Screen Time access, new users land on Apps to block with Apple's
+  picker already open. Refusing access now shows a plain message instead of the system error.
 - Fixed: the welcome screen flashed on every cold launch (D42); the launch screen is now dark on
   light-mode phones too.
 - Fixed: tapping a sticker opened Nightlock but didn't start the lock (the link arrives as a

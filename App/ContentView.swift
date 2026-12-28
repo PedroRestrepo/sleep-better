@@ -109,7 +109,13 @@ struct ContentView: View {
                 .multilineTextAlignment(.center).foregroundStyle(.secondary)
             Spacer()
             Button {
-                Task { await model.requestAuthorization() }
+                Task {
+                    await model.requestAuthorization()
+                    // New users go straight on to choosing apps: home can't lock without them.
+                    guard model.authorized, model.selectionSummary == "None selected" else { return }
+                    try? await Task.sleep(for: .seconds(0.4))  // let home replace this screen
+                    settingsPage = .apps
+                }
             } label: {
                 Text("Allow Screen Time access").foregroundStyle(Theme.onAccent)
             }
