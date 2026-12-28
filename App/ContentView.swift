@@ -1,4 +1,5 @@
 import SwiftUI
+import os
 import FamilyControls
 
 struct ContentView: View {
@@ -82,13 +83,13 @@ struct ContentView: View {
             CheckInView { model.rateLastNight($0) }
                 .presentationDetents([.medium])
         }
-        // A Nightlock sticker was tapped and the user chose "Open in Nightlock" (D41).
-        .onOpenURL { url in
-            guard let link = StickerLink(url: url) else { return }
-            if model.demoScreen != nil { return playMorph() }
-            // On a cold launch the home screen may not be measured yet: skip the transition.
-            model.openSticker(link, willLock: lupitaFrame == .zero ? {} : beginMorph)
+        // A Nightlock sticker was tapped and the user chose "Open in Nightlock" (D41). iOS
+        // hands a universal link over as a "browsing web" user activity; SwiftUI only turns
+        // that into `onOpenURL` in some cases, so listen for both.
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            if let url = activity.webpageURL { openLink(url) }
         }
+        .onOpenURL { openLink($0) }
         .alert(
             model.message ?? "",
             isPresented: Binding(
@@ -308,6 +309,18 @@ struct ContentView: View {
         }
     }
 
+    /// Starts the lock a sticker link asks for (D41).
+    private func openLink(_ url: URL) {
+        guard let link = StickerLink(url: url) else {
+            stickerLog.notice("Ignored link \(url.absoluteString, privacy: .public)")
+            return
+        }
+        stickerLog.notice("Sticker link \(url.absoluteString, privacy: .public)")
+        if model.demoScreen != nil { return playMorph() }
+        // On a cold launch the home screen may not be measured yet: skip the transition.
+        model.openSticker(link, willLock: lupitaFrame == .zero ? {} : beginMorph)
+    }
+
     private func playMorph() {
         beginMorph()
         model.demoLock()
@@ -404,3 +417,6 @@ struct CheckInView: View {
         .padding(24)
     }
 }
+
+/// Logs sticker links (Console.app, subsystem com.pedrorestrepo.nightlock, category sticker).
+private let stickerLog = Logger(subsystem: "com.pedrorestrepo.nightlock", category: "sticker")

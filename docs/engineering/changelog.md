@@ -3,6 +3,11 @@
 Newest first. One line per change with the why; link the decision when there is one.
 App Store versions are noted in brackets.
 
+## 2026-12-28
+
+- Fixed: tapping a sticker opened Nightlock but didn't start the lock (the link arrives as a
+  "browsing web" user activity, which `onOpenURL` alone missed).
+
 ## 2026-12-27
 
 - **Sticker links** (D41): pairing writes a Nightlock link on the sticker; with the app closed,

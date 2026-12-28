@@ -90,9 +90,16 @@ instead of Safari. (A custom `nightlock://` scheme doesn't work from stickers.)
   with no morning gate (`LockEngine.lock(forMinutes:)`, which does nothing while already
   locked). Links only *start* locks: anyone can type a URL, so ending one still needs the
   paired sticker's UID.
-- **Opening it:** `ContentView` has `.onOpenURL`, which SwiftUI calls for universal links;
-  it hands the parsed link to `AppModel.openSticker`, which plays the lock transition when
-  the home screen is ready. History records these locks with source `tag`.
+- **Opening it:** iOS hands a universal link to the app as an `NSUserActivity` of type
+  "browsing web" (`activity.webpageURL`). SwiftUI delivers that to
+  `.onContinueUserActivity(NSUserActivityTypeBrowsingWeb)`, and only in some cases to
+  `.onOpenURL`, so `ContentView` listens for both (`openLink`). The first build listened only
+  on `onOpenURL`: a sticker opened the app and nothing happened. `openLink` hands the parsed
+  link to `AppModel.openSticker`, which plays the lock transition when the home screen is
+  ready. Each link is logged (Console.app: subsystem `com.pedrorestrepo.nightlock`,
+  category `sticker`). Test in the Simulator with
+  `xcrun simctl openurl <UDID> "https://pedrorestrepo.github.io/nightlock/tag?do=bed"`.
+  History records these locks with source `tag`.
 - **Without the app,** Safari opens the URL and shows `nightlock/tag/index.html`, a page
   explaining the sticker.
 
