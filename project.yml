@@ -32,6 +32,9 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        # Always dark, from the launch screen on (SwiftUI's preferredColorScheme only starts
+        # after the first frame, so a light-mode phone flashed a white launch screen).
+        UIUserInterfaceStyle: Dark
         UIRequiresFullScreen: true
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false

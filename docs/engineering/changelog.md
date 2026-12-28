@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-28
 
+- Fixed: the welcome screen flashed on every cold launch (D42); the launch screen is now dark on
+  light-mode phones too.
 - Fixed: tapping a sticker opened Nightlock but didn't start the lock (the link arrives as a
   "browsing web" user activity, which `onOpenURL` alone missed).
 

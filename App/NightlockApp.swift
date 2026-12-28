@@ -1,6 +1,7 @@
+import Combine
+import FamilyControls
 import SwiftUI
 import WidgetKit
-import FamilyControls
 
 @main
 struct NightlockApp: App {
@@ -28,7 +29,13 @@ final class AppModel: ObservableObject {
     private let engine = LockEngine.shared
     private let scanner = NFCScanner()
 
-    @Published var authorized = AuthorizationCenter.shared.authorizationStatus == .approved
+    /// Screen Time access, as far as the screens are concerned (see `ScreenTimeAccess`).
+    @Published var authorized = ScreenTimeAccess.showsApp(
+        AuthorizationCenter.shared.authorizationStatus,
+        wasApproved: UserDefaults.standard.bool(forKey: ScreenTimeAccess.wasApprovedKey), settled: false)
+    /// Set by `watchScreenTimeAccess` (ScreenTimeAccess.swift).
+    var accessSettled = false
+    var accessWatch: AnyCancellable?
     @Published var selection: FamilyActivitySelection
     @Published var unlockMode: UnlockMode
     @Published var wakeTime: Date
@@ -105,6 +112,7 @@ final class AppModel: ObservableObject {
         #if DEBUG
             if let demo = ProcessInfo.processInfo.environment["NIGHTLOCK_DEMO"] { applyDemo(demo) }
         #endif
+        watchScreenTimeAccess()
     }
 
     /// Demo mode: pretend to lock for 8 hours (changes nothing on disk).
@@ -257,7 +265,7 @@ final class AppModel: ObservableObject {
         Analytics.shared.sendSettingsSnapshotIfDue(settingsSnapshot)
         rescheduleReminders()
         rescheduleAlarm()
-        authorized = AuthorizationCenter.shared.authorizationStatus == .approved
+        updateAccess()
         engine.reconcile()
         syncLockState()
         loadStreak()
@@ -551,18 +559,6 @@ final class AppModel: ObservableObject {
     func lockFromButton(willLock: () -> Void = {}) {
         willLock()
         lockNow(source: .app)
-    }
-
-    /// A sticker link opened the app (D41): start the lock it asks for. Ignored while locked:
-    /// links only start locks. `willLock` starts the home screen's transition.
-    func openSticker(_ link: StickerLink, willLock: () -> Void = {}) {
-        refresh()
-        guard !isLocked else { return }
-        willLock()
-        switch link {
-        case .bedtime: lockNow(source: .tag)
-        case .focus(let minutes): lockNow(source: .tag, minutes: minutes)
-        }
     }
 
     /// Starts a lock: by the usual rules, or for `minutes` (a focus sticker).

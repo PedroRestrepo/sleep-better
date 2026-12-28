@@ -25,6 +25,7 @@ To work, Nightlock keeps a few settings on your iPhone, in storage only Nightloc
   it opens Nightlock; the link is never sent anywhere. Without the app installed, it opens a
   plain page on GitHub Pages explaining the sticker (GitHub may log that visit like any
   website).
+- **Whether you allowed Screen Time access** (yes/no), so the app opens straight to your home screen.
 - **Your streak:** the dates of nights you completed. Only dates are stored.
 - **Your lock history:** when each lock started and ended, what started it (button, tag, bedtime, Focus,
   Shortcut, notification or Apple Watch) and how it ended. It never includes which apps were blocked.

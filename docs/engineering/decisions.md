@@ -348,3 +348,14 @@ can lock for a set time ("focus sticker"). Links only start locks, never end the
 replaces D40's text label; one-tap locking from D40 stays. Shortcuts stays documented for
 people who want no app at all.
 
+### D42. Remember Screen Time approval instead of adding a splash screen
+*Context:* every cold launch flashed the "Allow Screen Time access" screen, because iOS reports
+`.notDetermined` until it has loaded the real status. The owner asked whether a splash screen
+would help.
+*Considered:* a splash screen held until the status arrives; trusting the last known
+approval.
+*Why:* a splash adds a wait to every launch and only hides the problem. Remembering approval
+shows the home screen on the very first frame; the welcome screen still returns if access is
+really revoked (`.denied`, or `.notDetermined` for more than 3 s). The white launch screen on
+light-mode phones was fixed separately with `UIUserInterfaceStyle: Dark`.
+
