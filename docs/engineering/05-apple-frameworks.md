@@ -48,13 +48,22 @@ Three frameworks, all needing the **Family Controls** entitlement:
 
 `App/NFCScanner.swift`. Decisions:
 - We read the tag's **hardware UID** with `NFCTagReaderSession` (ISO 14443 / 15693), not an
-  NDEF message. Nothing needs to be written to the sticker, any cheap NTAG works, and a
-  copied NDEF record can't fake it (the UID would differ). UIDs of cheap tags can be cloned
-  with special hardware; that's an acceptable risk for a sleep app.
+  NDEF message. Any cheap NTAG works, and a copied NDEF record can't fake it (the UID would
+  differ). UIDs of cheap tags can be cloned with special hardware; that's an acceptable risk
+  for a sleep app.
+- **Pairing writes a label** (D40). NDEF is the standard "what's on this tag" format; a URL
+  record is what makes iOS show "Open example.com" when an idle iPhone touches the sticker.
+  Many stickers ship with (or were given) a link, so `pairTag` calls
+  `scan(writeLabel: true)`, which, after reading the UID, checks `queryNDEFStatus` and, if the
+  sticker is writable, writes one plain-text record, "Nightlock" (`labelMessage()`, tested in
+  `NFCLabelTests`). iOS ignores text records, so stray taps are silent. Read-only stickers
+  are left alone without an error. The UID, not the label, still identifies the sticker.
 - The delegate API is wrapped in an `async` function with a checked continuation.
 - User cancel and timeout map to `ScanError.cancelled`, which the UI ignores silently.
 - iPhone background tag reading (tap the sticker without opening the app) isn't available
   to our UID read; that's what the **Shortcuts NFC automation** + `LockAppsIntent` path is for.
+  Opening Nightlock from a stray tap would need a universal link (a website domain hosting
+  Apple's `apple-app-site-association` file); not done, see the board.
 - `Info.plist` needs `NFCReaderUsageDescription`, and the entitlement lists `TAG`. The
   `iso7816.select-identifiers` entry is required by iOS for that tag family even though we
   don't select any application.

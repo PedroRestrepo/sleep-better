@@ -63,7 +63,7 @@ TestFlight builds expire after 90 days: run `scripts/testflight.sh` again to ref
 2. **Apps to block**: pick them.
 3. **Auto unlock**: "At a time" → 7:00 AM, or "After" → 8 h.
 4. **Pair NFC tag**: hold the phone near the sticker.
-5. At bedtime: **Tap tag to lock**, then scan the sticker.
+5. At bedtime: **Go to sleep** (one tap). The sticker is for unlocking early and for the morning.
 
 ### Lock by tapping the tag, without opening the app (recommended)
 

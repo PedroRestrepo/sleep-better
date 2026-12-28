@@ -512,7 +512,10 @@ final class AppModel: ObservableObject {
 
     func pairTag() async {
         do {
-            let uid = try await scanner.scan(message: "Hold the top of your iPhone near the sticker.")
+            // Also replaces whatever the sticker held (e.g. a web link) with a plain "Nightlock"
+            // label, so a stray tap doesn't make iOS offer to open someone's website (D40).
+            let uid = try await scanner.scan(
+                message: "Hold the top of your iPhone near the sticker.", writeLabel: true)
             let firstTag = engine.tagID == nil
             engine.tagID = uid
             tagPaired = true
@@ -528,28 +531,12 @@ final class AppModel: ObservableObject {
         } catch { show(error) }
     }
 
-    /// Lock by tapping the paired tag (or without one if none is paired).
-    /// `willLock` runs just before the lock starts (the home screen uses it to start the
-    /// lock transition); it isn't called if the scan fails.
-    func lockWithTag(willLock: () -> Void = {}) async {
-        saveSettings()
-        if engine.tagID != nil {
-            do {
-                let uid = try await scanner.scan(message: "Tap your Nightlock tag to lock.")
-                guard uid == engine.tagID else {
-                    message = "That's not your Nightlock tag."
-                    return
-                }
-            } catch {
-                show(error)
-                return
-            }
-            willLock()
-            lockNow(source: .tag)
-        } else {
-            willLock()
-            lockNow(source: .app)
-        }
+    /// The home screen's lock button: one tap, no tag needed (D40). The tag is for getting out
+    /// of a lock (Strict early unlock, the morning scan), not into one.
+    /// `willLock` runs just before the lock starts (the home screen starts the transition).
+    func lockFromButton(willLock: () -> Void = {}) {
+        willLock()
+        lockNow(source: .app)
     }
 
     func lockNow(source: LockRecord.Source = .app) {

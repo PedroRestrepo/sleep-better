@@ -107,7 +107,7 @@ of the settings and lock state. Flow:
    calls `engine.reconcile()` (catch-up if the monitor missed an event).
 2. Settings screens edit the published copies; `saveSettings()` writes them back to the
    engine and re-registers schedules.
-3. Actions (`lockWithTag`, `unlockWithTag`, `unlockByHolding`, `pairTag`) call `NFCScanner`
+3. Actions (`lockFromButton`, `unlockWithTag`, `unlockByHolding`, `pairTag`) call `NFCScanner`
    and the engine, then start/stop the Live Activity.
 
 The model is a cache, the engine is the truth. That's why the extensions can change state

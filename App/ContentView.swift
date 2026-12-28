@@ -190,7 +190,7 @@ struct ContentView: View {
                 if model.demoScreen != nil {
                     playMorph()  // screenshots/demo: fake lock, no Screen Time
                 } else {
-                    Task { await model.lockWithTag(willLock: beginMorph) }
+                    model.lockFromButton(willLock: beginMorph)
                 }
             } label: {
                 Label(lockButtonTitle, systemImage: "moon.fill")
@@ -317,7 +317,7 @@ struct ContentView: View {
         switch model.dayCycle.phase {
         case .windDown: return "Go to sleep early"
         case .night: return "Go to sleep"
-        case .morning, .day: return model.tagPaired ? "Tap tag to lock" : "Lock now"
+        case .morning, .day: return "Lock now"
         }
     }
 

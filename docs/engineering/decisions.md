@@ -321,3 +321,17 @@ button tapped repeatedly; a small bottom sheet; tapping the time itself.
 Star of keeping apps blocked. The alert went: the time line is the confirmation. Endless
 tapping is capped at 24 hours from now. The Watch keeps its three choices.
 
+### D40. Lock with one tap; pairing writes a "Nightlock" label on the sticker
+*Context:* after pairing, the owner still had to scan the sticker to lock, and asked what
+pairing was for. Then a stray tap showed iOS's "Open tryknowhow.com" banner: the sticker kept
+a link from before.
+*Considered:* keeping tag-to-lock; making only the first pairing scan also lock; lock with one
+tap and keep the tag for unlocking. For the banner: leave it; write a universal link that
+opens Nightlock (a deep link); write a plain-text label.
+*Why:* the tag exists to make getting *out* of a lock hard (Strict early unlock, the morning
+scan). Making getting *in* hard works against the North Star (keep apps blocked), so locking
+is one tap. A deep link needs a website domain and Apple's association file, a project of its
+own, and the Shortcuts NFC automation already covers "tap the sticker to lock". A text label
+needs nothing and stops the banner, because iOS only offers to open links. It overwrites the
+sticker, which the owner accepted.
+
