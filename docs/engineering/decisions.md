@@ -304,3 +304,10 @@ What to block is set once, so it moved from home to Settings. The check-in's emo
 moon phases (the app's own symbol) instead of the last emoji in the app. Insights lost its
 explanation sentences.
 
+### D38. App icon: "Lamplight" crescent
+*Context:* after the amber design pass (D37) the lavender icon no longer matched the app.
+*Considered:* A, the same crescent and keyhole recoloured cream-to-amber on night navy; B,
+Lupita asleep under the moon; C, a navy crescent on an amber background.
+*Why:* the owner picked A. It keeps the shape people already know, matches the locked screen's
+navy and moon-cream, and stays readable at Home Screen size, where Lupita (B) gets too small.
+

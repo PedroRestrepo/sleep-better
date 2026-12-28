@@ -80,3 +80,18 @@ purple make the app feel generated. When designing a screen:
 
 Applied in the design pass (D37): amber accent, serif titles, the morning screen, home without
 the block settings, moon-phase check-in, shorter Insights copy.
+
+## App icon
+
+`Design/icon.svg` is the source: a cream-to-amber crescent with a keyhole cut out, on the
+night navy, with a faint amber glow (the "Lamplight" icon, D38). The iPhone and Watch icon sets
+each hold one 1024 px PNG and Xcode makes every other size. To change it, edit the SVG and
+re-render both PNGs. They must have **no transparency**, or App Store upload fails:
+
+```bash
+rsvg-convert -w 1024 -h 1024 -b '#080A1C' Design/icon.svg -o /tmp/icon.png
+sips -s format jpeg -s formatOptions 100 /tmp/icon.png --out /tmp/icon.jpg   # drops alpha
+sips -s format png /tmp/icon.jpg --out App/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+cp App/Assets.xcassets/AppIcon.appiconset/AppIcon.png Watch/Assets.xcassets/AppIcon.appiconset/
+```
+

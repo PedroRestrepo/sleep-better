@@ -5,6 +5,8 @@ App Store versions are noted in brackets.
 
 ## 2026-12-27
 
+- **New app icon** (D38): the crescent and keyhole in cream-to-amber on night navy, for iPhone and
+  Watch.
 - Watch titles ("Locks at…", "Good morning") use the serif; the `locked` demo starts a Live
   Activity so the Dynamic Island can be checked in the Simulator.
 - **Design pass** (D37): warm amber accent with navy text on buttons (app, widgets, Live
