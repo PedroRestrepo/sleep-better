@@ -37,7 +37,8 @@ struct SleepCard: View {
                 "Connect Apple Health to compare the sleep you get on guarded nights with every other night. Your data stays on your iPhone."
             )
             .font(.subheadline).foregroundStyle(.secondary)
-            Button("Connect Apple Health") { Task { await model.connectHealth() } }
+            // "Continue", not "Allow"/"Connect": the Health prompt that follows is the real choice (5.1.1(iv)).
+            Button("Continue") { Task { await model.connectHealth() } }
                 .buttonStyle(.bordered)
         }
         .padding(.vertical, 4)

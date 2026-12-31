@@ -82,10 +82,20 @@ Works with any NFC sticker (NTAG213, 215 or 216 recommended). An NFC tag is opti
 Nightlock uses the Family Controls (individual authorization), Managed Settings and Device Activity frameworks to let a person block their own distracting apps at bedtime. It is a personal productivity tool; no data leaves the device.
 
 No account or NFC tag is needed to review the app:
-1. Launch, tap "Allow Screen Time access" and approve.
+1. Launch, tap "Continue" and approve Screen Time access.
 2. Tap "Apps to block" and choose any app (e.g. Safari).
 3. The app starts in Flexible mode. Open Settings (gear icon) → "When you lock" → "After" → 15 min (the shortest interval iOS allows).
 4. Tap "Lock now". Opening the blocked app shows Nightlock's custom shield. The Lock Screen shows a Live Activity countdown.
 5. To unlock early, press and hold "Hold to unlock early" for 5 seconds. Otherwise apps unlock automatically when the timer ends.
 
-NFC: pairing a tag (Settings → Pair tag) reads only the sticker's hardware UID and switches to Strict mode, where only that tag can unlock early. Scanning is optional and never required to use the app.
+NFC: pairing a tag (Settings → Pair tag) reads the sticker's hardware UID and writes a Nightlock link to it, then switches to Strict mode, where only that tag can unlock early. Tapping the paired sticker later starts a lock. Scanning is optional and never required to use the app. NFC needs an iPhone (iPads have no NFC reader), and the app is iPhone-only. Demo video of pairing and using a sticker on a real iPhone: VIDEO_LINK
+
+**Demo video shot list (guideline 2.1, filmed on a real iPhone with a real NFC sticker):**
+Film with a second phone or camera so both the iPhone screen and the sticker are in frame. About 60–90 s, no editing needed.
+1. Show the NFC sticker in hand, then the iPhone home screen; open Nightlock (the current version).
+2. Settings (gear) → Sticker → Pair tag. Hold the top of the iPhone to the sticker; the iOS scan sheet shows "Paired ✓". Show the "Strict mode is on" message.
+3. Back on home, tap Lock now (or lock the phone and tap the sticker: iOS shows the Nightlock banner and the lock starts).
+4. Open a blocked app to show the shield.
+5. In Nightlock, tap "Unlock early", hold the iPhone to the sticker; apps unlock.
+6. Optional: Settings → Sticker → Write focus sticker on a second sticker, then tap it to start a focus lock.
+Upload as an unlisted YouTube video (or any link that plays without signing in) and paste the link above and in App Review Information → Notes.

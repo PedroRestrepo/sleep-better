@@ -3,6 +3,12 @@
 Newest first. One line per change with the why; link the decision when there is one.
 App Store versions are noted in brackets.
 
+## 2026-12-31
+
+- App Review fix (guideline 5.1.1(iv), D43): the welcome and Apple Health buttons say "Continue"
+  instead of "Allow…"/"Connect…"; the welcome screen says what Screen Time is used for. Reviewer
+  notes and an NFC demo-video shot list (guideline 2.1) are in docs/app-store.md.
+
 ## 2026-12-28
 
 - Build 1.1 (6) uploaded to TestFlight.

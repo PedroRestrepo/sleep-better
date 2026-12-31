@@ -2,7 +2,7 @@ import Combine
 import FamilyControls
 import Foundation
 
-/// Whether to show the app or the "Allow Screen Time access" welcome screen (D42).
+/// Whether to show the app or the welcome screen (D42).
 ///
 /// Right after a cold launch iOS reports `.notDetermined` for a moment, even when access was
 /// granted long ago, and only then publishes `.approved`. Going by the first value flashed the

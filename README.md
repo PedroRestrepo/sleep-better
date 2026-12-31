@@ -59,7 +59,7 @@ TestFlight builds expire after 90 days: run `scripts/testflight.sh` again to ref
 
 ## Daily use
 
-1. First launch: **Allow Screen Time access** (Face ID confirms).
+1. First launch: tap **Continue**, then allow Screen Time access (Face ID confirms).
 2. **Apps to block**: pick them.
 3. **Auto unlock**: "At a time" → 7:00 AM, or "After" → 8 h.
 4. **Pair NFC tag**: hold the phone near the sticker.

@@ -5,7 +5,7 @@ Tap an NFC sticker to lock; only that sticker unlocks early.
 
 ## Getting started
 
-1. Open Nightlock and tap **Allow Screen Time access**.
+1. Open Nightlock, tap **Continue** and allow Screen Time access.
 2. Tap **Apps to block** and pick the apps that keep you up.
 3. Optional: **Settings → Pair tag** and hold your iPhone near any NFC sticker (NTAG213/215/216 work great).
 4. Tap **Lock**. Apps unlock on their own at your wake-up time.

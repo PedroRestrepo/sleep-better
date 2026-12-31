@@ -359,3 +359,14 @@ shows the home screen on the very first frame; the welcome screen still returns 
 really revoked (`.denied`, or `.notDetermined` for more than 3 s). The white launch screen on
 light-mode phones was fixed separately with `UIUserInterfaceStyle: Dark`.
 
+### D43. Pre-permission buttons say "Continue"
+*Context:* App Review rejected 1.0 (3) under guideline 5.1.1(iv): the welcome screen's button said
+"Allow Screen Time access" before the real system prompt. Apple wants neutral words such as
+"Continue" or "Next", so the system prompt stays the only place the person decides.
+*Considered:* keep the welcome screen and only rename the button; drop the welcome screen and show
+the system prompt at launch.
+*Why:* the welcome screen explains why Screen Time is needed, which Apple encourages; only the
+wording was the problem. The button now says "Continue", with one line underneath on what
+Screen Time is used for. The Apple Health card's "Connect Apple Health" button became
+"Continue" too, for the same reason.
+

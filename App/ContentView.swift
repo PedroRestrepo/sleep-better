@@ -108,6 +108,8 @@ struct ContentView: View {
             Text("She keeps the apps that keep you up asleep until morning.")
                 .multilineTextAlignment(.center).foregroundStyle(.secondary)
             Spacer()
+            Text("Nightlock uses Screen Time to block the apps you choose. Nothing leaves your iPhone.")
+                .font(.footnote).multilineTextAlignment(.center).foregroundStyle(.secondary)
             Button {
                 Task {
                     await model.requestAuthorization()
@@ -117,7 +119,9 @@ struct ContentView: View {
                     settingsPage = .apps
                 }
             } label: {
-                Text("Allow Screen Time access").foregroundStyle(Theme.onAccent)
+                // App Review guideline 5.1.1(iv): a screen shown before a permission prompt must
+                // not say "Allow"; the choice belongs to the system prompt. Use "Continue".
+                Text("Continue").foregroundStyle(Theme.onAccent)
             }
             .buttonStyle(.borderedProminent).controlSize(.large)
         }
