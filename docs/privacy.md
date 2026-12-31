@@ -1,6 +1,6 @@
 # Nightlock Privacy Policy
 
-_Last updated: December 23, 2026 (wake-up alarm; weekend times; usage stats also note when a setting changes)_
+_Last updated: December 31, 2026 (sticker links and focus stickers; Apple Watch app; remembering that Screen Time access was allowed)_
 
 Nightlock is a bedtime app blocker. It is built to work entirely on your iPhone.
 

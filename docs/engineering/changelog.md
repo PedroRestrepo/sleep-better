@@ -5,6 +5,7 @@ App Store versions are noted in brackets.
 
 ## 2026-12-31
 
+- Privacy policy date refreshed to cover the sticker links, Watch app and Screen Time flag.
 - Build 1.1 (7) uploaded: the App Review resubmission build (Continue buttons, D43).
 - App Review fix (guideline 5.1.1(iv), D43): the welcome and Apple Health buttons say "Continue"
   instead of "Allow…"/"Connect…"; the welcome screen says what Screen Time is used for. Reviewer
