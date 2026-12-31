@@ -103,7 +103,7 @@ No account or NFC tag is needed to review the app:
 5. To unlock early, tap "Unlock early", then press and hold "Hold to unlock early" for 5 seconds. Otherwise apps unlock automatically at the wake-up time.
 6. Apple Watch (optional): the Watch app shows the same lock and can start or extend it.
 
-NFC: pairing a tag (Settings → NFC tag → Pair tag) reads the sticker's hardware UID and writes a Nightlock link to it, then switches to Strict mode, where only that tag can unlock early. Tapping the paired sticker later starts a lock. Scanning is optional and never required to use the app. NFC needs an iPhone (iPads have no NFC reader), and the app is iPhone-only. Demo video of pairing and using a sticker on a real iPhone: VIDEO_LINK
+NFC: pairing a tag (Settings → NFC tag → Pair tag) reads the sticker's hardware UID and writes a Nightlock link to it, then switches to Strict mode, where only that tag can unlock early. Tapping the paired sticker later starts a lock. Scanning is optional and never required to use the app. NFC needs an iPhone (iPads have no NFC reader), and the app is iPhone-only. Demo video (real iPhone and NFC sticker: pairing, tapping the sticker to start a lock, and unlocking early with the sticker): https://drive.google.com/file/d/1VM7F8D26TtVoH6R9a4QiDeDs2aFel1U5/view?usp=sharing
 
 **Demo video shot list (guideline 2.1, filmed on a real iPhone with a real NFC sticker):**
 Film with a second phone or camera so both the iPhone screen and the sticker are in frame. About 60–90 s, no editing needed.
