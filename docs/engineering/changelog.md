@@ -5,6 +5,7 @@ App Store versions are noted in brackets.
 
 ## 2026-12-31
 
+- [1.1 (7)] Resubmitted to App Review with the NFC demo video and a reply covering both rejection reasons.
 - App Store listing for 1.1: new screenshots in the current design (5 iPhone, 3 Apple Watch; Watch
   ones are required now that the app has a Watch app), description mentions sticker taps, focus
   stickers, +15 min, the alarm and the Watch; App Privacy declares the opt-in analytics (Device ID,
