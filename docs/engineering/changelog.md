@@ -5,6 +5,11 @@ App Store versions are noted in brackets.
 
 ## 2026-12-31
 
+- App Store listing for 1.1: new screenshots in the current design (5 iPhone, 3 Apple Watch; Watch
+  ones are required now that the app has a Watch app), description mentions sticker taps, focus
+  stickers, +15 min, the alarm and the Watch; App Privacy declares the opt-in analytics (Device ID,
+  Product Interaction; analytics only, not linked, no tracking). Version renumbered 1.0 → 1.1 in App
+  Store Connect with build 7 attached.
 - Privacy policy date refreshed to cover the sticker links, Watch app and Screen Time flag.
 - Build 1.1 (7) uploaded: the App Review resubmission build (Continue buttons, D43).
 - App Review fix (guideline 5.1.1(iv), D43): the welcome and Apple Health buttons say "Continue"
